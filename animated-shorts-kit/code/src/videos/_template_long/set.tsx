@@ -8,8 +8,9 @@ import {BrandMark3D} from '../../engine/fx/BrandMark3D';
 import {
   TubeHouseVN, RoadMarkingsVN, ElectricPoleVN, OverheadWiresVN, TraDaStallVN,
   CeilingLampVN, WaterJugStackVN, GroceryShelvesVN, WindowWithCurtainsVN,
-  WallDecorVN, WallACUnit, VendorCartVN, makeBrickPlasterTex,
+  WallDecorVN, WallACUnit, VendorCartVN, CityBackdropVN, BookshelfVN, makeBrickPlasterTex,
 } from '../../engine/kits/vn_props';
+import {SkyWeather3D} from '../../engine/fx/SkyWeather3D';
 import type {StoryHudSpec} from '../../engine/fx/StoryHUD';
 import type {TransitionCue} from '../../engine/fx/Transitions';
 import type {Stage} from './stage';
@@ -47,12 +48,16 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
         <mesh position={[0, 0.08, -4.6]} receiveShadow><boxGeometry args={[70, 0.16, 3.2]} /><meshToonMaterial color="#a89e8c" /></mesh>
         <RoadMarkingsVN zCenter={-0.6} curbZ={1.3} length={46} />
         <OverheadWiresVN y={4.8} z={-3.8} span={38} />
-        <TubeHouseVN position={[-12.5, 0, -6.8]} width={4.6} height={6.0} wallColor="#d6a584" trimColor="#9c4f34" shopName="SỬA XE MÁY" />
-        <TubeHouseVN position={[-7.5, 0, -6.8]} width={4.6} height={6.2} wallColor="#e6cf9e" trimColor="#b8733b" shopName="PHỞ BÒ GIA TRUYỀN" />
-        <TubeHouseVN position={[-2.5, 0, -6.8]} width={4.6} height={7.0} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="TIỆM THUỐC TÂY" />
-        <TubeHouseVN position={[2.5, 0, -6.8]} width={4.6} height={6.0} wallColor="#e8ccb8" trimColor="#c86b3c" shopName="CÀ PHÊ SỮA ĐÁ" />
-        <TubeHouseVN position={[7.5, 0, -6.8]} width={4.6} height={6.6} wallColor="#d8e2d0" trimColor="#2f6f73" shopName="TẠP HÓA MINH ANH" />
-        <TubeHouseVN position={[12.5, 0, -6.8]} width={4.6} height={6.2} wallColor="#dec896" trimColor="#9a6e3e" shopName="CƠM BÌNH DÂN" />
+        <SkyWeather3D f={f} weather="sunny" z={-24} yBase={11.0} seed={31} />
+        <CityBackdropVN z={-14.5} night={false} />
+        <TubeHouseVN position={[-17.5, 0, -6.8]} width={4.9} height={6.3} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="BÁNH MÌ HÀ NỘI" />
+        <TubeHouseVN position={[-12.5, 0, -6.8]} width={4.9} height={6.0} wallColor="#d6a584" trimColor="#9c4f34" shopName="SỬA XE MÁY" />
+        <TubeHouseVN position={[-7.5, 0, -6.8]} width={4.9} height={6.2} wallColor="#e6cf9e" trimColor="#b8733b" shopName="PHỞ BÒ GIA TRUYỀN" />
+        <TubeHouseVN position={[-2.5, 0, -6.8]} width={4.9} height={7.0} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="TIỆM THUỐC TÂY" />
+        <TubeHouseVN position={[2.5, 0, -6.8]} width={4.9} height={6.0} wallColor="#e8ccb8" trimColor="#c86b3c" shopName="CÀ PHÊ SỮA ĐÁ" />
+        <TubeHouseVN position={[7.5, 0, -6.8]} width={4.9} height={6.6} wallColor="#d8e2d0" trimColor="#2f6f73" shopName="TẠP HÓA MINH ANH" />
+        <TubeHouseVN position={[12.5, 0, -6.8]} width={4.9} height={6.2} wallColor="#dec896" trimColor="#9a6e3e" shopName="CƠM BÌNH DÂN" />
+        <TubeHouseVN position={[17.5, 0, -6.8]} width={4.9} height={6.5} wallColor="#e8ccb8" trimColor="#c86b3c" shopName="GIẶT LÀ 24H" />
         <PolyModel file="traffic-light-b217a2.glb" position={[3.2, 0.16, -3.4]} height={4.2} />
         <ElectricPoleVN position={[-5.2, 0.16, -3.8]} height={5.2} />
         <ElectricPoleVN position={[5.6, 0.16, -3.8]} height={5.2} />
@@ -89,7 +94,7 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
         <PolyModel file="computer-bench-run-lit-87d9cf.glb" position={[-2.6, 0, -1.3]} rotation={[0, 0.35, 0]} height={1.35} />
         <PolyModel file="office-desk-021eb3.glb" position={[2.7, 0, -1.2]} rotation={[0, -0.35, 0]} height={0.82} />
         <PolyModel file="office-chair-7c9874.glb" position={[2.6, 0, -0.4]} rotation={[0, -0.6, 0]} height={0.95} />
-        <PolyModel file="bookshelf-5e881a.glb" position={[3.9, 0, -1.6]} rotation={[0, -0.35, 0]} height={2.0} />
+        <BookshelfVN position={[3.9, 0, -1.6]} rotation={[0, -0.35, 0]} />
         <PolyModel file="potted-shrub-43bd21.glb" position={[-3.7, 0, -1.1]} height={0.9} />
         <PolyModel file="wooden-crate-e46521.glb" position={[-2.9, 0, 1.0]} height={0.76} />
         <MapRoute3D position={[0.6, 1.5, 0]} progress={Math.min(1, t * 1.2)} title="TUYẾN VẬN CHUYỂN" />
@@ -126,11 +131,15 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[60, 40]} /><meshToonMaterial map={tileTex ?? undefined} color="#ffffff" /></mesh>
       <RoadMarkingsVN zCenter={3.5} curbZ={1.8} />
-      <TubeHouseVN position={[-10.6, 0, -5.2]} width={4.8} height={6.0} wallColor="#d6a584" trimColor="#9c4f34" shopName="PHỞ BÒ GIA TRUYỀN" />
-      <TubeHouseVN position={[-5.4, 0, -5.2]} width={4.8} height={5.8} wallColor="#e6cf9e" trimColor="#b8733b" shopName="TRẠM TIẾP TẾ NƯỚC" />
-      <TubeHouseVN position={[0.0, 0, -5.2]} width={4.8} height={6.2} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="NHÀ VĂN HÓA PHƯỜNG" />
-      <TubeHouseVN position={[5.4, 0, -5.2]} width={4.8} height={5.6} wallColor="#e8ccb8" trimColor="#c86b3c" shopName="TẠP HÓA BÌNH AN" />
-      <TubeHouseVN position={[10.6, 0, -5.2]} width={4.8} height={6.1} wallColor="#d8e2d0" trimColor="#2f6f73" shopName="TIỆM THUỐC TÂY" />
+      <SkyWeather3D f={f} weather="golden" z={-22} yBase={10.5} seed={44} />
+      <CityBackdropVN z={-13.5} night={false} />
+      <TubeHouseVN position={[-15.6, 0, -5.2]} width={5.0} height={6.2} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="CÀ PHÊ PHỐ CỔ" />
+      <TubeHouseVN position={[-10.6, 0, -5.2]} width={5.0} height={6.0} wallColor="#d6a584" trimColor="#9c4f34" shopName="PHỞ BÒ GIA TRUYỀN" />
+      <TubeHouseVN position={[-5.4, 0, -5.2]} width={5.0} height={5.8} wallColor="#e6cf9e" trimColor="#b8733b" shopName="TRẠM TIẾP TẾ NƯỚC" />
+      <TubeHouseVN position={[0.0, 0, -5.2]} width={5.0} height={6.2} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="NHÀ VĂN HÓA PHƯỜNG" />
+      <TubeHouseVN position={[5.4, 0, -5.2]} width={5.0} height={5.6} wallColor="#e8ccb8" trimColor="#c86b3c" shopName="TẠP HÓA BÌNH AN" />
+      <TubeHouseVN position={[10.6, 0, -5.2]} width={5.0} height={6.1} wallColor="#d8e2d0" trimColor="#2f6f73" shopName="TIỆM THUỐC TÂY" />
+      <TubeHouseVN position={[15.6, 0, -5.2]} width={5.0} height={5.9} wallColor="#e6cf9e" trimColor="#b8733b" shopName="TIỆM BÁNH MÌ" />
       <WaterJugStackVN position={[2.6, 0, -2.0]} />
       <TraDaStallVN position={[-3.8, 0, -2.0]} />
       <VendorCartVN position={[5.2, 0, 2.4]} rotation={[0, -0.4, 0]} />

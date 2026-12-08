@@ -45,6 +45,8 @@ Trước khi viết code cho bất kỳ bối cảnh mới nào, bắt buộc l�
 7. Đúng thời đại và địa phương; **vật thể đời sau tuyệt đối không được xuất hiện** trong bối cảnh lịch sử.
 8. Dồn chi tiết vào vùng máy quay nhìn thấy; cảnh cận bắt buộc có chi tiết cỡ nhỏ riêng.
 9. Khi có số lượng lớn vật thể giống nhau, dùng instancing để không làm chậm render.
+10. **CẤM để khoảng trống thừa thãi ở rìa khung máy / cuối dãy hậu cảnh:** Mọi cảnh ngoài trời bắt buộc kéo dài dãy nhà, cây cối, núi đồi hoặc lớp hậu cảnh (`CityBackdropVN` / bối cảnh tương ứng) **vượt khỏi mép trái và mép phải góc máy**, tuyệt đối không để dãy nhà cụt lủn lộ nền trống hai bên.
+11. **Bầu trời ngoài trời phải sinh động theo thời tiết (`SkyWeather3D`):** Tuyệt đối không để bầu trời một màu phẳng trơn; bắt buộc có mây 3D chuyển động đúng kiểu thời tiết (nắng đẹp, hoàng hôn, u ám, đêm có mây + trăng/sao, mưa rơi chéo, bão có mây đen & chớp).
 
 ---
 

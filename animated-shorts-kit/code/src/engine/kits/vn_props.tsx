@@ -741,3 +741,51 @@ export const LandscapeArtVN: React.FC<{position: [number, number, number]; night
     </group>
   );
 };
+
+/**
+ * Seamless 2nd-tier urban skyline & flanking backdrop (prevents abrupt street endings & empty side voids).
+ * Spans x = -28..+28 behind the main street row with lighter/hazier atmospheric depth colors.
+ */
+export const CityBackdropVN: React.FC<{z?: number; night?: boolean}> = ({z = -14.5, night = false}) => {
+  const paletteDay = ['#b6c4d4', '#c7c2b8', '#b8cabf', '#d4c3b4', '#aebed0'];
+  const paletteNight = ['#1e2948', '#233054', '#1a2440', '#27355c', '#1c2744'];
+  const pal = night ? paletteNight : paletteDay;
+  const cols = [-26, -21.5, -17, -12.5, -8, -3.5, 1, 5.5, 10, 14.5, 19, 23.5, 27.5];
+  return (
+    <group>
+      {cols.map((bx, i) => {
+        const h = 7.5 + ((i * 3 + 1) % 5) * 1.9;
+        const w = 4.2 + (i % 2) * 0.6;
+        const bz = z - (i % 3) * 2.2;
+        return (
+          <group key={bx} position={[bx, 0, bz]}>
+            <mesh position={[0, h / 2, 0]}>
+              <boxGeometry args={[w, h, 3.0]} />
+              <meshToonMaterial color={pal[i % pal.length]} />
+            </mesh>
+            {/* Rooftop water tank / parapet detail so skyline isn't bare boxes */}
+            <mesh position={[0, h + 0.14, 0]}>
+              <boxGeometry args={[w + 0.15, 0.28, 3.1]} />
+              <meshToonMaterial color={night ? '#161f38' : '#8d99ae'} />
+            </mesh>
+            {i % 2 === 0 && (
+              <mesh position={[w * 0.22, h + 0.65, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.32, 0.32, 0.85, 8]} />
+                <meshToonMaterial color={night ? '#2c395e' : '#ced4da'} />
+              </mesh>
+            )}
+            {/* Subtle distant window grid */}
+            {[2.5, 4.4, 6.3].filter((wy) => wy < h - 0.8).map((wy) =>
+              [-w * 0.24, 0, w * 0.24].map((wx, wi) => (
+                <mesh key={`${wy}_${wi}`} position={[wx, wy, 1.52]}>
+                  <planeGeometry args={[0.55, 0.72]} />
+                  <meshBasicMaterial color={night ? '#121a30' : '#7b93ad'} />
+                </mesh>
+              )),
+            )}
+          </group>
+        );
+      })}
+    </group>
+  );
+};

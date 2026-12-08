@@ -16,3 +16,9 @@
 | Video ID | Định dạng | Ngách | Ngày đăng | Views (7d) | Giữ chân 3s / 30s | AVD (%) | CTR (%) | Điểm làm tốt | Điểm cần sửa cho tập sau |
 |---|---|---|---|---|---|---|---|---|---|
 | `06_bach_thai_buoi` | Short | Lịch sử | 2026-12-08 | *(chờ đo)* | *(chờ đo)* | *(chờ đo)* | *(chờ đo)* | Bến sông 3D riêng + bài đăng ảnh tư liệu thật | Áp dụng `beats.json` + `Crowd` + `S1–S9` cho tập sau |
+
+
+## Bài học Rút kinh nghiệm Kỹ thuật 3D & Hậu cảnh (Bắt buộc đọc trước mỗi video mới)
+- **Không để khoảng trống thừa thãi ở rìa hậu cảnh (`2026-12-08`):** Dãy nhà phố không được dừng cụt ở `x = ±9.5` làm lộ mảng trống hai bên mép khung camera; luôn kéo dài nhà/cây nối tiếp vượt mép trái–phải và đặt lớp hậu cảnh tầng 2 (`CityBackdropVN` cho phố thị hoặc núi/cây/đồi cho thiên nhiên).
+- **Bầu trời sinh động theo thời tiết (`2026-12-08`):** Mọi cảnh ngoài trời bắt buộc gắn `SkyWeather3D` (`sunny`, `golden`, `cloudy`, `night`, `rain`, `storm`) để có mây trôi, trăng/sao, mưa rơi hoặc chớp theo đúng bối cảnh câu chuyện.
+- **Không dùng model sách tấm ván (`bookshelf-5e881a.glb`) hay máy bán nước tiếng Anh (`SODA`) cho nhà/tạp hóa VN:** Luôn dùng `BookshelfVN`, `BeverageCoolerVN`, `LandscapeArtVN`, `GroceryShelvesVN` trong `vn_props.tsx`.

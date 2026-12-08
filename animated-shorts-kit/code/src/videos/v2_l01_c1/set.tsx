@@ -13,8 +13,9 @@ import {
   WallDecorVN, PlasticStoolVN, ElectricPoleVN, StripedAwningVN, GroceryShelvesVN,
   TraDaStallVN, WaterJugStackVN, RoadMarkingsVN, OverheadWiresVN, VendorCartVN,
   TubeHouseVN, MovingTrafficVN, BookshelfVN, BeverageCoolerVN, LandscapeArtVN,
-  makeBrickPlasterTex,
+  CityBackdropVN, makeBrickPlasterTex,
 } from '../../engine/kits/vn_props';
+import {SkyWeather3D} from '../../engine/fx/SkyWeather3D';
 import type {StoryHudSpec} from '../../engine/fx/StoryHUD';
 import type {TransitionCue} from '../../engine/fx/Transitions';
 import {SHOT_REAL as R} from './timeline';
@@ -191,17 +192,13 @@ const AvenueJamVN: React.FC<{f: number}> = ({f}) => (
     <PolyModel file="traffic-light-b217a2.glb" position={[2.2, 0.16, -2.8]} rotation={[0, -0.4, 0]} height={4.2} />
     <ElectricPoleVN position={[-5.2, 0.16, -3.5]} height={5.2} />
     <ElectricPoleVN position={[6.4, 0.16, -3.5]} height={5.2} />
+    {/* Living night sky (drifting night clouds, crescent moon, stars) + seamless 2nd-tier city skyline */}
+    <SkyWeather3D f={f} weather="night" z={-24} yBase={11.5} seed={31} />
+    <CityBackdropVN z={-14.5} night />
     <PolyModel file="oak-tree-50ee7c.glb" position={[-11.8, 0.16, -3.8]} height={4.3} />
     <PolyModel file="oak-tree-50ee7c.glb" position={[11.6, 0.16, -3.8]} height={4.1} />
     {/* Warm flashlight pool illuminating sidewalk crowd so they pop clearly from dark traffic (F=2) */}
     <pointLight position={[0, 1.4, 2.5]} intensity={1.6} distance={7.5} color="#ffd580" />
-    {/* Distant city skyline silhouettes behind tube houses for 3-layer depth (C=2) */}
-    {[-12, -5, 2, 9, 15].map((bx, i) => (
-      <mesh key={bx} position={[bx, 5.5 + (i % 3) * 1.6, -15.5]}>
-        <boxGeometry args={[4.2, 11 + (i % 3) * 3.2, 2.5]} />
-        <meshToonMaterial color="#1a2238" />
-      </mesh>
-    ))}
     <PolyModel file="wooden-crate-e46521.glb" position={[-4.4, 0.16, 2.5]} height={0.75} />
     <PlasticStoolVN position={[3.8, 0.16, 2.6]} color="#d03e2f" />
     <PlasticStoolVN position={[4.3, 0.16, 2.5]} color="#2f6f9a" />
@@ -215,12 +212,16 @@ const AvenueJamVN: React.FC<{f: number}> = ({f}) => (
     <PolyModel file="rental-scooter-031ee2.glb" position={[-5.6, 0, 0.45]} rotation={[0, Math.PI / 2, 0]} height={1.15} />
     {/* Far-lane creeping vehicle stream */}
     <VehicleStream3D f={f} count={10} origin={[0, 0, -3.2]} length={32} speed={0.38} />
-    {/* Background darkened Vietnamese shophouses with brick/plaster textures, balconies & signs */}
-    <TubeHouseVN position={[-9.5, 0, -7.4]} width={4.4} height={6.2} wallColor="#c9a87c" trimColor="#8a5836" shopName="PHỞ BÒ GIA TRUYỀN" night />
-    <TubeHouseVN position={[-4.8, 0, -7.4]} width={4.4} height={7.4} wallColor="#9db8b4" trimColor="#4a6e72" shopName="TIỆM THUỐC TÂY" night />
+    {/* Background darkened Vietnamese shophouses extending well past left/right camera edges (ZERO side voids!) */}
+    <TubeHouseVN position={[-18.9, 0, -7.4]} width={4.6} height={6.6} wallColor="#c4c8d4" trimColor="#546078" shopName="HIỆU SÁCH NHÂN DÂN" night />
+    <TubeHouseVN position={[-14.2, 0, -7.4]} width={4.6} height={6.0} wallColor="#d6a584" trimColor="#9c4f34" shopName="BÁNH MÌ HÀ NỘI" night />
+    <TubeHouseVN position={[-9.5, 0, -7.4]} width={4.6} height={6.2} wallColor="#c9a87c" trimColor="#8a5836" shopName="PHỞ BÒ GIA TRUYỀN" night />
+    <TubeHouseVN position={[-4.8, 0, -7.4]} width={4.6} height={7.4} wallColor="#9db8b4" trimColor="#4a6e72" shopName="TIỆM THUỐC TÂY" night />
     <TubeHouseVN position={[0.0, 0, -7.4]} width={4.6} height={6.0} wallColor="#d6a584" trimColor="#9c4f34" shopName="CÀ PHÊ SỮA ĐÁ" night />
-    <TubeHouseVN position={[4.8, 0, -7.4]} width={4.4} height={7.2} wallColor="#c4c8d4" trimColor="#546078" shopName="SỬA XE MÁY" night />
-    <TubeHouseVN position={[9.5, 0, -7.4]} width={4.4} height={6.4} wallColor="#dec896" trimColor="#9a6e3e" shopName="CƠM BÌNH DÂN" night />
+    <TubeHouseVN position={[4.8, 0, -7.4]} width={4.6} height={7.2} wallColor="#c4c8d4" trimColor="#546078" shopName="SỬA XE MÁY" night />
+    <TubeHouseVN position={[9.5, 0, -7.4]} width={4.6} height={6.4} wallColor="#dec896" trimColor="#9a6e3e" shopName="CƠM BÌNH DÂN" night />
+    <TubeHouseVN position={[14.2, 0, -7.4]} width={4.6} height={6.8} wallColor="#9db8b4" trimColor="#4a6e72" shopName="TẠP HÓA BÌNH AN" night />
+    <TubeHouseVN position={[18.9, 0, -7.4]} width={4.6} height={5.9} wallColor="#c9a87c" trimColor="#8a5836" shopName="GIẶT LÀ 24H" night />
     <PolyModel file="street-lamp-29f365.glb" position={[-2.4, 0.16, -3.5]} height={4.4} />
     <PolyModel file="street-lamp-29f365.glb" position={[7.4, 0.16, -3.5]} height={4.4} />
     <PolyModel file="park-bench-3059dc.glb" position={[5.6, 0.16, 2.5]} height={0.85} />
@@ -242,11 +243,15 @@ const NightQuarterVN: React.FC<{f: number}> = ({f}) => {
       </mesh>
       <RoadMarkingsVN zCenter={3.2} curbZ={1.6} />
       <OverheadWiresVN y={4.6} z={-1.8} span={24} />
-      {/* Rich multi-story Vietnamese tube houses in TRUE blackout night mode (ALL windows dark!) */}
-      <TubeHouseVN position={[-7.2, 0, -3.5]} width={4.4} height={5.6} wallColor="#c9a87c" trimColor="#8a5836" shopName="PHỞ BÒ GIA TRUYỀN" night />
-      <TubeHouseVN position={[-2.4, 0, -3.5]} width={4.4} height={6.4} wallColor="#9db8b4" trimColor="#4a6e72" shopName="TIỆM THUỐC TÂY" night />
-      <TubeHouseVN position={[2.4, 0, -3.5]} width={4.4} height={5.8} wallColor="#d6a584" trimColor="#9c4f34" shopName="CÀ PHÊ SỮA ĐÁ" night />
-      <TubeHouseVN position={[7.2, 0, -3.5]} width={4.4} height={6.2} wallColor="#dec896" trimColor="#9a6e3e" shopName="TẠP HÓA BÌNH AN" night />
+      <SkyWeather3D f={f} weather="night" z={-22} yBase={10.5} seed={64} />
+      <CityBackdropVN z={-12.5} night />
+      {/* Rich multi-story Vietnamese tube houses in TRUE blackout night mode extending past camera flanks */}
+      <TubeHouseVN position={[-12.0, 0, -3.5]} width={4.6} height={6.0} wallColor="#c4c8d4" trimColor="#546078" shopName="BÁNH MÌ HÀ NỘI" night />
+      <TubeHouseVN position={[-7.2, 0, -3.5]} width={4.6} height={5.6} wallColor="#c9a87c" trimColor="#8a5836" shopName="PHỞ BÒ GIA TRUYỀN" night />
+      <TubeHouseVN position={[-2.4, 0, -3.5]} width={4.6} height={6.4} wallColor="#9db8b4" trimColor="#4a6e72" shopName="TIỆM THUỐC TÂY" night />
+      <TubeHouseVN position={[2.4, 0, -3.5]} width={4.6} height={5.8} wallColor="#d6a584" trimColor="#9c4f34" shopName="CÀ PHÊ SỮA ĐÁ" night />
+      <TubeHouseVN position={[7.2, 0, -3.5]} width={4.6} height={6.2} wallColor="#dec896" trimColor="#9a6e3e" shopName="TẠP HÓA BÌNH AN" night />
+      <TubeHouseVN position={[12.0, 0, -3.5]} width={4.6} height={5.9} wallColor="#9db8b4" trimColor="#4a6e72" shopName="SỬA XE MÁY" night />
       {/* Subtle warm flickering candle/flashlight pools on sidewalk where residents gather */}
       <pointLight position={[0, 0.85, 0.85]} intensity={flicker * 0.72} distance={5.2} color="#ffbe55" />
       <mesh position={[0, 0.42, 0.6]}><cylinderGeometry args={[0.04, 0.04, 0.16, 8]} /><meshBasicMaterial color="#fff3a8" /></mesh>
@@ -312,9 +317,13 @@ const StoreFrontVN: React.FC<{f: number; showTraffic?: boolean}> = ({f, showTraf
           <meshBasicMaterial map={signTex} />
         </mesh>
       )}
-      {/* Rich textured multi-story neighboring Vietnamese Tube Houses (ZERO plain 1-color boxes!) */}
-      <TubeHouseVN position={[-7.2, 0, -3.2]} width={4.8} height={5.8} wallColor="#e6cf9e" trimColor="#b8733b" awningColor="#2f6f73" shopName="PHỞ BÒ GIA TRUYỀN" signBg="#1f5e4b" signFg="#ffd43b" />
-      <TubeHouseVN position={[7.2, 0, -3.2]} width={4.8} height={5.5} wallColor="#c2d6dc" trimColor="#4a6e7a" awningColor="#e88a38" shopName="TIỆM THUỐC TÂY" signBg="#1e4e79" signFg="#ffffff" />
+      {/* Living sunny morning sky + 2nd-tier distant skyline + seamless neighboring TubeHouses */}
+      <SkyWeather3D f={f} weather="sunny" z={-22} yBase={10.5} seed={78} />
+      <CityBackdropVN z={-13.5} night={false} />
+      <TubeHouseVN position={[-12.0, 0, -3.2]} width={4.8} height={6.2} wallColor="#d8e2d0" trimColor="#2f6f73" awningColor="#c86b3c" shopName="CÀ PHÊ PHỐ CỔ" />
+      <TubeHouseVN position={[-7.1, 0, -3.2]} width={4.9} height={5.8} wallColor="#e6cf9e" trimColor="#b8733b" awningColor="#2f6f73" shopName="PHỞ BÒ GIA TRUYỀN" signBg="#1f5e4b" signFg="#ffd43b" />
+      <TubeHouseVN position={[7.1, 0, -3.2]} width={4.9} height={5.5} wallColor="#c2d6dc" trimColor="#4a6e7a" awningColor="#e88a38" shopName="TIỆM THUỐC TÂY" signBg="#1e4e79" signFg="#ffffff" />
+      <TubeHouseVN position={[12.0, 0, -3.2]} width={4.8} height={6.0} wallColor="#e8ccb8" trimColor="#c86b3c" awningColor="#2f6f73" shopName="TIỆM BÁNH MÌ" />
       {/* Rich Vietnamese street: asphalt road + yellow/black curb + white dashes + storm drain + trash bin */}
       <mesh position={[0, 0.04, 3.3]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[55, 5.2]} />
