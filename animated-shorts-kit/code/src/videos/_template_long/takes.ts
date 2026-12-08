@@ -3,10 +3,10 @@ import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../
 import {SHOT_REAL as R} from './timeline';
 
 export const PROPS: Props = {
-  convoy: [[0, 1.0, -1.0], 2.4],
-  route_map: [[0.2, 1.4, 0], 1.6],
+  convoy: [[0, 1.0, -1.0], 1.95],
+  route_map: [[0.1, 1.4, -0.2], 1.15],
   supply_stack: [[0.1, 1.2, -0.3], 1.6],
-  queue_line: [[-0.5, 0.9, -0.4], 1.7],
+  queue_line: [[-0.5, 0.9, -0.4], 1.45],
 };
 
 export const TAKES: Take[] = [

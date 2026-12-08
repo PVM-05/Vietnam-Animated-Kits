@@ -31,7 +31,7 @@ export const stage = (f: number): Stage => {
   }
 
   if (name === 'map_room') {
-    people.push({who: 'pvm_host', p: [-2.2 + t * 0.4, 0, 0.4], act: t < 0.5 ? 'point' : 'think', dir: 1, expr: 'focused', lf});
+    people.push({who: 'pvm_host', p: [-2.2 + t * 0.4, 0, 0.4], act: t < 0.5 ? 'point' : 'think', dir: 1, expr: 'neutral', lf});
     tags.push({tag: 'route_map', state: 'tracing', p: [0.6, 1.5, 0], half: [1.6, 1.0, 0.2], visible: true});
     return {people, carts: [], cars: [], meters: [], things: {}, extra, location: 'map_room', tags};
   }

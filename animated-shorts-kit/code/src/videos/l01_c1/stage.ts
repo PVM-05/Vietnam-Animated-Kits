@@ -1,4 +1,4 @@
-import {shotAt, seq, type V3} from '../../engine/core/clock';
+import {shotAt, type V3} from '../../engine/core/clock';
 import type {PersonP} from '../../engine/chars/rig';
 export type Stage = {people: PersonP[]; carts: {p: V3; ry: number}[]; cars: any[]; meters: any[]; things: any; clock: number; nStoryCars: number; extra: string[]};
 export function stage(f: number): Stage {

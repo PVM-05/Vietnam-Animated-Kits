@@ -258,18 +258,53 @@ export const StripedAwningVN: React.FC<{position: [number, number, number]; widt
   );
 };
 
-/** Grocery interior shelves packed with water jugs & noodle boxes (visible inside doorway). */
+/** Grocery interior shelves packed with varied bottles, noodle cartons, and snack packs (G=2). */
 export const GroceryShelvesVN: React.FC<{position: [number, number, number]}> = ({position}) => (
   <group position={position}>
+    {/* Wooden side uprights */}
+    {[-1.16, 1.16].map((ux) => (
+      <mesh key={ux} position={[ux, 1.05, 0]}>
+        <boxGeometry args={[0.07, 2.1, 0.42]} />
+        <meshToonMaterial color="#8c5a32" />
+      </mesh>
+    ))}
     {[0.45, 1.05, 1.65].map((y, row) => (
       <group key={row} position={[0, y, 0]}>
         <mesh><boxGeometry args={[2.4, 0.06, 0.42]} /><meshToonMaterial color="#b4834c" /></mesh>
-        {[-0.85, -0.42, 0, 0.42, 0.85].map((x, idx) => (
-          <mesh key={idx} position={[x, 0.16, 0.02]}>
-            <boxGeometry args={[0.28, 0.26, 0.24]} />
-            <meshToonMaterial color={['#ff922b', '#4dabf7', '#51cf66', '#ffd43b', '#ff6b6b'][(row + idx) % 5]} />
-          </mesh>
-        ))}
+        {[-0.86, -0.44, 0, 0.44, 0.86].map((x, idx) => {
+          const kind = (row + idx) % 3;
+          const col = ['#ff922b', '#4dabf7', '#51cf66', '#ffd43b', '#ff6b6b'][(row * 2 + idx) % 5];
+          if (kind === 0) {
+            // Pair of drink bottles with necks and caps
+            return (
+              <group key={idx} position={[x, 0.03, 0.02]}>
+                {[-0.08, 0.08].map((bx, bi) => (
+                  <group key={bi} position={[bx, 0, 0]}>
+                    <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.055, 0.06, 0.24, 10]} /><meshToonMaterial color={col} /></mesh>
+                    <mesh position={[0, 0.27, 0]}><cylinderGeometry args={[0.025, 0.035, 0.07, 8]} /><meshToonMaterial color="#f8f9fa" /></mesh>
+                    <mesh position={[0, 0.31, 0]}><cylinderGeometry args={[0.028, 0.028, 0.03, 8]} /><meshToonMaterial color="#d03e2f" /></mesh>
+                  </group>
+                ))}
+              </group>
+            );
+          }
+          if (kind === 1) {
+            // Instant noodle carton with tape stripe
+            return (
+              <group key={idx} position={[x, 0.16, 0.02]}>
+                <mesh><boxGeometry args={[0.32, 0.24, 0.24]} /><meshToonMaterial color={col} /></mesh>
+                <mesh position={[0, 0.02, 0.125]}><planeGeometry args={[0.24, 0.07]} /><meshBasicMaterial color="#fff9db" /></mesh>
+              </group>
+            );
+          }
+          // Cylindrical snack/milk tins
+          return (
+            <group key={idx} position={[x, 0.03, 0.02]}>
+              <mesh position={[0, 0.14, 0]}><cylinderGeometry args={[0.095, 0.095, 0.28, 12]} /><meshToonMaterial color={col} /></mesh>
+              <mesh position={[0, 0.29, 0]}><cylinderGeometry args={[0.1, 0.1, 0.03, 12]} /><meshToonMaterial color="#f1f3f5" /></mesh>
+            </group>
+          );
+        })}
       </group>
     ))}
   </group>
@@ -571,6 +606,138 @@ export const MovingTrafficVN: React.FC<{f: number; zNear?: number; zFar?: number
       <PolyModel file="rental-scooter-031ee2.glb" position={[scooter2X, 0, zNear + 0.45]} rotation={[0, Math.PI / 2, 0]} height={1.12} />
       <PolyModel file="boxy-sedan-70s-7d55f7.glb" position={[car1X, 0, zFar]} rotation={[0, -Math.PI / 2, 0]} height={1.45} />
       <PolyModel file="sound-recording-truck-e85459.glb" position={[car2X, 0, zFar + 0.2]} rotation={[0, -Math.PI / 2, 0]} height={2.25} />
+    </group>
+  );
+};
+
+/** Realistic 4-tier Vietnamese wooden bookshelf with small, properly-scaled varied books & decor (G=2). */
+export const BookshelfVN: React.FC<{position: [number, number, number]; rotation?: [number, number, number]}> = ({
+  position, rotation = [0, 0, 0],
+}) => {
+  const bookColors = ['#c93b2b', '#2f6f9a', '#e6a23c', '#3b8c5c', '#7c4d8c', '#d46b34', '#4a6484', '#b84b5c'];
+  const shelves = [0.22, 0.68, 1.14, 1.6];
+  return (
+    <group position={position} rotation={rotation}>
+      {/* Back panel & wooden frame */}
+      <mesh position={[0, 1.0, -0.17]}><boxGeometry args={[1.42, 2.0, 0.04]} /><meshToonMaterial color="#6e4426" /></mesh>
+      {[-0.71, 0.71].map((sx) => (
+        <mesh key={sx} position={[sx, 1.0, 0]} castShadow><boxGeometry args={[0.07, 2.0, 0.36]} /><meshToonMaterial color="#8c5832" /></mesh>
+      ))}
+      {[0.04, ...shelves, 1.98].map((sy, i) => (
+        <mesh key={i} position={[0, sy, 0]} castShadow><boxGeometry args={[1.48, 0.055, 0.36]} /><meshToonMaterial color="#9c6438" /></mesh>
+      ))}
+      {/* Small realistic books (0.18-0.28m tall) + ceramic vase & storage box */}
+      {shelves.map((sy, row) => (
+        <group key={row} position={[0, sy + 0.028, 0.02]}>
+          {Array.from({length: 9}, (_, bi) => {
+            if (row === 3 && bi >= 6) return null; // leave space for ceramic vase on top shelf
+            if (row === 0 && bi <= 2) return null; // leave space for woven storage box on bottom shelf
+            const bx = -0.56 + bi * 0.138;
+            const bh = 0.2 + ((row * 5 + bi * 3) % 4) * 0.026;
+            const bw = 0.05 + ((row + bi) % 3) * 0.014;
+            const tilt = (bi === 8 && row === 1) ? -0.22 : 0;
+            return (
+              <mesh key={bi} position={[bx, bh / 2, 0]} rotation={[0, 0, tilt]}>
+                <boxGeometry args={[bw, bh, 0.22]} />
+                <meshToonMaterial color={bookColors[(row * 3 + bi) % bookColors.length]} />
+              </mesh>
+            );
+          })}
+          {row === 0 && (
+            <mesh position={[-0.42, 0.14, 0]}>
+              <boxGeometry args={[0.38, 0.28, 0.26]} />
+              <meshToonMaterial color="#c9a87c" />
+            </mesh>
+          )}
+          {row === 3 && (
+            <group position={[0.42, 0, 0]}>
+              <mesh position={[0, 0.11, 0]}><cylinderGeometry args={[0.06, 0.08, 0.22, 10]} /><meshToonMaterial color="#4dabf7" /></mesh>
+              <mesh position={[0, 0.24, 0]}><cylinderGeometry args={[0.04, 0.06, 0.06, 10]} /><meshToonMaterial color="#e7f5ff" /></mesh>
+            </group>
+          )}
+        </group>
+      ))}
+    </group>
+  );
+};
+
+/** Authentic Vietnamese glass-door grocery beverage cooler ("NƯỚC GIẢI KHÁT") replacing English SODA machines (G=2). */
+export const BeverageCoolerVN: React.FC<{position: [number, number, number]; rotation?: [number, number, number]}> = ({
+  position, rotation = [0, 0, 0],
+}) => {
+  const headerTex = React.useMemo(() => makeMiniShopSign('NƯỚC GIẢI KHÁT', '#d03e2f', '#ffd43b'), []);
+  return (
+    <group position={position} rotation={rotation}>
+      {/* White metal fridge body */}
+      <mesh position={[0, 0.96, 0]} castShadow><boxGeometry args={[0.92, 1.92, 0.66]} /><meshToonMaterial color="#f1f3f5" /></mesh>
+      {/* Top red branded lightbox */}
+      <mesh position={[0, 1.76, 0.34]}>
+        <planeGeometry args={[0.84, 0.28]} />
+        {headerTex ? <meshBasicMaterial map={headerTex} /> : <meshBasicMaterial color="#d03e2f" />}
+      </mesh>
+      {/* Glass door frame + interior chilled backdrop */}
+      <mesh position={[0, 0.88, 0.335]}><boxGeometry args={[0.82, 1.38, 0.02]} /><meshToonMaterial color="#2b303a" /></mesh>
+      <mesh position={[0, 0.88, 0.348]}><planeGeometry args={[0.74, 1.3]} /><meshBasicMaterial color="#d0ebff" /></mesh>
+      {/* 4 interior rows of colorful drink bottles */}
+      {[0.38, 0.68, 0.98, 1.28].map((ry, r) => (
+        <group key={r} position={[0, ry, 0.36]}>
+          <mesh position={[0, -0.06, 0]}><boxGeometry args={[0.72, 0.02, 0.03]} /><meshToonMaterial color="#adb5bd" /></mesh>
+          {[-0.25, -0.12, 0.01, 0.14, 0.26].map((bx, i) => (
+            <mesh key={i} position={[bx, 0.04, 0]}>
+              <cylinderGeometry args={[0.032, 0.036, 0.16, 8]} />
+              <meshToonMaterial color={['#e03131', '#2f9e44', '#f08c00', '#1c7ed6', '#fcc419'][(r + i) % 5]} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* Door handle */}
+      <mesh position={[-0.36, 0.95, 0.37]}><boxGeometry args={[0.03, 0.36, 0.04]} /><meshToonMaterial color="#495057" /></mesh>
+    </group>
+  );
+};
+
+/** Framed Vietnamese landscape painting (Ha Long bay mountains + sun + water) for living rooms (D=2, G=2). */
+export const LandscapeArtVN: React.FC<{position: [number, number, number]; night?: boolean}> = ({position, night = false}) => {
+  const artTex = React.useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 160;
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    const grad = ctx.createLinearGradient(0, 0, 0, 160);
+    grad.addColorStop(0, night ? '#243456' : '#8ecae6');
+    grad.addColorStop(0.55, night ? '#384e74' : '#f4d39c');
+    grad.addColorStop(1, night ? '#1b2b48' : '#2a6f97');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 160);
+    // Warm sun / moon
+    ctx.fillStyle = night ? '#f8e6a0' : '#ff922b';
+    ctx.beginPath();
+    ctx.arc(192, 44, 20, 0, Math.PI * 2);
+    ctx.fill();
+    // Distant limestone mountains
+    ctx.fillStyle = night ? '#1d2d44' : '#3a6b6e';
+    ctx.beginPath();
+    ctx.moveTo(0, 106); ctx.lineTo(42, 54); ctx.lineTo(86, 102); ctx.lineTo(136, 46); ctx.lineTo(188, 98); ctx.lineTo(256, 62); ctx.lineTo(256, 112); ctx.lineTo(0, 112);
+    ctx.closePath();
+    ctx.fill();
+    // Water ripples
+    ctx.fillStyle = night ? '#48608a' : '#e0fbfc';
+    ctx.fillRect(36, 124, 52, 4);
+    ctx.fillRect(148, 134, 64, 4);
+    ctx.fillRect(82, 144, 46, 3);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, [night]);
+  return (
+    <group position={position}>
+      <mesh><boxGeometry args={[1.18, 0.8, 0.05]} /><meshToonMaterial color="#6b4224" /></mesh>
+      <mesh position={[0, 0, 0.035]}>
+        <planeGeometry args={[1.02, 0.64]} />
+        {artTex ? <meshBasicMaterial map={artTex} /> : <meshBasicMaterial color="#4f94c4" />}
+      </mesh>
     </group>
   );
 };

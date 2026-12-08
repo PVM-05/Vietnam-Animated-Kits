@@ -3,7 +3,7 @@
 import React from 'react';
 
 export type StoryHudSpec =
-  | {kind: 'survival_clock'; day?: number; startHour: number; endHour?: number; hoursSpan?: number; label?: string; powerOff?: boolean}
+  | {kind: 'survival_clock'; day?: number; startHour: number; endHour?: number; hoursSpan?: number; keys?: [number, number][]; label?: string; powerOff?: boolean}
   | {kind: 'history_year'; year: string; place?: string}
   | {kind: 'mystery_case'; code: string; subtitle?: string}
   | {kind: 'life_clock'; timeText: string; sub?: string};
@@ -31,8 +31,26 @@ export const StoryHUD: React.FC<{spec: StoryHudSpec | null | undefined; rt: numb
   };
 
   if (spec.kind === 'survival_clock') {
-    const span = spec.hoursSpan ?? (spec.endHour !== undefined ? Math.max(0, spec.endHour - spec.startHour) : 0);
-    const curHour = spec.startHour + span * prog;
+    let curHour: number;
+    if (spec.keys && spec.keys.length >= 2) {
+      const ks = spec.keys;
+      if (rt <= ks[0][0]) curHour = ks[0][1];
+      else if (rt >= ks[ks.length - 1][0]) curHour = ks[ks.length - 1][1];
+      else {
+        curHour = ks[0][1];
+        for (let i = 0; i < ks.length - 1; i++) {
+          const [t0, h0] = ks[i], [t1, h1] = ks[i + 1];
+          if (rt >= t0 && rt <= t1) {
+            const u = t1 > t0 ? (rt - t0) / (t1 - t0) : 0;
+            curHour = h0 + (h1 - h0) * u;
+            break;
+          }
+        }
+      }
+    } else {
+      const span = spec.hoursSpan ?? (spec.endHour !== undefined ? Math.max(0, spec.endHour - spec.startHour) : 0);
+      curHour = spec.startHour + span * prog;
+    }
     const dayNum = (spec.day ?? 1) + Math.floor(curHour / 24);
     const hh = Math.floor(curHour) % 24;
     const mm = Math.floor((curHour - Math.floor(curHour)) * 60);

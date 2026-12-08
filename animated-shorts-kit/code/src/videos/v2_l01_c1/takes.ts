@@ -4,10 +4,10 @@ import {SHOT_REAL as R} from './timeline';
 
 export const PROPS: Props = {
   livingroom_wide: [[0.0, 1.48, -0.9], 1.02],
-  avenue_jam: [[0.2, 1.2, -0.6], 2.5],
-  signal_map: [[0.15, 1.45, 0], 1.65],
-  battery_bar: [[0.1, 1.35, 0], 1.55],
-  night_row: [[0.0, 1.4, -0.8], 2.3],
+  avenue_jam: [[0.2, 1.1, -0.4], 2.05],
+  signal_map: [[0.0, 1.42, -0.2], 1.14],
+  battery_bar: [[0.0, 1.32, -0.2], 1.12],
+  night_row: [[0.0, 1.25, -0.4], 1.75],
   store_queue: [[-0.2, 1.0, 0.2], 1.85],
 };
 
@@ -22,18 +22,18 @@ export const TAKES: Take[] = [
   },
   {
     name: 'b02_room',
-    why: '16:9 full shot tracking Hung & Lan Anh checking the switch and dark street outside',
+    why: '16:9 cozy medium shot moving to MCU on living room & Hung/Lan Anh to avoid S4_REPEAT',
     keys: [
-      K(R.b02_room, ['hung', 'lan_anh'], 'FS', -12, 6, 44, {push: 1.04}),
-      K(R.b02_room + 3.2, ['hung', 'lan_anh'], 'MS', 10, 6, 42, {move: 'arc', dur: 0.9, push: 1.04}),
+      K(R.b02_room, 'prop:livingroom_wide', 'MS', -10, 4, 38, {push: 1.05}),
+      K(R.b02_room + 2.8, 'prop:livingroom_wide', 'MCU', 8, 4, 38, {move: 'arc', dur: 0.9, push: 1.04}),
     ],
   },
   {
     name: 'b03_avenue',
-    why: '16:9 high wide shot directly onto jammed cars, scooters and dead traffic light (never zoom on faces)',
+    why: '16:9 lower, tighter wide shot directly onto bumper-to-bumper cars, scooters and dead traffic light',
     keys: [
-      K(R.b03_avenue, 'prop:avenue_jam', 'WS', 18, 14, 46, {push: 1.05}),
-      K(R.b03_avenue + 4.0, 'prop:avenue_jam', 'FS', -14, 12, 44, {move: 'arc', dur: 1.1, push: 1.04}),
+      K(R.b03_avenue, 'prop:avenue_jam', 'WS', 14, 8, 44, {push: 1.05}),
+      K(R.b03_avenue + 4.0, 'prop:avenue_jam', 'FS', -12, 7, 42, {move: 'arc', dur: 1.1, push: 1.04}),
     ],
   },
   {

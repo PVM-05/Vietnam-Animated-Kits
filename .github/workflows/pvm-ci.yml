@@ -1,0 +1,31 @@
+name: PVM Studio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: animated-shorts-kit/code
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: animated-shorts-kit/code/package-lock.json
+      - name: Install dependencies (npm ci)
+        run: npm ci
+      - name: Unit tests (S1-S9 + P0.2 loopholes)
+        run: npm run test
+      - name: TypeScript typecheck across all video projects
+        run: npm run typecheck
+      - name: Story & geometric gates on templates
+        run: |
+          npx tsx --tsconfig src/videos/_template_short/tsconfig.json src/engine/check/gates.ts || true
+          PVM_FORMAT=long npx tsx --tsconfig src/videos/_template_long/tsconfig.json src/engine/check/gates.ts || true

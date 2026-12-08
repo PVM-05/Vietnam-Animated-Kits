@@ -32,24 +32,60 @@ const norm = (s: string) =>
 
 const META_SIGN_RE = /(giờ thứ\s*\d|ngày thứ\s*\d|đêm không đèn|chương\s*\d|phần\s*\d)/i;
 
-/** Projects a 3D AABB onto camera NDC; returns visibility + screen height fraction [0..1] + Y center [0..1] (0=top, 1=bottom) */
+/** Resolve frame location safely: never fall back to camera key when stage.ts omits location. */
+export function resolveFrameLocation(loc: string | undefined | null): string {
+  return typeof loc === 'string' && loc.trim().length > 0 ? loc.trim() : 'unknown';
+}
+
+/** Validate GATE_WAIVERS entry: must have a non-empty written reason (`why`). */
+export function isValidWaiver(w: {key?: string; kind?: string; why?: string} | null | undefined): boolean {
+  return !!w && typeof w.why === 'string' && w.why.trim().length > 0;
+}
+
+const BOX_EDGES: [number, number][] = [
+  [0, 1], [2, 3], [4, 5], [6, 7],
+  [0, 2], [1, 3], [4, 6], [5, 7],
+  [0, 4], [1, 5], [2, 6], [3, 7],
+];
+
+/** Projects a 3D AABB onto camera NDC AFTER clipping against the camera near plane (z <= -near in view space). */
 function projectBox(p: [number, number, number], half: [number, number, number], cam: THREE.PerspectiveCamera) {
-  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-  let inFront = false;
+  cam.updateMatrixWorld(true);
+  const viewMat = cam.matrixWorldInverse;
+  const nearZ = -(cam.near > 0 ? cam.near : 0.05);
+  const corners: THREE.Vector3[] = [];
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
       for (const sz of [-1, 1]) {
-        const v = new THREE.Vector3(p[0] + sx * half[0], p[1] + sy * half[1], p[2] + sz * half[2]).project(cam);
-        if (v.z >= -1 && v.z <= 1) inFront = true;
-        minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
-        minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+        corners.push(new THREE.Vector3(p[0] + sx * half[0], p[1] + sy * half[1], p[2] + sz * half[2]).applyMatrix4(viewMat));
       }
     }
   }
-  const visible = inFront && maxX > -1 && minX < 1 && maxY > -1 && minY < 1;
+  const clipped: THREE.Vector3[] = [];
+  for (const c of corners) {
+    if (c.z <= nearZ) clipped.push(c);
+  }
+  for (const [ia, ib] of BOX_EDGES) {
+    const a = corners[ia], b = corners[ib];
+    const aIn = a.z <= nearZ, bIn = b.z <= nearZ;
+    if (aIn !== bIn) {
+      const t = (nearZ - a.z) / (b.z - a.z);
+      clipped.push(new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, nearZ));
+    }
+  }
+  if (clipped.length === 0) return {visible: false, heightRatio: 0, centerScreenY: 0.5};
+
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  let inDepth = false;
+  for (const cv of clipped) {
+    const ndc = cv.clone().applyMatrix4(cam.projectionMatrix);
+    if (ndc.z >= -1 && ndc.z <= 1) inDepth = true;
+    minX = Math.min(minX, ndc.x); maxX = Math.max(maxX, ndc.x);
+    minY = Math.min(minY, ndc.y); maxY = Math.max(maxY, ndc.y);
+  }
+  const visible = inDepth && maxX > -1 && minX < 1 && maxY > -1 && minY < 1;
   const clampedMinY = Math.max(-1, minY), clampedMaxY = Math.min(1, maxY);
   const heightRatio = visible ? Math.max(0, (clampedMaxY - clampedMinY) / 2) : 0;
-  // Convert NDC y (+1 top, -1 bottom) to screen Y (0 top, 1 bottom)
   const centerScreenY = 0.5 - ((clampedMinY + clampedMaxY) / 2) * 0.5;
   return {visible, heightRatio, centerScreenY};
 }
@@ -97,10 +133,11 @@ function resolveBeatRange(beat: Beat, words: [string, number, number][], searchF
     if (norm(words[i][0]) === sw) { i0 = i; break; }
   }
   if (i0 < 0) return [-1, -1, searchFrom];
-  let i1 = i0;
+  let i1 = -1;
   for (let i = i0; i < words.length; i++) {
     if (norm(words[i][0]) === ew) { i1 = i; break; }
   }
+  if (i1 < 0) return [-2, -1, searchFrom];
   return [words[i0][1], words[i1][2], i1 + 1];
 }
 
@@ -167,11 +204,32 @@ export function checkStory(input: StoryCheckInput): StoryIssue[] {
       fixHint: 'Tạo và xin chủ kênh duyệt beats.json trước khi viết stage.ts.',
     });
   } else {
-    // Resolve beat time ranges
+    // Check approved === true
+    if (beatsFile.approved !== true) {
+      issues.push({
+        code: 'S8_NO_BEAT',
+        beatId: 'approval',
+        timeSec: 0,
+        line: '',
+        msg: 'beats.json chưa được chủ kênh duyệt (approved !== true).',
+        fixHint: 'Trình chủ kênh duyệt beats.json trước khi dựng và render (không tự đặt approved=true khi chưa duyệt).',
+      });
+    }
+    // Resolve beat time ranges + verify non-empty must_show
     let cursor = 0;
     for (const b of beatsFile.beats) {
+      if (!Array.isArray(b.must_show) || b.must_show.length === 0) {
+        issues.push({
+          code: 'S8_NO_BEAT',
+          beatId: b.id,
+          timeSec: 0,
+          line: b.line,
+          msg: `Beat ${b.id} có must_show rỗng (bắt buộc khai báo ít nhất 1 vật/nhân vật phải thấy).`,
+          fixHint: 'Thêm tối thiểu 1 mục vào must_show cho beat này trong beats.json.',
+        });
+      }
       const [t0, t1, nextCur] = resolveBeatRange(b, words, cursor);
-      if (t0 < 0) {
+      if (t0 === -1) {
         issues.push({
           code: 'S8_NO_BEAT',
           beatId: b.id,
@@ -179,6 +237,15 @@ export function checkStory(input: StoryCheckInput): StoryIssue[] {
           line: b.line,
           msg: `Không khớp được start_word "${b.start_word}" của beat ${b.id} với timeline.`,
           fixHint: 'Kiểm tra lại start_word / end_word trong beats.json cho khớp chính xác timeline.ts.',
+        });
+      } else if (t0 === -2) {
+        issues.push({
+          code: 'S8_NO_BEAT',
+          beatId: b.id,
+          timeSec: 0,
+          line: b.line,
+          msg: `Không khớp được end_word "${b.end_word}" của beat ${b.id} với timeline.`,
+          fixHint: 'Kiểm tra lại end_word trong beats.json cho khớp chính xác timeline.ts.',
         });
       } else {
         resolved.push({beat: b, t0, t1});
@@ -293,20 +360,26 @@ export function checkStory(input: StoryCheckInput): StoryIssue[] {
       }
     }
 
-    // S9 TWINS (any two main non-bg characters in same beat must differ by >= 2 silhouette traits)
-    const mainChars = Array.from(new Set(bFrames[0].people.filter((p) => !p.bg).map((p) => p.who)));
-    for (let i = 0; i < mainChars.length; i++) {
-      for (let j = i + 1; j < mainChars.length; j++) {
-        const d = countShapeDiffs(mainChars[i], mainChars[j]);
-        if (d < cfg.s9MinShapeDiffs) {
-          issues.push({
-            code: 'S9_TWINS',
-            beatId: beat.id,
-            timeSec: +t0.toFixed(2),
-            line: beat.line,
-            msg: `Hai nhân vật chính "${mainChars[i]}" và "${mainChars[j]}" chỉ khác nhau ${d} đặc điểm hình khối (cần >= ${cfg.s9MinShapeDiffs}).`,
-            fixHint: 'Tạo khác biệt rõ về mũ, kiểu tóc, dáng người (scale/wide), trang phục hoặc kính/ria mép trong charparts.ts.',
-          });
+    // S9 TWINS (check EVERY frame in the beat for co-appearing main non-bg character pairs)
+    const reportedPairs = new Set<string>();
+    for (const fr of bFrames) {
+      const mainChars = Array.from(new Set(fr.people.filter((p) => !p.bg).map((p) => p.who))).sort();
+      for (let i = 0; i < mainChars.length; i++) {
+        for (let j = i + 1; j < mainChars.length; j++) {
+          const pk = `${mainChars[i]}|${mainChars[j]}`;
+          if (reportedPairs.has(pk)) continue;
+          const d = countShapeDiffs(mainChars[i], mainChars[j]);
+          if (d < cfg.s9MinShapeDiffs) {
+            reportedPairs.add(pk);
+            issues.push({
+              code: 'S9_TWINS',
+              beatId: beat.id,
+              timeSec: +fr.t.toFixed(2),
+              line: beat.line,
+              msg: `Hai nhân vật chính "${mainChars[i]}" và "${mainChars[j]}" chỉ khác nhau ${d} đặc điểm hình khối (cần >= ${cfg.s9MinShapeDiffs}).`,
+              fixHint: 'Tạo khác biệt rõ về mũ, kiểu tóc, dáng người (scale/wide), trang phục hoặc kính/ria mép trong charparts.ts.',
+            });
+          }
         }
       }
     }
@@ -338,31 +411,40 @@ export function checkStory(input: StoryCheckInput): StoryIssue[] {
     }
   }
 
-  // ---- S3 STATIC (max duration without real visual change: new action, movement > 0.25m, new tag/state, or shot/location change) ----
-  const sigOf = (fr: FrameSnapshot) => {
-    const pSig = fr.people
-      .filter((p) => !p.bg)
-      .map((p) => `${p.who}:${p.act ?? 'idle'}:${Math.round(p.p[0] * 4)},${Math.round(p.p[2] * 4)}`)
-      .sort()
-      .join('|');
-    const tSig = fr.tags
-      .filter((e) => e.visible !== false)
-      .map((e) => `${e.tag}:${e.state ?? ''}:${Math.round(e.p[0] * 4)},${Math.round(e.p[2] * 4)}`)
-      .sort()
-      .join('|');
-    return `${fr.location}#${fr.shotSize}#${pSig}#${tSig}`;
+  // ---- S3 STATIC (measure real Euclidean distance > 0.25m from last-change frame; no grid-rounding jitter bypass) ----
+  const MOVE_THRESH = 0.25;
+  const dist3 = (a: [number, number, number], b: [number, number, number]) =>
+    Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const hasRealVisualChange = (ref: FrameSnapshot, cur: FrameSnapshot): boolean => {
+    if (ref.location !== cur.location || ref.shotSize !== cur.shotSize) return true;
+    const refP = ref.people.filter((p) => !p.bg);
+    const curP = cur.people.filter((p) => !p.bg);
+    if (refP.length !== curP.length) return true;
+    const refPMap = new Map<string, PersonP>();
+    for (const p of refP) refPMap.set(p.who, p);
+    for (const p of curP) {
+      const rp = refPMap.get(p.who);
+      if (!rp) return true;
+      if ((rp.act ?? 'idle') !== (p.act ?? 'idle')) return true;
+      if (dist3(rp.p, p.p) > MOVE_THRESH) return true;
+    }
+    const refT = ref.tags.filter((e) => e.visible !== false);
+    const curT = cur.tags.filter((e) => e.visible !== false);
+    if (refT.length !== curT.length) return true;
+    for (let idx = 0; idx < curT.length; idx++) {
+      const a = refT[idx], b = curT[idx];
+      if (!a || a.tag !== b.tag || (a.state ?? '') !== (b.state ?? '') || dist3(a.p, b.p) > MOVE_THRESH) return true;
+    }
+    return false;
   };
   if (frames.length > 1) {
-    let lastChangeT = frames[0].t;
-    let prevSig = sigOf(frames[0]);
+    let refFrame = frames[0];
     let reportedStatic = false;
     for (let i = 1; i < frames.length; i++) {
-      const s = sigOf(frames[i]);
-      if (s !== prevSig) {
-        prevSig = s;
-        lastChangeT = frames[i].t;
+      if (hasRealVisualChange(refFrame, frames[i])) {
+        refFrame = frames[i];
         reportedStatic = false;
-      } else if (!reportedStatic && frames[i].t - lastChangeT > cfg.s3MaxStaticSec) {
+      } else if (!reportedStatic && frames[i].t - refFrame.t > cfg.s3MaxStaticSec) {
         reportedStatic = true;
         const b = resolved.find((r) => frames[i].t >= r.t0 && frames[i].t <= r.t1)?.beat;
         issues.push({
@@ -370,7 +452,7 @@ export function checkStory(input: StoryCheckInput): StoryIssue[] {
           beatId: b?.id ?? 'unknown',
           timeSec: +frames[i].t.toFixed(2),
           line: b?.line ?? '',
-          msg: `Cảnh đứng yên quá ${cfg.s3MaxStaticSec}s không có hành động, di chuyển, vật thể hay bố cục mới.`,
+          msg: `Cảnh đứng yên quá ${cfg.s3MaxStaticSec}s không có hành động, di chuyển (>0.25m), vật thể hay bố cục mới.`,
           fixHint: 'Thêm chuyển động nhân vật (walk/carry/work), biến đổi đạo cụ hoặc đổi góc/cỡ cảnh.',
         });
       }

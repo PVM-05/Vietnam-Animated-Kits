@@ -17,13 +17,14 @@ import {stage, velocities} from '../core/staging';
 import {camAt, applyCam, oldF, charPts, setupAt, ASPECT} from '../camera/camera';
 import {check} from './check_framing';
 import {logic} from './check_logic';
-import {checkStory, type FrameSnapshot} from './check_story';
+import {checkStory, isValidWaiver, resolveFrameLocation, type FrameSnapshot} from './check_story';
+import {checkStoryAssets, scanSignTexts} from './check_assets';
 import type {BeatsFile} from './beats_types';
 import {WORDS, CAPS} from '@story/timeline';
 import {GATE_WAIVERS} from '@story/solids';
 
 const HARD = [
-  'LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK',
+  'LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK', 'ASSET',
   'S1_MISSING', 'S2_TINY', 'S3_STATIC', 'S4_REPEAT', 'S5_SPOILER', 'S6_CAPTION', 'S7_OVERLAY', 'S8_NO_BEAT', 'S9_TWINS',
 ];
 type G = {kind: string; key: string; f: number; msg: string};
@@ -51,17 +52,28 @@ for (let fr = 0; fr < TOTAL; fr++) {
 // ---- framing (every 2nd real frame) ----
 for (const i of check(2, 0, TOTAL)) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
-// ---- STORY GATES S1-S9 (runs automatically when beats.json exists or PVM_STRICT_STORY=1) ----
+// ---- STORY GATES S1-S9 (ENABLED BY DEFAULT; only PVM_STRICT_STORY=0 disables for legacy published videos) ----
 let storyDir = '';
 try { storyDir = path.dirname(require.resolve('@story/timeline')); } catch {
   const tsconfigArg = process.argv.find((a) => a.endsWith('tsconfig.json')) ?? '';
   storyDir = tsconfigArg ? path.dirname(path.resolve(tsconfigArg)) : '';
 }
 const beatsPath = storyDir ? path.join(storyDir, 'beats.json') : '';
+// ---- HARD ASSET GATE (always checks referenced .glb files exist in public/models/) ----
+for (const ai of checkStoryAssets(storyDir)) {
+  out.push({kind: 'ASSET', key: ai.model, f: 0, msg: ai.msg});
+}
 const hasBeats = !!beatsPath && fs.existsSync(beatsPath);
-if (hasBeats || process.env.PVM_STRICT_STORY === '1') {
+const storyEnabled = process.env.PVM_STRICT_STORY !== '0';
+if (!storyEnabled) {
+  console.warn('================================================================================');
+  console.warn('WARNING: PVM_STRICT_STORY=0 — STORY GATES (S1-S9) ARE DISABLED (LEGACY ONLY)!');
+  console.warn('         NEVER use PVM_STRICT_STORY=0 for new videos.');
+  console.warn('================================================================================');
+} else {
   const beatsFile: BeatsFile | null = hasBeats ? JSON.parse(fs.readFileSync(beatsPath, 'utf-8')) : null;
   const format = beatsFile?.format ?? (process.env.PVM_FORMAT === 'long' ? 'long' : 'short');
+  const autoSigns = scanSignTexts(storyDir);
   const snaps: FrameSnapshot[] = [];
   for (let fr = 0; fr < TOTAL; fr += 3) {
     const rt = fr / 30, f = oldF(rt), st: any = stage(f), c = camAt(rt);
@@ -73,11 +85,11 @@ if (hasBeats || process.env.PVM_STRICT_STORY === '1') {
       t: rt,
       cam: sCam,
       shotSize: su.s.size,
-      location: st.location ?? c.key.replace(/\d+$/, ''),
+      location: resolveFrameLocation(st.location),
       people: st.people,
       tags: st.tags ?? [],
       overlays: st.overlays ?? ['Caption', 'StoryHUD', 'Watermark'],
-      signTexts: st.signTexts ?? [],
+      signTexts: [...(st.signTexts ?? []), ...autoSigns],
     });
   }
   for (const si of checkStory({format, beatsFile, words: WORDS, caps: CAPS, frames: snaps})) {
@@ -91,7 +103,7 @@ if (hasBeats || process.env.PVM_STRICT_STORY === '1') {
 }
 
 // ---- report ----
-const waived = (g: G) => GATE_WAIVERS.some((w) => w.key === g.key && w.kind === g.kind);
+const waived = (g: G) => GATE_WAIVERS.some((w) => w.key === g.key && w.kind === g.kind && isValidWaiver(w));
 const groups = new Map<string, G[]>();
 for (const g of out) { const k = `${g.kind} ${g.key}`; if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(g); }
 let hard = 0, soft = 0, wv = 0;

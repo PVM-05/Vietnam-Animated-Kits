@@ -16,7 +16,7 @@ Features:
    - highpass=80Hz + warm low-mid (+2dB @180Hz) + vocal presence (+2dB @3kHz) + gentle compression + -14 LUFS loudnorm.
 5. Smart Caption Chunker:
    - Never leaves 1-word micro-flashes at end of sentence (merges short tails into previous chunk).
-6. Automatic BGM Ducking (-22 dB under voice) + Frame-accurate SFX mixing into `public/<id>/bed.wav`.
+6. Automatic BGM Sidechain Ducking (-15 dB base, ducked smoothly under voice) + SFX mixing into `public/<id>/bed.wav`.
 
 Usage:
   E:\\Ommivoice\\.venv\\Scripts\\python.exe code\\tools\\pvm_voice.py path\\to\\script.json
@@ -28,12 +28,15 @@ import subprocess
 import sys
 import numpy as np
 import soundfile as sf
-import torch
-from omnivoice import OmniVoice
 
 SR = 24000
-KIT_CODE = r"e:\Animation\animated-shorts-kit\code"
-VOICES_DIR = r"E:\Ommivoice\voices"
+KIT_CODE = os.environ.get(
+    "PVM_KIT_CODE",
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..")),
+)
+VOICES_DIR = os.environ.get("PVM_VOICES_DIR", os.path.join(os.path.dirname(KIT_CODE), "voices"))
+if not os.path.isdir(VOICES_DIR) and os.path.isdir(r"E:\Ommivoice\voices"):
+    VOICES_DIR = r"E:\Ommivoice\voices"
 
 MOOD_PRESETS = {
     "hook":      {"speed": 1.12, "pause": 0.15},
@@ -41,7 +44,36 @@ MOOD_PRESETS = {
     "suspense":  {"speed": 0.99, "pause": 0.35},
     "punchline": {"speed": 1.08, "pause": 0.18},
     "emotional": {"speed": 0.96, "pause": 0.32},
+    "dramatic":  {"speed": 1.01, "pause": 0.30},
+    "tense":     {"speed": 1.09, "pause": 0.24},
+    "excited":   {"speed": 1.14, "pause": 0.14},
+    "calm":      {"speed": 0.98, "pause": 0.28},
 }
+
+
+def validate_spec(spec: dict) -> None:
+    """Fail fast if any line uses an unknown mood or speaker (A1)."""
+    lines = spec.get("lines")
+    if not isinstance(lines, list) or len(lines) == 0:
+        raise ValueError("[PVM Voice] Invalid spec: 'lines' must be a non-empty list.")
+    valid_moods = sorted(MOOD_PRESETS.keys())
+    valid_speakers = sorted(SPEAKER_INSTRUCTS.keys())
+    errors = []
+    for idx, item in enumerate(lines):
+        mood = item.get("mood", "normal")
+        if mood not in MOOD_PRESETS:
+            errors.append(
+                f"Line {idx} (shot={item.get('shot', '?')}): unknown mood '{mood}'. "
+                f"Valid moods: {', '.join(valid_moods)}"
+            )
+        speaker = item.get("speaker", "narrator")
+        if speaker not in SPEAKER_INSTRUCTS:
+            errors.append(
+                f"Line {idx} (shot={item.get('shot', '?')}): unknown speaker '{speaker}'. "
+                f"Valid speakers: {', '.join(valid_speakers)}"
+            )
+    if errors:
+        raise ValueError("[PVM Voice] Spec validation FAILED:\n  - " + "\n  - ".join(errors))
 
 SPEAKER_INSTRUCTS = {
     "narrator": "male, young adult, moderate pitch",
@@ -158,12 +190,101 @@ def expand_pipe_caption(cap_txt: str):
     return tag_multiword(cap_txt).split(), None
 
 
-def smart_caption_chunks(words_with_shot, explicit_groups=None):
+def align_words_to_audio(aud: np.ndarray, sr: int, tokens: list[str], cur_t: float) -> list[list]:
+    """
+    A2: Align Vietnamese word tokens to real acoustic speech energy in `aud` (10ms RMS envelope).
+    Maps words onto voiced speech frames instead of dividing flatly over internal silences.
+    """
+    dur = len(aud) / sr
+    if not tokens or dur <= 0:
+        return []
+    weights = [max(2, len(re.sub(r"[\[\]\{\}<>,.!?\"—-]", "", tk))) for tk in tokens]
+    tot_w = float(sum(weights)) or 1.0
+
+    hop = max(1, int(sr * 0.01))  # 10ms resolution
+    n_frames = max(1, len(aud) // hop)
+    frames = aud[: n_frames * hop].reshape(n_frames, hop)
+    rms = np.sqrt(np.mean(frames.astype(np.float64) ** 2, axis=1))
+    peak = float(np.max(rms)) if len(rms) else 0.0
+    if peak < 1e-6:
+        # Silent fallback
+        out = []
+        wt = cur_t
+        for tk, w in zip(tokens, weights):
+            wdur = dur * (w / tot_w)
+            out.append([tk, round(wt, 3), round(wt + wdur, 3)])
+            wt += wdur
+        return out
+
+    # Voiced activity weight: zero out silent pauses (< 8% of peak RMS) so words snap to real speech
+    thresh = peak * 0.08
+    activity = np.where(rms >= thresh, np.clip(rms / peak, 0.25, 1.0), 0.0)
+    if float(np.sum(activity)) <= 1e-9:
+        activity = np.ones_like(rms)
+    cdf = np.cumsum(activity)
+    cdf = cdf / cdf[-1]
+
+    out = []
+    cum_w = 0.0
+    for tk, w in zip(tokens, weights):
+        p0 = cum_w / tot_w
+        cum_w += w
+        p1 = cum_w / tot_w
+        # Use side="right" for p0 so leading/internal silence (where cdf is flat) is skipped cleanly!
+        f0 = int(np.searchsorted(cdf, p0, side="right")) if p0 < 1.0 else n_frames - 1
+        f0 = min(f0, n_frames - 1)
+        f1 = int(np.searchsorted(cdf, p1, side="left")) + 1
+        f1 = min(max(f1, f0 + 1), n_frames)
+        t0 = cur_t + (f0 * hop) / sr
+        t1 = cur_t + min(dur, (f1 * hop) / sr)
+        out.append([tk, round(t0, 3), round(t1, 3)])
+    # Ensure monotonic non-overlapping continuity
+    for i in range(1, len(out)):
+        if out[i][1] < out[i - 1][2]:
+            out[i][1] = out[i - 1][2]
+        if out[i][2] <= out[i][1]:
+            out[i][2] = round(out[i][1] + 0.04, 3)
+    return out
+
+
+def enforce_min_caption_duration(words: list, caps: list[list[int]], min_dur: float = 0.40) -> list[list[int]]:
+    """A3: Merge any caption chunk shorter than `min_dur` (0.40s) with its shorter neighbor."""
+    if len(caps) <= 1:
+        return caps
+    merged = [list(c) for c in caps]
+    changed = True
+    while changed and len(merged) > 1:
+        changed = False
+        for i, (s_i, e_i) in enumerate(merged):
+            dur_i = words[e_i][2] - words[s_i][1]
+            if dur_i < min_dur:
+                if i == 0:
+                    merged[1][0] = s_i
+                    merged.pop(0)
+                elif i == len(merged) - 1:
+                    merged[i - 1][1] = e_i
+                    merged.pop(i)
+                else:
+                    prev_dur = words[merged[i - 1][1]][2] - words[merged[i - 1][0]][1]
+                    next_dur = words[merged[i + 1][1]][2] - words[merged[i + 1][0]][1]
+                    if prev_dur <= next_dur:
+                        merged[i - 1][1] = e_i
+                        merged.pop(i)
+                    else:
+                        merged[i + 1][0] = s_i
+                        merged.pop(i)
+                changed = True
+                break
+    return merged
+
+
+def smart_caption_chunks(words_with_shot, explicit_groups=None, min_dur: float = 0.40):
     """
     Groups words into semantic caption chunks:
     - If `explicit_groups` (from `|` delimiters) is provided, honors exact author phrase boundaries.
     - Otherwise groups into 2-4 word chunks while NEVER splitting inside [[ ]], {{ }}, << >>,
       number+unit pairs, proper names, or Vietnamese compound words.
+    - Enforces minimum chunk display duration >= min_dur (0.40s, A3).
     """
     if explicit_groups:
         caps = []
@@ -172,7 +293,7 @@ def smart_caption_chunks(words_with_shot, explicit_groups=None):
             if sz > 0:
                 caps.append([idx, idx + sz - 1])
                 idx += sz
-        return caps
+        return enforce_min_caption_duration(words_with_shot, caps, min_dur)
 
     caps = []
     i = 0
@@ -194,7 +315,7 @@ def smart_caption_chunks(words_with_shot, explicit_groups=None):
             end = end + 1
         caps.append([i, end])
         i = end + 1
-    return caps
+    return enforce_min_caption_duration(words_with_shot, caps, min_dur)
 
 
 def get_speaker_prompt(model, speaker: str, cache: dict, tmp_dir: str, fallback_text: str):
@@ -221,10 +342,28 @@ def get_speaker_prompt(model, speaker: str, cache: dict, tmp_dir: str, fallback_
     return cache[speaker]
 
 
-def build_bed(bed_out: str, total_dur: float, bgm_name: str | None, sfx_cues: list):
-    """Mix mood BGM (ducked to -22 dB) + frame-accurate SFX cues into public/<id>/bed.wav."""
+def resolve_sfx_cues(sfx_cues: list, shot_real: dict) -> list:
+    """
+    M4: Resolve symbolic SFX timestamps (`at_shot` + optional `offset`) against measured `shot_real`
+    so SFX cues stay locked within <0.1s of exact beat transitions instead of drifting with hand-typed times.
+    """
+    resolved = []
+    for cue in (sfx_cues or []):
+        c = dict(cue)
+        if "at_shot" in c:
+            shot_name = c["at_shot"]
+            if shot_name not in shot_real:
+                raise ValueError(f"[PVM Voice] SFX cue references unknown shot '{shot_name}'. Known: {list(shot_real.keys())}")
+            c["at"] = max(0.0, round(shot_real[shot_name] + float(c.get("offset", 0.0)), 3))
+        resolved.append(c)
+    return resolved
+
+
+def build_bed(bed_out: str, total_dur: float, bgm_name: str | None, sfx_cues: list, voice_path: str | None = None):
+    """Mix mood BGM (-15 dB base with sidechain ducking under voice when voice_path is provided) + SFX into bed.wav (M2/M3)."""
     bgm_path = os.path.join(KIT_CODE, "public", "bgm", f"{bgm_name}.wav") if bgm_name else None
     has_bgm = bgm_path and os.path.exists(bgm_path)
+    has_voice = voice_path and os.path.exists(voice_path)
     valid_sfx = []
     for cue in (sfx_cues or []):
         p = os.path.join(KIT_CODE, "public", "sfx", f"{cue['sfx']}.wav")
@@ -240,14 +379,27 @@ def build_bed(bed_out: str, total_dur: float, bgm_name: str | None, sfx_cues: li
 
     if has_bgm:
         cmd += ["-stream_loop", "-1", "-i", bgm_path]
-        # Fade in 0.4s, fade out 0.8s, ducked cleanly under voice
-        fade_out = max(0.2, total_dur - 0.8)
-        filters.append(
-            f"[{idx}:a]atrim=0:{total_dur:.3f},volume=-15dB,"
-            f"afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out:.3f}:d=0.8[bgm]"
-        )
-        mix_inputs.append("[bgm]")
+        bgm_idx = idx
         idx += 1
+        fade_out = max(0.2, total_dur - 0.8)
+        if has_voice:
+            cmd += ["-i", voice_path]
+            voice_idx = idx
+            idx += 1
+            # M2: Real sidechain ducking — music stays at -15 dB in pauses and ducks smoothly under voice
+            filters.append(
+                f"[{bgm_idx}:a]atrim=0:{total_dur:.3f},volume=-15dB,"
+                f"afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out:.3f}:d=0.8[bgm_pre]"
+            )
+            filters.append(
+                f"[bgm_pre][{voice_idx}:a]sidechaincompress=threshold=0.03:ratio=4:attack=30:release=350:makeup=1[bgm]"
+            )
+        else:
+            filters.append(
+                f"[{bgm_idx}:a]atrim=0:{total_dur:.3f},volume=-15dB,"
+                f"afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out:.3f}:d=0.8[bgm]"
+            )
+        mix_inputs.append("[bgm]")
     else:
         cmd += ["-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={total_dur:.3f}"]
         filters.append(f"[{idx}:a]anull[base]")
@@ -261,9 +413,10 @@ def build_bed(bed_out: str, total_dur: float, bgm_name: str | None, sfx_cues: li
         mix_inputs.append(f"[sfx{s_i}]")
         idx += 1
 
+    # M3: True-peak safe limiter (-1 dBTP)
     filters.append(
         "".join(mix_inputs)
-        + f"amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.92[out]"
+        + f"amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.89[out]"
     )
     cmd += ["-filter_complex", ";".join(filters), "-map", "[out]", "-ar", "48000", "-ac", "2", bed_out]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -272,6 +425,10 @@ def build_bed(bed_out: str, total_dur: float, bgm_name: str | None, sfx_cues: li
 
 def run_job(spec_path: str):
     spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    validate_spec(spec)
+    import torch
+    from omnivoice import OmniVoice
+
     vid_id = spec["id"]
     lines = spec["lines"]
     bgm_name = spec.get("bgm")
@@ -300,7 +457,7 @@ def run_job(spec_path: str):
         tts_txt = item.get("tts", re.sub(r"\[\[|\]\]|\{\{|\}\}|<<|>>|\|", "", cap_txt))
         mood = item.get("mood", "normal")
         speaker = item.get("speaker", "narrator")
-        preset = MOOD_PRESETS.get(mood, MOOD_PRESETS["normal"])
+        preset = MOOD_PRESETS[mood]
         speed = float(item.get("speed", preset["speed"]))
         pause = float(item.get("pause", preset["pause"]))
 
@@ -313,17 +470,11 @@ def run_job(spec_path: str):
             shot_real[shot] = round(cur_t, 3)
             shot_start[shot] = int(round(cur_t * 30))
 
-        # Proportional Vietnamese word timings based on character weight (honors `|` phrase delimiters)
+        # A2: Align Vietnamese words to real speech energy envelope in `aud`
         tokens, grp_sizes = expand_pipe_caption(cap_txt)
         if has_pipes:
             explicit_groups.extend(grp_sizes if grp_sizes else [len(tokens)])
-        weights = [max(2, len(re.sub(r"[\[\]\{\}<>,.!?\"—-]", "", tk))) for tk in tokens]
-        tot_w = sum(weights) or 1
-        wt = cur_t
-        for tk, w in zip(tokens, weights):
-            wdur = dur * (w / tot_w)
-            words.append([tk, round(wt, 3), round(wt + wdur, 3)])
-            wt += wdur
+        words.extend(align_words_to_audio(aud, SR, tokens, cur_t))
 
         segments.append(aud)
         if pause > 0:
@@ -348,9 +499,10 @@ def run_job(spec_path: str):
         if f.startswith("_anchor_") and f.endswith(".wav"):
             os.remove(os.path.join(pub_dir, f))
 
-    # Build optional BGM + SFX bed.wav
+    # Build optional BGM + SFX bed.wav with real sidechain ducking under final_voice (M2/M3/M4)
     bed_path = os.path.join(pub_dir, "bed.wav")
-    bed_built = build_bed(bed_path, cur_t + 0.1, bgm_name, sfx_cues)
+    resolved_sfx = resolve_sfx_cues(sfx_cues, shot_real)
+    bed_built = build_bed(bed_path, cur_t + 0.1, bgm_name, resolved_sfx, voice_path=final_voice)
 
     # Generate timeline.ts with semantic caption chunks (honoring `|` delimiters if used)
     caps = smart_caption_chunks(words, explicit_groups if has_pipes else None)

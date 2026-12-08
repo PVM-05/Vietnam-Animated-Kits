@@ -1,0 +1,5 @@
+# Python dependencies for PVM Studio tools (pvm_voice.py, check_env_metrics.py, visual_gate.py, make_thumbnail.py)
+numpy>=1.26.0
+pillow>=10.0.0
+soundfile>=0.12.1
+scipy>=1.11.0

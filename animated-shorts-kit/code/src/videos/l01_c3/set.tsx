@@ -18,7 +18,7 @@ export const SetBefore: React.FC<{d: Mats; f: number; st: Stage; cam: any; vel: 
     <>
       <Set m={d} f={f} />
       <Town tod={tod} vn />
-      <StreetClock />
+      <StreetClock hours={12 + (f / 900) * 12} />
       {/* Polyfork Traffic Light (dark / off) at the intersection */}
       <PolyModel file="traffic-light-b217a2.glb" position={[6.5, 0, 8.1]} rotation={[0, -Math.PI / 2, 0]} height={4.1} />
       {/* Bumper-to-bumper Polyfork Cars, Truck & Motorbikes/Scooters jamming both lanes! */}

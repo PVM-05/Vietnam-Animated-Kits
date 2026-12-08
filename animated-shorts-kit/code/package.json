@@ -6,6 +6,8 @@
     "still": "remotion still src/index.ts Preview out/still.png --frame=60",
     "preview": "remotion render src/index.ts Preview out/preview_lite.mp4",
     "gates": "tsx --tsconfig src/videos/01_example/tsconfig.json src/engine/check/gates.ts",
+    "test": "tsx src/engine/check/test_story_gates.ts",
+    "typecheck": "tsx tools/typecheck_all.ts",
     "still:full": "REMOTION_LOOK=full remotion still src/index.ts Preview out/still_full.png --frame=60",
     "preview:full": "REMOTION_LOOK=full remotion render src/index.ts Preview out/preview_full.mp4"
   },
@@ -24,7 +26,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "@types/react": "^19.3.0",
+    "@types/react": "^18.3.12",
     "@types/three": "^0.187.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"

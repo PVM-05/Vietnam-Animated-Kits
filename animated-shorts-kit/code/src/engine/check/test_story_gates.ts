@@ -183,4 +183,114 @@ assertCode('FAIL_S9_TWINS', checkStory({
   frames: makeGoodFrames().map((fr) => (fr.t > 2 && fr.t <= 4 ? {...fr, people: [{who: 'buoi', p: [-0.8, 0, 0]}, {who: 'magee', p: [0.8, 0, 0]}]} : fr)),
 }), 'S9_TWINS', true);
 
-console.log('\nALL 18 S1-S9 ACCEPTANCE TESTS PASSED (9 FAIL caught + 9 PASS clean)!');
+console.log('\nALL 18 BASE S1-S9 ACCEPTANCE TESTS PASSED (9 FAIL caught + 9 PASS clean)!');
+
+// =========================================================================
+// P0.2 LOOPHOLE TESTS (must FAIL on old code, PASS on fixed code)
+// =========================================================================
+import * as cs from './check_story';
+import {checkStoryAssets} from './check_assets';
+import * as path from 'path';
+console.log('\nRunning P0.2 loophole suite (8 checks)...');
+let p02Failed = 0;
+function checkP02(name: string, fn: () => void) {
+  try {
+    fn();
+  } catch (e: any) {
+    p02Failed++;
+    console.log(`  FAIL  ${name}: ${e.message}`);
+  }
+}
+
+// 1. approved: false -> must report S8_NO_BEAT
+checkP02('P02_1_UNAPPROVED', () => {
+  assertCode('P02_1_UNAPPROVED', checkStory({
+    format: 'short', beatsFile: {...GOOD_BEATS, approved: false}, words: BASE_WORDS, caps: BASE_CAPS, frames: makeGoodFrames(),
+  }), 'S8_NO_BEAT', true);
+});
+
+// 2. must_show: [] -> must report S8_NO_BEAT
+checkP02('P02_2_EMPTY_MUST_SHOW', () => {
+  const bEmpty: BeatsFile = {...GOOD_BEATS, beats: GOOD_BEATS.beats.map((b, i) => (i === 0 ? {...b, must_show: []} : b))};
+  assertCode('P02_2_EMPTY_MUST_SHOW', checkStory({
+    format: 'short', beatsFile: bEmpty, words: BASE_WORDS, caps: BASE_CAPS, frames: makeGoodFrames(),
+  }), 'S8_NO_BEAT', true);
+});
+
+// 3. Box off to the side straddling camera plane (not in view, back corners behind camera wrap NDC) -> must NOT count as visible (S1_MISSING)
+checkP02('P02_3_BEHIND_CAMERA', () => {
+  assertCode('P02_3_BEHIND_CAMERA', checkStory({
+    format: 'short', beatsFile: GOOD_BEATS, words: BASE_WORDS, caps: BASE_CAPS,
+    frames: makeGoodFrames().map((fr) => ({
+      ...fr,
+      tags: fr.tags.map((t) => (t.tag === 'ship' ? {...t, p: [6.0, 1.5, 5.8], half: [1.0, 1.0, 1.0]} : t)),
+    })),
+  }), 'S1_MISSING', true);
+});
+
+// 4. S9 TWINS appearing ONLY on a later frame of the beat (not frame 0) -> must catch S9_TWINS
+checkP02('P02_4_S9_LATER_FRAME', () => {
+  assertCode('P02_4_S9_LATER_FRAME', checkStory({
+    format: 'short', beatsFile: GOOD_BEATS, words: BASE_WORDS, caps: BASE_CAPS,
+    frames: makeGoodFrames().map((fr) => (fr.t >= 3.25 && fr.t <= 3.75 ? {...fr, people: [{who: 'buoi', p: [-0.8, 0, 0]}, {who: 'magee', p: [0.8, 0, 0]}]} : fr)),
+  }), 'S9_TWINS', true);
+});
+
+// 5. S3 STATIC with 2 cm jitter crossing the 0.25m grid boundary (x = 0.12 <-> 0.14) -> must STILL catch S3_STATIC
+checkP02('P02_5_S3_JITTER_2CM', () => {
+  assertCode('P02_5_S3_JITTER_2CM', checkStory({
+    format: 'short', beatsFile: GOOD_BEATS, words: BASE_WORDS, caps: BASE_CAPS,
+    frames: makeFrames(6, (_t, i) => ({
+      loc: 'harbor', shot: 'WS',
+      people: [{who: 'buoi', p: [i % 2 === 0 ? 0.12 : 0.14, 0, 0], act: 'idle'}],
+      tags: [{tag: 'ship', state: 'docked', p: [0, 1.5, 0], half: [1.5, 1.1, 0.8]}],
+    })),
+  }), 'S3_STATIC', true);
+});
+
+// 6. end_word not matched on a 1-word/last beat -> must report S8_NO_BEAT directly
+checkP02('P02_6_BAD_END_WORD', () => {
+  const bBadEnd: BeatsFile = {
+    format: 'short', approved: true,
+    beats: [{...GOOD_BEATS.beats[0], start_word: 'Chiếc', end_word: 'KHONG_TON_TAI'}],
+  };
+  assertCode('P02_6_BAD_END_WORD', checkStory({
+    format: 'short', beatsFile: bBadEnd, words: [['Chiếc', 0, 1.0]], caps: [[0, 0]], frames: makeGoodFrames().slice(0, 5),
+  }), 'S8_NO_BEAT', true);
+});
+
+// 7. Missing location must default to 'unknown' (not camera key)
+checkP02('P02_7_MISSING_LOCATION', () => {
+  const fn = (cs as any).resolveFrameLocation;
+  if (typeof fn !== 'function') throw new Error('resolveFrameLocation helper not exported');
+  const res = fn(undefined);
+  if (res !== 'unknown') throw new Error(`expected 'unknown', got '${res}'`);
+  console.log('  PASS  P02_7_MISSING_LOCATION (defaults to unknown)');
+});
+
+// 8. Waiver with empty/whitespace why must be rejected
+checkP02('P02_8_EMPTY_WAIVER', () => {
+  const fn = (cs as any).isValidWaiver;
+  if (typeof fn !== 'function') throw new Error('isValidWaiver helper not exported');
+  if (fn({key: 'b1', kind: 'S1_MISSING', why: ''})) throw new Error('empty why was accepted');
+  if (fn({key: 'b1', kind: 'S1_MISSING', why: '   '})) throw new Error('whitespace why was accepted');
+  if (!fn({key: 'b1', kind: 'S1_MISSING', why: 'Chủ kênh duyệt ngoại lệ cảnh đêm vắng'})) throw new Error('valid why was rejected');
+  console.log('  PASS  P02_8_EMPTY_WAIVER (rejects empty/whitespace why)');
+});
+
+// 9. P0.4 ASSET gate: missing .glb caught vs present .glb clean
+checkP02('P04_ASSET_GATE', () => {
+  const v2Dir = path.resolve(process.cwd(), 'src/videos/v2_l01_c1');
+  const fakeEmptyModels = path.resolve(process.cwd(), 'src/videos/_template_short'); // has no .glb files
+  const miss = checkStoryAssets(v2Dir, fakeEmptyModels);
+  if (miss.length === 0) throw new Error('expected missing .glb issues against empty models dir');
+  const ok = checkStoryAssets(v2Dir);
+  if (ok.length !== 0) throw new Error(`expected 0 missing models on local machine, got ${ok.map((x) => x.model).join(', ')}`);
+  console.log(`  PASS  P04_ASSET_GATE (caught ${miss.length} missing in empty dir, 0 missing in local public/models)`);
+});
+
+if (p02Failed > 0) {
+  console.error(`\nP0.2/P0.4 SUITE FAILED: ${p02Failed} tests failed!`);
+  process.exit(1);
+}
+console.log('\nALL 27 TESTS PASSED (18 base + 8 P0.2 + 1 P0.4 ASSET gate)!');

@@ -1,47 +1,79 @@
 """
 Generates 100% copyright-free studio BGM beds (5 storytelling moods) & 7 crisp SFX
-into e:\Animation\animated-shorts-kit\code\public\bgm\ and \sfx\.
+into code/public/bgm/ and code/public/sfx/.
+M1 fix: Equal-power circular overlapping chord crossfades (ZERO >3 dB dips every 4s) + gentle stereo width.
 """
 import os
 import numpy as np
 import soundfile as sf
 
 SR = 48000
-BASE = r"e:\Animation\animated-shorts-kit\code\public"
+BASE = os.environ.get(
+    "PVM_PUBLIC_DIR",
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "public")),
+)
 BGM_DIR = os.path.join(BASE, "bgm")
 SFX_DIR = os.path.join(BASE, "sfx")
 os.makedirs(BGM_DIR, exist_ok=True)
 os.makedirs(SFX_DIR, exist_ok=True)
 
 
-def save_stereo(path, mono):
-    mono = np.asarray(mono, dtype=np.float32)
-    peak = np.max(np.abs(mono)) + 1e-9
+def save_stereo(path, sig):
+    arr = np.asarray(sig, dtype=np.float32)
+    if arr.ndim == 1:
+        arr = np.stack([arr, arr], axis=-1)
+    peak = float(np.max(np.abs(arr))) + 1e-9
     if peak > 0.88:
-        mono = mono * (0.88 / peak)
-    stereo = np.stack([mono, mono], axis=-1)
-    sf.write(path, stereo, SR, subtype="PCM_16")
+        arr = arr * (0.88 / peak)
+    sf.write(path, arr, SR, subtype="PCM_16")
 
 
 def synth_pad_loop(chords, dur_per_chord=4.0, bpm=90, pulse=True, bright=0.4, sub=0.35):
+    """
+    Seamless stereo pad loop with equal-power circular overlapping crossfades (M1).
+    Each chord extends by `xf_sec` beyond its slot and crossfades with sin/cos into the next chord
+    (wrapping modulo `n` at the loop boundary so there is NEVER a dip at 0s, 4s, 8s, 12s, or 16s).
+    """
     total_dur = len(chords) * dur_per_chord
-    n = int(total_dur * SR)
-    t = np.linspace(0, total_dur, n, endpoint=False)
-    out = np.zeros(n, dtype=np.float64)
+    n = int(round(total_dur * SR))
+    xf_sec = 0.85
+    xf_n = int(round(xf_sec * SR))
+    slot_n = int(round(dur_per_chord * SR))
+    ext_n = slot_n + xf_n
 
+    out_l = np.zeros(n, dtype=np.float64)
+    out_r = np.zeros(n, dtype=np.float64)
+
+    # Equal-power fade-in (sin) and fade-out (cos) over xf_n samples
+    fade_in = np.sin(0.5 * np.pi * np.linspace(0.0, 1.0, xf_n, endpoint=False))
+    fade_out = np.cos(0.5 * np.pi * np.linspace(0.0, 1.0, xf_n, endpoint=False))
+    env = np.ones(ext_n, dtype=np.float64)
+    env[:xf_n] = fade_in
+    env[-xf_n:] = fade_out
+
+    lt = np.linspace(0.0, ext_n / SR, ext_n, endpoint=False)
     for ci, freqs in enumerate(chords):
-        s = int(ci * dur_per_chord * SR)
-        e = int((ci + 1) * dur_per_chord * SR)
-        lt = np.linspace(0, dur_per_chord, e - s, endpoint=False)
-        env = np.minimum(lt / 0.6, 1.0) * np.minimum((dur_per_chord - lt) / 0.6, 1.0)
-        chord_sig = np.zeros(e - s, dtype=np.float64)
+        s = ci * slot_n
+        sig_l = np.zeros(ext_n, dtype=np.float64)
+        sig_r = np.zeros(ext_n, dtype=np.float64)
         for fi, f in enumerate(freqs):
-            chord_sig += 0.22 * np.sin(2 * np.pi * f * lt)
-            chord_sig += (0.08 * bright) * np.sin(2 * np.pi * f * 2 * lt + 0.4)
-            chord_sig += (0.04 * bright) * np.sin(2 * np.pi * (f * 1.003) * lt)
-        # Warm bass root
-        chord_sig += sub * np.sin(2 * np.pi * (freqs[0] * 0.5) * lt)
-        out[s:e] += chord_sig * env
+            # Subtle stereo detune & phase spread for warm non-mono width
+            detune = 1.0022 if (fi % 2 == 0) else 0.9978
+            sig_l += 0.22 * np.sin(2 * np.pi * f * lt)
+            sig_r += 0.22 * np.sin(2 * np.pi * (f * detune) * lt + 0.35)
+            sig_l += (0.08 * bright) * np.sin(2 * np.pi * f * 2 * lt + 0.4)
+            sig_r += (0.08 * bright) * np.sin(2 * np.pi * (f * 2 * detune) * lt + 0.9)
+            sig_l += (0.04 * bright) * np.sin(2 * np.pi * (f * 1.003) * lt)
+            sig_r += (0.04 * bright) * np.sin(2 * np.pi * (f * 0.997) * lt + 0.5)
+        # Warm centered bass root
+        bass = sub * np.sin(2 * np.pi * (freqs[0] * 0.5) * lt)
+        sig_l = (sig_l + bass) * env
+        sig_r = (sig_r + bass) * env
+
+        # Circular wrap-around addition so loop boundary (t=0 / t=total_dur) is 100% seamless
+        idx = (s + np.arange(ext_n)) % n
+        out_l[idx] += sig_l
+        out_r[idx] += sig_r
 
     # Subtle musical pulse / soft pluck for forward storytelling momentum
     if pulse:
@@ -52,14 +84,13 @@ def synth_pad_loop(chords, dur_per_chord=4.0, bpm=90, pulse=True, bright=0.4, su
             bt = np.linspace(0, blen / SR, blen, endpoint=False)
             ci = min(int((b * beat) / dur_per_chord), len(chords) - 1)
             note = chords[ci][b % len(chords[ci])] * 2.0
-            pluck = 0.14 * np.sin(2 * np.pi * note * bt) * np.exp(-bt * 9.0)
-            out[bs:bs + blen] += pluck
+            pluck = 0.12 * np.sin(2 * np.pi * note * bt) * np.exp(-bt * 9.0)
+            pan_l = 0.85 if (b % 2 == 0) else 1.15
+            pan_r = 1.15 if (b % 2 == 0) else 0.85
+            out_l[bs:bs + blen] += pluck * pan_l
+            out_r[bs:bs + blen] += pluck * pan_r
 
-    # Seamless loop crossfade edges
-    xf = int(0.08 * SR)
-    out[:xf] *= np.linspace(0, 1, xf)
-    out[-xf:] *= np.linspace(1, 0, xf)
-    return out
+    return np.stack([out_l, out_r], axis=-1)
 
 
 # 1. Generate 5 Mood BGM Beds (16s seamless loops)

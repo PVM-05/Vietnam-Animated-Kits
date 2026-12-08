@@ -33,7 +33,7 @@ export const stage = (f: number): Stage => {
 
   if (name === 'office') {
     const stepX = -1.2 + t * 1.4;
-    people.push({who: 'pvm_host', p: [stepX, 0, 0.2], act: t < 0.5 ? 'work' : 'carry', dir: 1, expr: 'focused', lf});
+    people.push({who: 'pvm_host', p: [stepX, 0, 0.2], act: t < 0.5 ? 'work' : 'carry', dir: 1, expr: 'neutral', lf});
     people.push({who: 'lan_anh', p: [1.3, 0, -0.3], act: t < 0.5 ? 'exchange' : 'work', dir: -1, expr: 'neutral', lf});
     return {people, carts: [], cars: [], meters: [], things: {}, extra, location: 'office', tags};
   }

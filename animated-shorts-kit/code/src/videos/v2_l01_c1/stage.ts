@@ -27,17 +27,18 @@ export const stage = (f: number): Stage => {
   if (name === 'b01_blackout') {
     const blackedOut = t >= 0.22;
     const step = blackedOut ? Math.min(1, (t - 0.22) * 1.4) : 0;
+    // C2 + H: Startled standing jump (NO 'fall' cut off at frame edge!), cleanly inside frame (C4)
     people.push({
       who: 'hung',
-      p: [-1.1 + step * 0.9, 0, 0.45],
-      act: !blackedOut ? 'idle' : t < 0.58 ? 'fall' : 'lookSide',
+      p: [-1.42 + step * 0.25, 0, 0.45],
+      act: !blackedOut ? 'idle' : t < 0.52 ? 'shrug' : 'point',
       dir: 1,
       expr: blackedOut ? 'surprised' : 'happy',
       lf,
     });
     people.push({
       who: 'lan_anh',
-      p: [1.2 - step * 0.4, 0, 0.55],
+      p: [1.42 - step * 0.22, 0, 0.5],
       act: !blackedOut ? 'talk' : t < 0.6 ? 'shrug' : 'point',
       dir: -1,
       expr: blackedOut ? 'worried' : 'happy',
@@ -55,9 +56,10 @@ export const stage = (f: number): Stage => {
 
   if (name === 'b02_room') {
     const walkK = Math.min(1, t * 1.3);
+    // C3 + H: Stand cleanly in front of coffee table (z=0.55 vs table z=-0.35) with >=1.5m separation (ZERO overlap!)
     people.push({
       who: 'hung',
-      p: [-0.9 + walkK * 1.6, 0, 0.2],
+      p: [-1.15 + walkK * 0.45, 0, 0.55],
       act: t < 0.45 ? 'walk' : t < 0.75 ? 'point' : 'shrug',
       dir: 1,
       expr: 'worried',
@@ -65,7 +67,7 @@ export const stage = (f: number): Stage => {
     });
     people.push({
       who: 'lan_anh',
-      p: [1.5 - walkK * 0.4, 0, 0.1],
+      p: [1.25 - walkK * 0.25, 0, 0.55],
       act: t < 0.5 ? 'lookSide' : 'despair',
       dir: -1,
       expr: 'worried',
@@ -150,18 +152,18 @@ export const stage = (f: number): Stage => {
     return {people, carts: [], cars: [], meters: [], things: {}, extra, location: 'store_front', tags};
   }
 
-  // b08_cliff
+  // b08_cliff: stand host firmly on sidewalk (z=0.72) with clear background gap so arm never blocks a face behind
   const bgQueue = buildCrowdPeople({
     count: 10,
     seed: 78,
     behavior: 'queue',
-    origin: [2.2, 0, -0.7],
-    spread: [6.5, 0.7],
+    origin: [2.6, 0, -0.85],
+    spread: [6.8, 0.9],
     dir: 1,
     speed: 0.18,
     tag: 'store_queue',
   }, tSec);
-  people.push({who: 'pvm_host', p: [-0.2 + t * 0.35, 0, 1.2], act: t < 0.45 ? 'point' : 'present', dir: 1, expr: 'neutral', gaze: 'cam', lf});
+  people.push({who: 'pvm_host', p: [-0.35 + t * 0.25, 0, 0.72], act: t < 0.45 ? 'talk' : 'present', dir: 1, expr: 'neutral', gaze: 'cam', lf});
   people.push(...bgQueue.people);
   tags.push(...bgQueue.tags);
   return {people, carts: [], cars: [], meters: [], things: {}, extra, location: 'store_front', tags};

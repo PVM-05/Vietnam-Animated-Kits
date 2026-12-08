@@ -12,7 +12,8 @@ import {
   CeilingLampVN, WallACUnit, StandingFanVN, CoffeeTableVN, WindowWithCurtainsVN,
   WallDecorVN, PlasticStoolVN, ElectricPoleVN, StripedAwningVN, GroceryShelvesVN,
   TraDaStallVN, WaterJugStackVN, RoadMarkingsVN, OverheadWiresVN, VendorCartVN,
-  TubeHouseVN, MovingTrafficVN, makeBrickPlasterTex,
+  TubeHouseVN, MovingTrafficVN, BookshelfVN, BeverageCoolerVN, LandscapeArtVN,
+  makeBrickPlasterTex,
 } from '../../engine/kits/vn_props';
 import type {StoryHudSpec} from '../../engine/fx/StoryHUD';
 import type {TransitionCue} from '../../engine/fx/Transitions';
@@ -28,7 +29,16 @@ export const HUD: StoryHudSpec = {
   kind: 'survival_clock',
   day: 1,
   startHour: 20,
-  hoursSpan: 12,
+  keys: [
+    [R.b01_blackout, 20.0],
+    [R.b02_room, 20.02],
+    [R.b03_avenue, 20.25],
+    [R.b04_signal, 21.5],
+    [R.b05_battery, 23.0],
+    [R.b06_night, 26.0],
+    [R.b07_store, 32.0],
+    [R.b08_cliff, 32.08],
+  ],
   label: 'MẤT ĐIỆN',
 };
 
@@ -111,15 +121,8 @@ const LivingRoomVN: React.FC<{lightsOn: boolean; f: number}> = ({lightsOn, f}) =
       <WindowWithCurtainsVN position={[2.35, 1.95, -2.38]} width={1.75} height={1.25} nightOutside />
       {/* Wall clock + Vietnamese red-gold Tết calendar */}
       <WallDecorVN clockPos={[-1.45, 2.55, -2.38]} calPos={[-3.35, 1.85, -2.38]} />
-      {/* Framed landscape painting */}
-      <mesh position={[-2.25, 1.95, -2.38]}>
-        <boxGeometry args={[1.15, 0.78, 0.05]} />
-        <meshToonMaterial color="#6b4224" />
-      </mesh>
-      <mesh position={[-2.25, 1.95, -2.34]}>
-        <planeGeometry args={[1.0, 0.64]} />
-        <meshBasicMaterial color={lightsOn ? '#4f94c4' : '#1e2c40'} />
-      </mesh>
+      {/* Framed Vietnamese landscape painting (Ha Long bay) */}
+      <LandscapeArtVN position={[-2.25, 1.95, -2.38]} night={!lightsOn} />
 
       {/* Wooden TV cabinet + Flat-Screen TV + Speakers + Wi-Fi Router */}
       <mesh position={[0, 0.34, -1.92]} castShadow>
@@ -151,10 +154,10 @@ const LivingRoomVN: React.FC<{lightsOn: boolean; f: number}> = ({lightsOn, f}) =
       {/* Dense cozy furniture: Sofa, Coffee table with tea set, Standing fan, Bookshelf, Floor lamp, Plants */}
       <PolyModel file="sofa-9c0e7e.glb" position={[-3.05, 0, -0.55]} rotation={[0, Math.PI / 2.15, 0]} height={0.96} />
       <PolyModel file="floor-lamp-f0ba3f.glb" position={[-3.75, 0, -1.82]} height={1.72} />
-      <PolyModel file="bookshelf-5e881a.glb" position={[3.65, 0, -1.75]} rotation={[0, -0.35, 0]} height={1.95} />
+      <BookshelfVN position={[3.65, 0, -1.75]} rotation={[0, -0.35, 0]} />
       <PolyModel file="potted-shrub-43bd21.glb" position={[-1.72, 0, -1.85]} height={0.88} />
       <PolyModel file="potted-shrub-43bd21.glb" position={[2.65, 0, -1.85]} height={0.82} />
-      <StandingFanVN position={[1.95, 0, -1.35]} rotation={[0, -0.4, 0]} f={f} powerOn={lightsOn} />
+      <StandingFanVN position={[2.45, 0, -1.35]} rotation={[0, -0.4, 0]} f={f} powerOn={lightsOn} />
       <CoffeeTableVN position={[0, 0, -0.35]} />
       <PlasticStoolVN position={[2.85, 0, 0.45]} color="#d03e2f" />
       <PlasticStoolVN position={[-2.45, 0, 0.85]} color="#2f6f9a" />
@@ -188,8 +191,17 @@ const AvenueJamVN: React.FC<{f: number}> = ({f}) => (
     <PolyModel file="traffic-light-b217a2.glb" position={[2.2, 0.16, -2.8]} rotation={[0, -0.4, 0]} height={4.2} />
     <ElectricPoleVN position={[-5.2, 0.16, -3.5]} height={5.2} />
     <ElectricPoleVN position={[6.4, 0.16, -3.5]} height={5.2} />
-    <PolyModel file="oak-tree-50ee7c.glb" position={[-7.6, 0.16, -3.8]} height={4.3} />
-    <PolyModel file="oak-tree-50ee7c.glb" position={[4.5, 0.16, -3.8]} height={4.1} />
+    <PolyModel file="oak-tree-50ee7c.glb" position={[-11.8, 0.16, -3.8]} height={4.3} />
+    <PolyModel file="oak-tree-50ee7c.glb" position={[11.6, 0.16, -3.8]} height={4.1} />
+    {/* Warm flashlight pool illuminating sidewalk crowd so they pop clearly from dark traffic (F=2) */}
+    <pointLight position={[0, 1.4, 2.5]} intensity={1.6} distance={7.5} color="#ffd580" />
+    {/* Distant city skyline silhouettes behind tube houses for 3-layer depth (C=2) */}
+    {[-12, -5, 2, 9, 15].map((bx, i) => (
+      <mesh key={bx} position={[bx, 5.5 + (i % 3) * 1.6, -15.5]}>
+        <boxGeometry args={[4.2, 11 + (i % 3) * 3.2, 2.5]} />
+        <meshToonMaterial color="#1a2238" />
+      </mesh>
+    ))}
     <PolyModel file="wooden-crate-e46521.glb" position={[-4.4, 0.16, 2.5]} height={0.75} />
     <PlasticStoolVN position={[3.8, 0.16, 2.6]} color="#d03e2f" />
     <PlasticStoolVN position={[4.3, 0.16, 2.5]} color="#2f6f9a" />
@@ -213,50 +225,48 @@ const AvenueJamVN: React.FC<{f: number}> = ({f}) => (
     <PolyModel file="street-lamp-29f365.glb" position={[7.4, 0.16, -3.5]} height={4.4} />
     <PolyModel file="park-bench-3059dc.glb" position={[5.6, 0.16, 2.5]} height={0.85} />
     <PolyModel file="metal-trash-can-f57043.glb" position={[-5.4, 0.16, 2.5]} height={0.8} />
+    {/* Foreground curb, lane markings & sidewalk life along bottom edge (D=2) */}
+    <RoadMarkingsVN zCenter={5.2} curbZ={3.9} length={42} />
+    <PolyModel file="rental-scooter-031ee2.glb" position={[-2.2, 0.16, 3.6]} rotation={[0, 1.3, 0]} height={1.12} />
+    <TraDaStallVN position={[2.8, 0.16, 3.4]} />
   </group>
 );
 
 const NightQuarterVN: React.FC<{f: number}> = ({f}) => {
-  const flicker = 0.65 + 0.35 * Math.sin(f * 0.35);
+  const flicker = 1.4 + 0.4 * Math.sin(f * 0.45);
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[60, 40]} />
-        <meshToonMaterial color="#2a2e3d" />
+        <meshToonMaterial color="#262b3b" />
       </mesh>
-      {/* Row of Vietnamese tube houses with balconies, awnings & flickering flashlight windows */}
-      {[-6.5, -3.2, 0.1, 3.4, 6.7].map((x, i) => (
-        <group key={x} position={[x, 0, -3.4]}>
-          <mesh position={[0, 2.4 + (i % 2) * 0.6, 0]}>
-            <boxGeometry args={[3.0, 4.8 + (i % 2) * 1.2, 2.6]} />
-            <meshToonMaterial color={i % 2 === 0 ? '#32384c' : '#2a3042'} />
-          </mesh>
-          {/* Balcony ledge + awning */}
-          <mesh position={[0, 2.15, 1.55]}>
-            <boxGeometry args={[2.8, 0.14, 0.55]} />
-            <meshToonMaterial color="#464d64" />
-          </mesh>
-          <StripedAwningVN position={[0, 1.9, 1.65]} width={2.8} colorA="#503a48" colorB="#343b50" />
-          {/* Dim flickering flashlight window */}
-          <mesh position={[0, 2.85, 1.32]}>
-            <planeGeometry args={[0.95, 0.72]} />
-            <meshBasicMaterial color={i % 2 === 0 ? '#ffe184' : '#3a4258'} transparent opacity={i % 2 === 0 ? flicker : 0.6} />
-          </mesh>
-        </group>
-      ))}
+      <RoadMarkingsVN zCenter={3.2} curbZ={1.6} />
+      <OverheadWiresVN y={4.6} z={-1.8} span={24} />
+      {/* Rich multi-story Vietnamese tube houses in TRUE blackout night mode (ALL windows dark!) */}
+      <TubeHouseVN position={[-7.2, 0, -3.5]} width={4.4} height={5.6} wallColor="#c9a87c" trimColor="#8a5836" shopName="PHỞ BÒ GIA TRUYỀN" night />
+      <TubeHouseVN position={[-2.4, 0, -3.5]} width={4.4} height={6.4} wallColor="#9db8b4" trimColor="#4a6e72" shopName="TIỆM THUỐC TÂY" night />
+      <TubeHouseVN position={[2.4, 0, -3.5]} width={4.4} height={5.8} wallColor="#d6a584" trimColor="#9c4f34" shopName="CÀ PHÊ SỮA ĐÁ" night />
+      <TubeHouseVN position={[7.2, 0, -3.5]} width={4.4} height={6.2} wallColor="#dec896" trimColor="#9a6e3e" shopName="TẠP HÓA BÌNH AN" night />
+      {/* Subtle warm flickering candle/flashlight pools on sidewalk where residents gather */}
+      <pointLight position={[0, 0.85, 0.85]} intensity={flicker * 0.72} distance={5.2} color="#ffbe55" />
+      <mesh position={[0, 0.42, 0.6]}><cylinderGeometry args={[0.04, 0.04, 0.16, 8]} /><meshBasicMaterial color="#fff3a8" /></mesh>
+      <TraDaStallVN position={[-4.2, 0, -0.8]} />
       <ElectricPoleVN position={[4.9, 0, -1.8]} height={5.0} />
-      <PolyModel file="oak-tree-50ee7c.glb" position={[-5.4, 0, -1.2]} height={4.6} />
-      <PolyModel file="wall-lantern-abf2b1.glb" position={[0.1, 2.1, -2.0]} height={0.5} />
-      <PolyModel file="rental-scooter-031ee2.glb" position={[-3.4, 0, -1.6]} rotation={[0, 0.6, 0]} height={1.12} />
-      <PolyModel file="wooden-crate-e46521.glb" position={[3.6, 0, -1.5]} height={0.78} />
-      <PlasticStoolVN position={[-1.9, 0, -1.2]} color="#d03e2f" />
-      <PlasticStoolVN position={[-1.4, 0, -1.3]} color="#2f6f9a" />
-      <PlasticStoolVN position={[2.2, 0, -1.1]} color="#d03e2f" />
+      <PolyModel file="street-lamp-29f365.glb" position={[-1.8, 0, -1.5]} height={4.2} />
+      <PolyModel file="park-bench-3059dc.glb" position={[3.6, 0, -1.2]} height={0.85} />
+      <PolyModel file="oak-tree-50ee7c.glb" position={[-9.8, 0, -1.2]} height={4.4} />
+      <PolyModel file="wall-lantern-abf2b1.glb" position={[0.1, 2.1, -1.9]} height={0.5} />
+      <PolyModel file="rental-scooter-031ee2.glb" position={[-3.1, 0, 1.8]} rotation={[0, 0.4, 0]} height={1.12} />
+      <PolyModel file="wooden-crate-e46521.glb" position={[4.4, 0, 1.5]} height={0.78} />
+      {/* Foreground parked car, motorbike & vendor cart on road to break flat asphalt */}
+      <PolyModel file="boxy-sedan-70s-7d55f7.glb" position={[-3.8, 0, 3.2]} rotation={[0, Math.PI / 2.1, 0]} height={1.42} />
+      <PolyModel file="rental-scooter-031ee2.glb" position={[2.2, 0, 2.95]} rotation={[0, -1.2, 0]} height={1.12} />
+      <VendorCartVN position={[5.2, 0, 2.85]} rotation={[0, -0.5, 0]} />
     </group>
   );
 };
 
-const StoreFrontVN: React.FC<{f: number}> = ({f}) => {
+const StoreFrontVN: React.FC<{f: number; showTraffic?: boolean}> = ({f, showTraffic = true}) => {
   const signTex = useMemo(() => makeStoreSignTex('TẠP HÓA MINH ANH', 'THỰC PHẨM · NƯỚC SẠCH · GIA DỤNG'), []);
   const facadeTex = useMemo(() => makeBrickPlasterTex('#f2e4c8', '#d49a64', true), []);
   return (
@@ -311,14 +321,21 @@ const StoreFrontVN: React.FC<{f: number}> = ({f}) => {
         <meshToonMaterial color="#585c66" />
       </mesh>
       <RoadMarkingsVN zCenter={3.3} curbZ={0.95} />
+      {/* Pedestrian zebra crossing stripes right in front of the grocery store */}
+      {[-1.8, -1.1, -0.4, 0.3, 1.0, 1.7].map((zx) => (
+        <mesh key={zx} position={[zx, 0.055, 1.85]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.38, 1.25]} />
+          <meshBasicMaterial color="#ebe7dc" />
+        </mesh>
+      ))}
       <OverheadWiresVN y={4.55} z={-1.4} span={24} />
       {/* REAL animated moving Polyfork motorbikes, cars & truck driving along the road! */}
-      <MovingTrafficVN f={f} zNear={2.15} zFar={3.85} span={28} />
+      {showTraffic && <MovingTrafficVN f={f} zNear={2.15} zFar={3.85} span={28} />}
       {/* Dense Vietnamese sidewalk life: trà đá stall, vendor cart, vending machine, bicycle, bench, streetlamp, water jugs */}
       <TraDaStallVN position={[-5.1, 0, 0.1]} />
       <VendorCartVN position={[5.9, 0, 1.75]} rotation={[0, -0.35, 0]} />
       <WaterJugStackVN position={[-2.2, 0, -1.2]} />
-      <PolyModel file="soda-vending-machine-4a5347.glb" position={[3.9, 0, -1.25]} height={1.95} />
+      <BeverageCoolerVN position={[3.9, 0, -1.25]} />
       <PolyModel file="city-bicycle-5b67d1.glb" position={[-4.5, 0, -0.65]} rotation={[0, 0.55, 0]} height={1.08} />
       <PolyModel file="park-bench-3059dc.glb" position={[6.5, 0, -0.8]} rotation={[0, -0.15, 0]} height={0.85} />
       <PolyModel file="street-lamp-29f365.glb" position={[-5.7, 0, 0.55]} height={4.2} />
@@ -340,21 +357,35 @@ const StoreFrontVN: React.FC<{f: number}> = ({f}) => {
 
 export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: any; tod: any}> = ({f}) => {
   const {name, t} = shotAt(f);
+  const ctrlWallTex = useMemo(() => makeBrickPlasterTex('#3a4864', '#242e44', false), []);
 
   if (name === 'b01_blackout') return <LivingRoomVN lightsOn={t < 0.22} f={f} />;
   if (name === 'b02_room') return <LivingRoomVN lightsOn={false} f={f} />;
   if (name === 'b03_avenue') return <AvenueJamVN f={f} />;
 
   if (name === 'b04_signal') {
+    const ceilY = 3.6;
     return (
       <group>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[40, 40]} />
-          <meshToonMaterial color="#252f42" />
-        </mesh>
-        <PolyModel file="computer-bench-run-lit-87d9cf.glb" position={[-3.4, 0, -1.5]} rotation={[0, 0.4, 0]} height={1.35} />
-        <PolyModel file="office-desk-021eb3.glb" position={[3.4, 0, -1.4]} rotation={[0, -0.35, 0]} height={0.8} />
-        <PolyModel file="office-chair-7c9874.glb" position={[3.4, 0, -0.6]} rotation={[0, -0.6, 0]} height={0.95} />
+        {/* Full Operations Control Room with textured wall, carpet rug & close props */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[16, 14]} /><meshToonMaterial color="#3c4456" /></mesh>
+        <mesh position={[0, 0.02, 0.4]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6.4, 3.8]} /><meshToonMaterial color="#583c48" /></mesh>
+        <mesh position={[0, 0.03, 0.4]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[5.4, 2.9]} /><meshToonMaterial color="#6e4b58" /></mesh>
+        <mesh position={[0, ceilY, 2]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[16, 14]} /><meshToonMaterial color="#262e42" /></mesh>
+        <mesh position={[0, ceilY / 2, -2.0]}><boxGeometry args={[12, ceilY, 0.2]} /><meshToonMaterial map={ctrlWallTex ?? undefined} color="#ffffff" /></mesh>
+        <mesh position={[0, 0.52, -1.88]}><boxGeometry args={[11.6, 1.04, 0.06]} /><meshToonMaterial color="#5a4232" /></mesh>
+        <mesh position={[-5.2, ceilY / 2, 2]}><boxGeometry args={[0.2, ceilY, 12]} /><meshToonMaterial color="#232c40" /></mesh>
+        <mesh position={[5.2, ceilY / 2, 2]}><boxGeometry args={[0.2, ceilY, 12]} /><meshToonMaterial color="#232c40" /></mesh>
+        <CeilingLampVN x={-2.3} z={-0.6} ceilingY={ceilY} drop={0.42} powerOn />
+        <WallACUnit position={[-2.2, 3.05, -1.86]} powerOn />
+        <WindowWithCurtainsVN position={[2.6, 1.95, -1.86]} width={1.6} height={1.15} nightOutside />
+        <WallDecorVN clockPos={[-1.85, 2.55, -1.86]} calPos={[-3.0, 1.9, -1.86]} />
+        <PolyModel file="computer-bench-run-lit-87d9cf.glb" position={[-2.5, 0, -1.25]} rotation={[0, 0.35, 0]} height={1.35} />
+        <PolyModel file="office-desk-021eb3.glb" position={[2.65, 0, -1.15]} rotation={[0, -0.35, 0]} height={0.82} />
+        <PolyModel file="office-chair-7c9874.glb" position={[2.5, 0, -0.35]} rotation={[0, -0.6, 0]} height={0.95} />
+        <BookshelfVN position={[3.85, 0, -1.55]} rotation={[0, -0.4, 0]} />
+        <PolyModel file="potted-shrub-43bd21.glb" position={[-3.65, 0, -1.1]} height={0.9} />
+        <PolyModel file="wooden-crate-e46521.glb" position={[-2.9, 0, 1.05]} height={0.76} />
         <MapRoute3D position={[0.55, 1.5, 0]} progress={Math.min(1, t * 1.2)} routeColor="#ff4d4f" title="TRẠM SÓNG QUÁ TẢI" />
       </group>
     );
@@ -362,14 +393,25 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
 
   if (name === 'b05_battery') {
     const dropVal = Math.max(0.08, 0.95 - Math.min(1, t * 2.4) * 0.87);
+    const ceilY = 3.6;
     return (
       <group>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[40, 40]} />
-          <meshToonMaterial color="#262838" />
-        </mesh>
-        <PolyModel file="wooden-crate-e46521.glb" position={[-3.2, 0, -1.4]} height={0.85} />
-        <PolyModel file="potted-shrub-43bd21.glb" position={[3.1, 0, -1.3]} height={0.9} />
+        {/* Full Power Lab / Dispatch Studio with textured wall, carpet rug & close props */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[16, 14]} /><meshToonMaterial color="#3c4054" /></mesh>
+        <mesh position={[0, 0.02, 0.4]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6.4, 3.8]} /><meshToonMaterial color="#3c5264" /></mesh>
+        <mesh position={[0, 0.03, 0.4]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[5.4, 2.9]} /><meshToonMaterial color="#4e687c" /></mesh>
+        <mesh position={[0, ceilY, 2]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[16, 14]} /><meshToonMaterial color="#262a3e" /></mesh>
+        <mesh position={[0, ceilY / 2, -2.0]}><boxGeometry args={[12, ceilY, 0.2]} /><meshToonMaterial map={ctrlWallTex ?? undefined} color="#ffffff" /></mesh>
+        <mesh position={[0, 0.52, -1.88]}><boxGeometry args={[11.6, 1.04, 0.06]} /><meshToonMaterial color="#5a4232" /></mesh>
+        <CeilingLampVN x={-2.3} z={-0.6} ceilingY={ceilY} drop={0.42} powerOn />
+        <WallACUnit position={[-2.1, 3.05, -1.86]} powerOn />
+        <WindowWithCurtainsVN position={[-2.5, 1.95, -1.86]} width={1.6} height={1.15} nightOutside />
+        <WallDecorVN clockPos={[2.0, 2.55, -1.86]} calPos={[3.1, 1.9, -1.86]} />
+        <PolyModel file="computer-bench-run-lit-87d9cf.glb" position={[2.65, 0, -1.2]} rotation={[0, -0.35, 0]} height={1.35} />
+        <BookshelfVN position={[-3.2, 0, -1.55]} rotation={[0, 0.3, 0]} />
+        <PolyModel file="wooden-crate-e46521.glb" position={[-2.45, 0, 0.85]} height={0.82} />
+        <PolyModel file="potted-shrub-43bd21.glb" position={[2.4, 0, 0.85]} height={0.9} />
+        <PolyModel file="office-chair-7c9874.glb" position={[2.8, 0, -0.25]} rotation={[0, -0.8, 0]} height={0.95} />
         <CompareScale3D
           position={[0.45, 0, 0]}
           leftLabel="PIN 100%"
@@ -385,7 +427,7 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
   }
 
   if (name === 'b06_night') return <NightQuarterVN f={f} />;
-  return <StoreFrontVN f={f} />;
+  return <StoreFrontVN f={f} showTraffic={name !== 'b08_cliff'} />;
 };
 
 export const SetAfter: React.FC<{d: any; f: number; st: Stage; cam: any; vel: any; tod: any}> = () => null;

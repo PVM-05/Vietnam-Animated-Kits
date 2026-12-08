@@ -81,23 +81,46 @@ export const VehicleStream3D: React.FC<{
         const col = colors[i % colors.length];
         return (
           <group key={i} position={pos} rotation={[0, rotY, 0]}>
-            {/* Body */}
-            <mesh position={[0, 0.45, 0]} castShadow>
-              <boxGeometry args={[2.1, 0.55, 1.05]} />
+            {/* Lower chassis + bumpers */}
+            <mesh position={[0, 0.42, 0]} castShadow>
+              <boxGeometry args={[2.2, 0.44, 1.08]} />
               <meshToonMaterial color={col} />
             </mesh>
-            {/* Cabin */}
-            <mesh position={[-0.1, 0.92, 0]} castShadow>
-              <boxGeometry args={[1.15, 0.45, 0.92]} />
-              <meshToonMaterial color="#dbe8f0" />
+            <mesh position={[1.12, 0.3, 0]}><boxGeometry args={[0.08, 0.16, 1.06]} /><meshToonMaterial color="#343844" /></mesh>
+            <mesh position={[-1.12, 0.3, 0]}><boxGeometry args={[0.08, 0.16, 1.06]} /><meshToonMaterial color="#343844" /></mesh>
+            {/* Cabin body + recessed dark-tinted windshield & side windows */}
+            <mesh position={[-0.12, 0.84, 0]} castShadow>
+              <boxGeometry args={[1.18, 0.42, 0.94]} />
+              <meshToonMaterial color={col} />
             </mesh>
-            {/* Wheels */}
-            {[-0.65, 0.65].map((wx) =>
-              [-0.52, 0.52].map((wz) => (
-                <mesh key={`${wx}_${wz}`} position={[wx, 0.22, wz]} rotation={[Math.PI / 2, 0, 0]}>
-                  <cylinderGeometry args={[0.22, 0.22, 0.16, 10]} />
-                  <meshBasicMaterial color="#241726" />
-                </mesh>
+            <mesh position={[0.48, 0.82, 0]} rotation={[0, 0, -0.22]}>
+              <boxGeometry args={[0.06, 0.36, 0.84]} />
+              <meshToonMaterial color="#9ad0ec" />
+            </mesh>
+            <mesh position={[-0.72, 0.82, 0]} rotation={[0, 0, 0.18]}>
+              <boxGeometry args={[0.06, 0.34, 0.84]} />
+              <meshToonMaterial color="#8bc2df" />
+            </mesh>
+            {[-0.48, 0.48].map((wz) => (
+              <mesh key={wz} position={[-0.12, 0.84, wz]}>
+                <boxGeometry args={[0.96, 0.28, 0.03]} />
+                <meshToonMaterial color="#9ad0ec" />
+              </mesh>
+            ))}
+            {/* Headlights (front) & Taillights (rear) */}
+            {[-0.34, 0.34].map((lz) => (
+              <React.Fragment key={lz}>
+                <mesh position={[1.11, 0.46, lz]}><boxGeometry args={[0.04, 0.12, 0.18]} /><meshBasicMaterial color="#fff3a8" /></mesh>
+                <mesh position={[-1.11, 0.46, lz]}><boxGeometry args={[0.04, 0.12, 0.18]} /><meshBasicMaterial color="#e03131" /></mesh>
+              </React.Fragment>
+            ))}
+            {/* Wheels with silver hubcaps */}
+            {[-0.68, 0.68].map((wx) =>
+              [-0.54, 0.54].map((wz) => (
+                <group key={`${wx}_${wz}`} position={[wx, 0.22, wz]} rotation={[Math.PI / 2, 0, 0]}>
+                  <mesh><cylinderGeometry args={[0.22, 0.22, 0.16, 12]} /><meshBasicMaterial color="#241726" /></mesh>
+                  <mesh><cylinderGeometry args={[0.11, 0.11, 0.17, 10]} /><meshToonMaterial color="#d8dce4" /></mesh>
+                </group>
               )),
             )}
           </group>

@@ -276,8 +276,12 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       <SpeedLines active={st.extra.includes('speedlines')} f={Math.round(f)} />
       <Transitions cues={(StorySet as any).TRANSITIONS as TransitionCue[] | undefined} rt={rt} />
       {/* Whitelisted overlays ONLY (S7 OVERLAY): StoryHUD, Watermark, Caption */}
-      <div data-pvm-overlay="StoryHUD"><StoryHUD spec={(StorySet as any).HUD as StoryHudSpec | undefined} rt={rt} dur={TOTAL / 30} width={width} height={height} /></div>
-      <div data-pvm-overlay="Watermark"><Watermark rt={rt} width={width} height={height} cc={cc} /></div>
+      {(getInputProps() as any).hud !== false && (
+        <div data-pvm-overlay="StoryHUD"><StoryHUD spec={(StorySet as any).HUD as StoryHudSpec | undefined} rt={rt} dur={TOTAL / 30} width={width} height={height} /></div>
+      )}
+      {(getInputProps() as any).watermark !== false && (
+        <div data-pvm-overlay="Watermark"><Watermark rt={rt} width={width} height={height} cc={cc} /></div>
+      )}
       <div data-pvm-overlay="Caption"><Caption f={f} width={width} height={height} /></div>
     </AbsoluteFill>
   );

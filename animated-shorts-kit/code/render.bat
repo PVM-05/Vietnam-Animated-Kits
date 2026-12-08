@@ -18,8 +18,16 @@ set k=!n!
 if !n! gtr 1 set /p k=Which video? [!n!]
 if "!k!"=="" set k=!n!
 set "VIDEO=!V%k%!"
+echo == unit tests (S1-S9 + P0.2) ==
+call npm run test || (echo TESTS FAILED - fix before rendering.& pause & exit /b 1)
+echo == typecheck for %VIDEO% ==
+call npx tsc --noEmit -p src\videos\%VIDEO%\tsconfig.json || (echo TYPECHECK FAILED - fix TypeScript errors before rendering.& pause & exit /b 1)
 echo == checks for %VIDEO% ==
 call npx tsx --tsconfig src\videos\%VIDEO%\tsconfig.json src\engine\check\gates.ts || (echo CHECKS FAILED - send this window to Claude.& pause & exit /b 1)
+if not "%PVM_SKIP_VISUAL_GATE%"=="1" (
+  echo == visual gate for %VIDEO% ==
+  python tools\visual_gate.py %VIDEO% || (echo VISUAL GATE FAILED - scene too empty ^(^>15%% blank patch^).& pause & exit /b 1)
+)
 echo LIGHT:  1^) Lite  (soft premium light + colour)   2^) Full  (Lite + face shading + brush line weight)   3^) Both (to compare)
 set /p lk=Choose 1, 2 or 3:
 set "LOOKS=lite"
