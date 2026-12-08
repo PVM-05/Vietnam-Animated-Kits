@@ -29,7 +29,8 @@ description: Quy trình sản xuất 8 bước, cổng kiểm S1-S9, quy tắc L
 8. **Render Full light (`REMOTION_LOOK=full`)** + xuất Thumbnail `1280×720` sạch không phụ đề bằng `code/tools/make_thumbnail.py`.
 
 ## 3. Quy tắc riêng cho Long-form (`1920×1080`, `PVM_FORMAT=long`)
-- Dàn ý theo chương (**40–90 giây/chương**), mỗi chương có câu hỏi mở đầu, kết quả cuối chương và câu mở sang chương sau.
+- **Thời lượng tối thiểu bắt buộc: > 8 phút (`>= 480 giây`), càng dài càng tốt** (khuyến nghị **8–12 phút**, tương đương **8–12 chương** hoặc ~2.200–3.200 âm tiết tiếng Việt ở tốc độ ~4.4 âm tiết/giây) để tối ưu độ sâu nội dung, thời gian xem và đủ chuẩn quảng cáo giữa video YouTube.
+- Dàn ý theo chương (**50–90 giây/chương**), mỗi chương có câu hỏi mở đầu, kết quả cuối chương và câu mở sang chương sau.
 - **15 giây đầu** chiếu ngay tình tiết đáng xem nhất, không giới thiệu dài dòng.
 - Đổi nhịp liên tục (toàn cảnh, cận vật, sơ đồ 3D, đối thoại) — không giữ một kiểu cảnh quá 30 giây.
 - **Thiết kế bố cục riêng cho khung ngang `16:9`**, tuyệt đối không cắt từ khung dọc `9:16`.
