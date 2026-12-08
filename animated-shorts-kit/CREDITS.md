@@ -44,3 +44,18 @@
 4. **Quaternius** (`https://quaternius.com`) — Bộ trước 8/2026 là `CC0` (kiểm tra giấy phép QAL với bộ từ 8/2026 trở đi).
 5. **Poly Pizza** (`https://poly.pizza`) — `CC0` hoặc `CC BY` *(nếu CC BY → bắt buộc ghi công vào cả `CREDITS.md` và mô tả video YouTube)*.
 6. **Sketchfab** (`https://sketchfab.com`) — Chỉ lọc `CC0` / `CC Attribution` *(nếu CC BY → bắt buộc ghi công vào cả `CREDITS.md` và mô tả video YouTube; tuyệt đối cấm NC)*.
+
+
+---
+
+## Nhạc nền BGM bản quyền tự do `CC0 1.0 (Public Domain)` (`code/public/bgm/` — không push file `.wav` lên git công khai)
+
+| File `.wav` | Tâm trạng (Mood) | Tên tác phẩm | Tác giả | Nguồn OpenGameArt (CC0 1.0) |
+|---|---|---|---|---|
+| `epic_history.wav` | Sử thi / Kịch tính | Boss Battle Music | KaadmY | https://opengameart.org/content/boss-battle-music |
+| `mystery_dark.wav` | Bí ẩn / Kỳ bí | Mysterious Ambience (song21) | Yword | https://opengameart.org/content/mysterious-ambience-song21 |
+| `warm_life.wav` | Đời thường / Sâu lắng | Sirens in Darkness | boundingBox | https://opengameart.org/content/sirens-in-darkness |
+| `deep_psych.wav` | Tâm lý / Cảm xúc | Emotional piano loop | LifeDisarmoniA | https://opengameart.org/content/emotional-piano-loop |
+| `tense_survival.wav` | Sinh tồn / Căng thẳng | Orien | Snabisch | https://opengameart.org/content/orien |
+
+*Tải tự động và chuẩn hóa `-16 LUFS` 48kHz stereo qua `code/tools/fetch_cc0_bgm.py` (100% CC0 Public Domain, dùng thương mại YouTube an toàn, không bắt buộc ghi công).*

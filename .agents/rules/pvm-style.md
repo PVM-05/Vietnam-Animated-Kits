@@ -33,7 +33,7 @@ description: Quy tắc phong cách người que 3D, phụ đề tiếng Việt, 
 3. **Chất riêng không thể sao chép:**
    - **Giọng đọc của chính chủ kênh:** Ưu tiên dùng giọng mẫu thật tại `E:\Ommivoice\voices\pvm_host.wav` (+ `.txt`, thu bằng `E:\Ommivoice\Thu_Am_Giong_PVM.bat`) qua `code/tools/pvm_voice.py` (ngữ điệu động `mood` + phân vai `speaker` + hậu kỳ `-14 LUFS`).
    - **Nhân vật dẫn chuyện đặc trưng:** Sử dụng **`pvm_host`** (đã dựng bằng code trong `chars/charparts.ts` & `chars_full/charparts.ts`) ở đoạn mở/chuyển/kết khi phù hợp thể loại.
-   - **Câu chốt quen thuộc:** Kết video bằng câu chốt đặc trưng của kênh PVM (ngắn gọn, gợi bình luận, giữ nhất quán giữa các tập).
+   - **Câu chốt quen thuộc:** Kết video bằng câu chốt tự nhiên, gần gũi theo mẫu **"kể cho tôi và mọi người nghe ở bình luận nhé"** (KHÔNG dùng *"kể cho PVM"* để giữ cảm giác trò chuyện chân thật giữa người kể và khán giả).
 
 ## 4. Quy chuẩn Mật độ Bối cảnh 3D & Chi tiết Việt Nam (Bài học rút kinh nghiệm bắt buộc)
 1. **Không để khoảng thừa trống rỗng (trần trống / tường trống / đường xám trơn):**

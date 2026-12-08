@@ -93,3 +93,18 @@
 | `metal-trash-can-f57043.glb` | Đường phố | `0.85` m | Thùng rác kim loại công cộng |
 | `soda-vending-machine-4a5347.glb` | Cửa hàng | `1.95` m | Máy bán nước tự động / tủ nước |
 | `park-bench-3059dc.glb` | Đường phố | `0.85` m | Ghế đá / ghế băng công viên vỉa hè |
+
+
+---
+
+## Thành phần 3D dùng chung mới bổ sung (`kits/vn_props.tsx` & `fx/SkyWeather3D.tsx`)
+
+| Component | File nguồn | Vùng / Thời đại | Loại | Mô tả & Công dụng |
+|---|---|---|---|---|
+| `SkyWeather3D` | `code/src/engine/fx/SkyWeather3D.tsx` | Toàn cầu · Mọi thời đại | Bầu trời & Thời tiết | Mây 3D chuyển động, mặt trời, trăng + sao đêm, mưa rơi chéo (`rain`) và bão + tia chớp (`storm`). Bắt buộc cho mọi cảnh ngoài trời. |
+| `CityBackdropVN` | `code/src/engine/kits/vn_props.tsx` | Việt Nam · Hiện đại | Hậu cảnh tầng 2 | Dãy cao ốc/nhà phố tầng 2 (`x = -28..+28`) có bồn nước và cửa sổ mờ theo chiều sâu, chặn khoảng trống rìa khung máy. |
+| `TubeHouseVN` *(v2)* | `code/src/engine/kits/vn_props.tsx` | Việt Nam · Hiện đại | Kiến trúc phố | Nhà ống 2–3 tầng texture gạch/sơn, ban công lan can sắt, cục nóng điều hòa, cửa chớp xanh, mái hiên sọc, biển hiệu Việt và hốc cửa kính có kệ hàng bên trong. |
+| `BookshelfVN` | `code/src/engine/kits/vn_props.tsx` | Toàn cầu / VN · Hiện đại | Nội thất | Giá sách gỗ 4 tầng chuẩn tỷ lệ thật (~20 cuốn sách nhiều cỡ + lọ hoa + hộp đan), thay thế `bookshelf-5e881a.glb`. |
+| `BeverageCoolerVN` | `code/src/engine/kits/vn_props.tsx` | Việt Nam · Hiện đại | Cửa hàng | Tủ mát cửa kính `NƯỚC GIẢI KHÁT` có cờ `powerOn` (tắt đèn tối kính khi mất điện), thay thế máy `SODA` tiếng Anh. |
+| `LandscapeArtVN` | `code/src/engine/kits/vn_props.tsx` | Việt Nam · Hiện đại | Trang trí tường | Tranh phong cảnh núi non Hạ Long vẽ Canvas2D trong khung gỗ (có chế độ `night`). |
+| `GroceryShelvesVN` *(v2)* | `code/src/engine/kits/vn_props.tsx` | Việt Nam · Hiện đại | Cửa hàng | Kệ tạp hóa 3 tầng đa dạng hình khối: chai nước có cổ & nắp đỏ, thùng mì có băng keo, lon sữa/snack trụ tròn. |

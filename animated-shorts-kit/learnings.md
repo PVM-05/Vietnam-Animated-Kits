@@ -23,3 +23,5 @@
 - **Bầu trời sinh động theo thời tiết (`2026-12-08`):** Mọi cảnh ngoài trời bắt buộc gắn `SkyWeather3D` (`sunny`, `golden`, `cloudy`, `night`, `rain`, `storm`) để có mây trôi, trăng/sao, mưa rơi hoặc chớp theo đúng bối cảnh câu chuyện.
 - **Không dùng model sách tấm ván (`bookshelf-5e881a.glb`) hay máy bán nước tiếng Anh (`SODA`) cho nhà/tạp hóa VN:** Luôn dùng `BookshelfVN`, `BeverageCoolerVN`, `LandscapeArtVN`, `GroceryShelvesVN` trong `vn_props.tsx`.
 - **Thời lượng Long-form bắt buộc > 8 phút (`2026-12-08`):** Mọi video Long-form (`1920×1080`) phải đạt tối thiểu **trên 8 phút (`>= 480 giây`, khuyến nghị 8–12 phút / 8–12 chương sâu)**, càng dài và có chiều sâu càng tốt (không làm Long-form ngắn 2–3 phút).
+- **Câu chốt chuẩn kênh (`2026-12-08`):** Kết video dùng cách xưng hô tự nhiên **"kể cho tôi và mọi người nghe ở bình luận nhé"** (thay vì *"kể cho PVM"*).
+- **Chống bóp giọng AI OmniVoice (`2026-12-08`):** Luôn làm sạch dấu `—`, `:`, `;`, dấu nháy, `%` → `phần trăm` bằng `sanitize_tts_text()` và tự kiểm tốc độ đọc thật `2.6–6.2 từ/giây` + retry tự động trong `pvm_voice.py`.

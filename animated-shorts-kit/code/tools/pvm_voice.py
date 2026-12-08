@@ -93,6 +93,87 @@ BROADCAST_CHAIN = (
 )
 
 
+def sanitize_tts_text(raw: str) -> str:
+    """
+    Normalize Vietnamese text before feeding to OmniVoice TTS so special punctuation
+    (em-dash, colons, quotes, '%') never cause OmniVoice to squash/skip half a sentence.
+    """
+    s = re.sub(r"\[\[|\]\]|\{\{|\}\}|<<|>>|\|", "", raw)
+    s = re.sub(r"(\d+)\s*%", r"\1 phần trăm", s)
+    s = re.sub(r"\s*[—–]\s*", ", ", s)
+    s = re.sub(r"\s*[:;]\s*", ", ", s)
+    s = re.sub(r"['\"“”‘’«»]", "", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def split_short_clauses(clean_txt: str, max_words: int = 16) -> list[tuple[str, float]]:
+    """
+    Always break long lines (> max_words) into crisp 8-16 word Vietnamese clauses
+    at sentence (.!?) and comma boundaries so OmniVoice NEVER squashes or garbles long lines.
+    Returns list of (clause_text, pause_after_sec).
+    """
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", clean_txt) if s.strip()]
+    clauses: list[tuple[str, float]] = []
+    for si, sent in enumerate(sentences):
+        end_pause = 0.22 if si < len(sentences) - 1 else 0.0
+        if len(sent.split()) <= max_words:
+            clauses.append((sent, end_pause))
+            continue
+        # Split long sentence on commas and regroup into balanced 8..max_words chunks
+        parts = [p.strip() for p in re.split(r"(?<=,)\s+", sent) if p.strip()]
+        buf = ""
+        for pi, p in enumerate(parts):
+            cand = f"{buf} {p}".strip() if buf else p
+            if buf and len(cand.split()) > max_words:
+                clauses.append((buf, 0.11))
+                buf = p
+            else:
+                buf = cand
+        if buf:
+            clauses.append((buf, end_pause))
+    return clauses if clauses else [(clean_txt, 0.0)]
+
+
+def _synth_single_clause(model, prompt, clause: str, speed: float, tag: str, max_retries: int = 3) -> np.ndarray:
+    n_words = max(1, len(clause.split()))
+    best_aud = None
+    best_err = 1e9
+    for attempt in range(max_retries):
+        use_speed = speed if attempt == 0 else max(0.96, min(1.03, speed - 0.04 * attempt))
+        print(f"[PVM Voice] Synthesizing {tag} ({n_words}w, try {attempt + 1}/{max_retries}, spd={use_speed:.2f})...", flush=True)
+        aud = model.generate(text=clause, voice_clone_prompt=prompt, speed=use_speed)[0]
+        aud = trim_silence(np.asarray(aud, dtype=np.float32))
+        dur = len(aud) / SR
+        rate = n_words / max(0.1, dur)
+        err = abs(rate - 4.4)
+        if err < best_err:
+            best_err = err
+            best_aud = aud
+        if 2.5 <= rate <= 6.2:
+            print(f"[PVM Voice] OK {tag} | {n_words:2d}w | {dur:4.2f}s | {rate:4.2f} w/s", flush=True)
+            return aud
+        print(f"[PVM Voice] RETRY {tag} | rate={rate:5.2f} w/s out of [2.5..6.2]", flush=True)
+    return best_aud
+
+
+def generate_verified_line(model, prompt, tts_txt: str, speed: float, shot: str, max_retries: int = 3) -> np.ndarray:
+    """
+    Sanitize text, always split long lines into short 8-16 word clauses, and verify every clause
+    against natural Vietnamese speech rate (2.5..6.2 words/s) so OmniVoice never distorts/squashes voice.
+    """
+    clean_txt = sanitize_tts_text(tts_txt)
+    clauses = split_short_clauses(clean_txt, max_words=16)
+    parts = []
+    for ci, (cl, pause_s) in enumerate(clauses):
+        tag = f"{shot}[{ci + 1}/{len(clauses)}]" if len(clauses) > 1 else shot
+        aud = _synth_single_clause(model, prompt, cl, speed, tag, max_retries=max_retries)
+        parts.append(aud)
+        if pause_s > 0:
+            parts.append(np.zeros(int(round(pause_s * SR)), dtype=np.float32))
+    return np.concatenate(parts) if len(parts) > 1 else parts[0]
+
+
 def trim_silence(wav: np.ndarray, thresh: float = 0.008, pad: int = 1000) -> np.ndarray:
     idx = np.where(np.abs(wav) > thresh)[0]
     if len(idx) == 0:
@@ -461,9 +542,8 @@ def run_job(spec_path: str):
         speed = float(item.get("speed", preset["speed"]))
         pause = float(item.get("pause", preset["pause"]))
 
-        prompt = get_speaker_prompt(model, speaker, speaker_cache, pub_dir, tts_txt)
-        aud = model.generate(text=tts_txt, voice_clone_prompt=prompt, speed=speed)[0]
-        aud = trim_silence(np.asarray(aud, dtype=np.float32))
+        prompt = get_speaker_prompt(model, speaker, speaker_cache, pub_dir, sanitize_tts_text(tts_txt))
+        aud = generate_verified_line(model, prompt, tts_txt, speed, shot)
         dur = len(aud) / SR
 
         if shot not in shot_real:
