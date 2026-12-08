@@ -536,11 +536,26 @@ export const TubeHouseVN: React.FC<{
         <boxGeometry args={[width + 0.16, 0.24, depth + 0.16]} />
         <meshToonMaterial color={trimColor} />
       </mesh>
-      {/* Ground-floor roller shutter / shop doorway */}
-      <mesh position={[0, 1.15, fz]}>
-        <boxGeometry args={[width * 0.62, 2.25, 0.08]} />
-        <meshToonMaterial color={night ? '#2e364a' : '#8a929e'} />
-      </mesh>
+      {/* Ground-floor recessed glass-and-shutter storefront with interior shelf depth (G=2) */}
+      <group position={[0, 1.15, fz]}>
+        {/* Outer aluminum door frame */}
+        <mesh><boxGeometry args={[width * 0.68, 2.3, 0.12]} /><meshToonMaterial color="#495057" /></mesh>
+        {/* Dark recessed interior backdrop */}
+        <mesh position={[0, -0.05, 0.065]}><planeGeometry args={[width * 0.58, 2.1]} /><meshBasicMaterial color={night ? '#161d30' : '#3a424d'} /></mesh>
+        {/* Top rolled shutter housing box */}
+        <mesh position={[0, 0.96, 0.08]}><boxGeometry args={[width * 0.64, 0.24, 0.12]} /><meshToonMaterial color="#868e96" /></mesh>
+        {/* Vertical glass door mullions */}
+        {[-width * 0.14, width * 0.14].map((mx, mi) => (
+          <mesh key={mi} position={[mx, -0.1, 0.075]}><boxGeometry args={[0.04, 1.95, 0.04]} /><meshToonMaterial color="#adb5bd" /></mesh>
+        ))}
+        {/* Interior silhouette shelves visible through glass */}
+        {!night && [0.35, -0.15, -0.65].map((sy, si) => (
+          <mesh key={si} position={[0, sy, 0.07]}>
+            <planeGeometry args={[width * 0.5, 0.16]} />
+            <meshBasicMaterial color={['#e6a23c', '#74c0fc', '#ff8787'][si % 3]} />
+          </mesh>
+        ))}
+      </group>
       {/* Ground-floor shop sign + striped awning */}
       {signTex && (
         <mesh position={[0, 2.68, fz + 0.03]}>
@@ -662,22 +677,22 @@ export const BookshelfVN: React.FC<{position: [number, number, number]; rotation
 };
 
 /** Authentic Vietnamese glass-door grocery beverage cooler ("NƯỚC GIẢI KHÁT") replacing English SODA machines (G=2). */
-export const BeverageCoolerVN: React.FC<{position: [number, number, number]; rotation?: [number, number, number]}> = ({
-  position, rotation = [0, 0, 0],
+export const BeverageCoolerVN: React.FC<{position: [number, number, number]; rotation?: [number, number, number]; powerOn?: boolean}> = ({
+  position, rotation = [0, 0, 0], powerOn = true,
 }) => {
-  const headerTex = React.useMemo(() => makeMiniShopSign('NƯỚC GIẢI KHÁT', '#d03e2f', '#ffd43b'), []);
+  const headerTex = React.useMemo(() => makeMiniShopSign('NƯỚC GIẢI KHÁT', powerOn ? '#d03e2f' : '#6c2420', powerOn ? '#ffd43b' : '#b8a878'), [powerOn]);
   return (
     <group position={position} rotation={rotation}>
       {/* White metal fridge body */}
-      <mesh position={[0, 0.96, 0]} castShadow><boxGeometry args={[0.92, 1.92, 0.66]} /><meshToonMaterial color="#f1f3f5" /></mesh>
+      <mesh position={[0, 0.96, 0]} castShadow><boxGeometry args={[0.92, 1.92, 0.66]} /><meshToonMaterial color={powerOn ? '#f1f3f5' : '#adb5bd'} /></mesh>
       {/* Top red branded lightbox */}
       <mesh position={[0, 1.76, 0.34]}>
         <planeGeometry args={[0.84, 0.28]} />
-        {headerTex ? <meshBasicMaterial map={headerTex} /> : <meshBasicMaterial color="#d03e2f" />}
+        {headerTex ? <meshBasicMaterial map={headerTex} /> : <meshBasicMaterial color={powerOn ? '#d03e2f' : '#6c2420'} />}
       </mesh>
-      {/* Glass door frame + interior chilled backdrop */}
+      {/* Glass door frame + interior chilled backdrop (dark when powerOn=false) */}
       <mesh position={[0, 0.88, 0.335]}><boxGeometry args={[0.82, 1.38, 0.02]} /><meshToonMaterial color="#2b303a" /></mesh>
-      <mesh position={[0, 0.88, 0.348]}><planeGeometry args={[0.74, 1.3]} /><meshBasicMaterial color="#d0ebff" /></mesh>
+      <mesh position={[0, 0.88, 0.348]}><planeGeometry args={[0.74, 1.3]} /><meshBasicMaterial color={powerOn ? '#d0ebff' : '#343a40'} /></mesh>
       {/* 4 interior rows of colorful drink bottles */}
       {[0.38, 0.68, 0.98, 1.28].map((ry, r) => (
         <group key={r} position={[0, ry, 0.36]}>

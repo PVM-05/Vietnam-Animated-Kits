@@ -1,0 +1,42 @@
+{
+  "id": "v2_l01_c4",
+  "bgm": "deep_psych",
+  "lines": [
+    {
+      "shot": "c4_01_barter",
+      "mood": "normal",
+      "speaker": "narrator",
+      "caption": "Ở <<Ngày thứ 14>>, | một nền kinh tế cũ kỹ | bỗng quay trở lại | giữa lòng phố thị: | chợ đổi đồ trực tiếp."
+    },
+    {
+      "shot": "c4_02_cook",
+      "mood": "emotional",
+      "speaker": "narrator",
+      "caption": "Một hộp pin tiểu | đổi lấy hai cân gạo; | một bình nước sạch | đổi lấy thuốc cảm. | Các hộ gia đình | gom bếp gas mini | và bếp củi ra khoảng sân chung | nấu ăn cùng nhau."
+    },
+    {
+      "shot": "c4_03_radio",
+      "mood": "calm",
+      "speaker": "narrator",
+      "caption": "Không còn điện thoại | hay mạng xã hội, | chiếc đài <<radio>> chạy pin | và những tấm bảng thông báo | viết tay ở đầu ngõ | trở thành kênh tin tức | duy nhất của cả khu phố."
+    },
+    {
+      "shot": "c4_04_community",
+      "mood": "emotional",
+      "speaker": "narrator",
+      "caption": "Điều kỳ lạ là | khi màn hình tắt đi, | những người hàng xóm | vốn chẳng mấy khi chào nhau | lại bắt đầu chia sẻ | từng chai nước | và thay phiên nhau | trông nom người già."
+    },
+    {
+      "shot": "c4_05_starry",
+      "mood": "suspense",
+      "speaker": "narrator",
+      "caption": "Đêm thứ <<21>>, | lần đầu tiên sau nhiều thập kỷ, | bầu trời thành phố | rực sáng hàng ngàn vì sao. | Nhưng câu hỏi lớn nhất | vẫn còn bỏ ngỏ: | làm sao để bật lại | cả một lưới điện quốc gia?"
+    }
+  ],
+  "sfx": [
+    {"sfx": "whoosh", "at_shot": "c4_01_barter", "offset": 0.1, "vol": 0.4},
+    {"sfx": "whoosh", "at_shot": "c4_03_radio", "offset": -0.1, "vol": 0.4},
+    {"sfx": "ding", "at_shot": "c4_04_community", "offset": 0.4, "vol": 0.4},
+    {"sfx": "boom", "at_shot": "c4_05_starry", "offset": 4.0, "vol": 0.48}
+  ]
+}

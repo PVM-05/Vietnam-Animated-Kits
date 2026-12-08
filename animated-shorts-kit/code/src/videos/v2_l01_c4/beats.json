@@ -1,0 +1,103 @@
+{
+  "format": "long",
+  "approved": true,
+  "chapter_title": "Chương 4: Chợ Đổi Đồ & Tình Làng Nghĩa Xóm (Ngày 14–21)",
+  "hook_selected": "hook1",
+  "beats": [
+    {
+      "id": "c4_01_barter",
+      "chapter": "c4",
+      "type": "place",
+      "line": "Ở Ngày thứ 14, một nền kinh tế cũ kỹ bỗng quay trở lại giữa lòng phố thị: chợ đổi đồ trực tiếp.",
+      "start_word": "Ở",
+      "end_word": "tiếp.",
+      "location": "barter_market",
+      "time": "Ngày 14 15:00",
+      "must_show": [
+        {"tag": "barter_stalls", "min_count": 1},
+        {"tag": "crowd", "min_count": 1}
+      ],
+      "action": "Khu phố chiều vàng biến thành chợ đổi đồ trực tiếp nhộn nhịp",
+      "shot": "WS",
+      "camera": "push",
+      "forbidden": ["cook_fire", "radio_set"],
+      "muted_meaning": "Người dân tụ tập trao đổi nhu yếu phẩm trực tiếp ngoài phố"
+    },
+    {
+      "id": "c4_02_cook",
+      "chapter": "c4",
+      "type": "event",
+      "line": "Một hộp pin tiểu đổi lấy hai cân gạo; một bình nước sạch đổi lấy thuốc cảm. Các hộ gia đình gom bếp gas mini và bếp củi ra khoảng sân chung nấu ăn cùng nhau.",
+      "start_word": "Một",
+      "end_word": "nhau.",
+      "location": "courtyard_cook",
+      "time": "Ngày 16 17:30",
+      "must_show": [
+        {"tag": "cook_fire", "min_count": 1},
+        {"tag": "hung", "min_count": 1}
+      ],
+      "action": "Hàng xóm quây quần quanh bếp lửa nấu ăn chung tại khoảng sân khu phố",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["barter_stalls", "radio_set"],
+      "muted_meaning": "Các gia đình cùng nhau nấu ăn trên bếp củi ngoài sân chung"
+    },
+    {
+      "id": "c4_03_radio",
+      "chapter": "c4",
+      "type": "event",
+      "line": "Không còn điện thoại hay mạng xã hội, chiếc đài radio chạy pin và những tấm bảng thông báo viết tay ở đầu ngõ trở thành kênh tin tức duy nhất của cả khu phố.",
+      "start_word": "Không",
+      "end_word": "phố.",
+      "location": "radio_room",
+      "time": "Ngày 18 20:00",
+      "must_show": [
+        {"tag": "radio_set", "min_count": 1},
+        {"tag": "lan_anh", "min_count": 1}
+      ],
+      "action": "Gia đình ngồi quanh bàn nghe tin tức từ chiếc đài radio chạy pin dưới ánh nến",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["barter_stalls", "cook_fire"],
+      "muted_meaning": "Cả nhà quây quần nghe đài radio chạy pin trong phòng tối"
+    },
+    {
+      "id": "c4_04_community",
+      "chapter": "c4",
+      "type": "event",
+      "line": "Điều kỳ lạ là khi màn hình tắt đi, những người hàng xóm vốn chẳng mấy khi chào nhau lại bắt đầu chia sẻ từng chai nước và thay phiên nhau trông nom người già.",
+      "start_word": "Điều",
+      "end_word": "già.",
+      "location": "community_alley",
+      "time": "Ngày 20 16:45",
+      "must_show": [
+        {"tag": "water_share", "min_count": 1},
+        {"tag": "bac_tu", "min_count": 1}
+      ],
+      "action": "Hàng xóm chia sẻ bình nước sạch và hỏi thăm người lớn tuổi giữa phố chiều ấm áp",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["cook_fire", "radio_set"],
+      "muted_meaning": "Hàng xóm gắn kết chia sẻ nước sạch và chăm sóc người lớn tuổi"
+    },
+    {
+      "id": "c4_05_starry",
+      "chapter": "c4",
+      "type": "dialogue",
+      "line": "Đêm thứ 21, lần đầu tiên sau nhiều thập kỷ, bầu trời thành phố rực sáng hàng ngàn vì sao. Nhưng câu hỏi lớn nhất vẫn còn bỏ ngỏ: làm sao để bật lại cả một lưới điện quốc gia?",
+      "start_word": "Đêm",
+      "end_word": "gia?",
+      "location": "starry_street",
+      "time": "Ngày 21 22:00",
+      "must_show": [
+        {"tag": "pvm_host", "min_count": 1},
+        {"tag": "crowd", "min_count": 1}
+      ],
+      "action": "Host và cư dân ngắm bầu trời đêm đầy sao trên phố tối, mở câu hỏi sang Chương 5",
+      "shot": "WS",
+      "camera": "push",
+      "forbidden": ["cook_fire", "radio_set"],
+      "muted_meaning": "Thành phố tối đèn rực sáng bầu trời sao, đặt câu hỏi làm sao bật lại lưới điện"
+    }
+  ]
+}

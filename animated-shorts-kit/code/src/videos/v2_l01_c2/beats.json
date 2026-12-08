@@ -1,0 +1,141 @@
+{
+  "format": "long",
+  "approved": true,
+  "chapter_title": "Chương 2: Cơn Sốt Tiền Mặt & Nước Sạch (Ngày 2–3)",
+  "hook_selected": "hook1",
+  "beats": [
+    {
+      "id": "c2_01_cashier",
+      "chapter": "c2",
+      "type": "event",
+      "line": "Tài khoản ngân hàng vẫn còn hàng chục triệu, nhưng tại sao bạn không mua nổi một chai nước suối?",
+      "start_word": "Tài",
+      "end_word": "suối?",
+      "location": "grocery_cashier",
+      "time": "Ngày 02 08:15",
+      "must_show": [
+        {"tag": "cashier_counter", "min_count": 1},
+        {"tag": "hung", "min_count": 1}
+      ],
+      "action": "Hùng đứng trước quầy thu ngân tiệm tạp hóa không thể trả tiền mua nước",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["atm_booth", "water_tower_diagram", "price_chart"],
+      "muted_meaning": "Khách hàng đứng trước quầy thu ngân tạp hóa nhưng không thể thanh toán"
+    },
+    {
+      "id": "c2_02_qr_dead",
+      "chapter": "c2",
+      "type": "event",
+      "line": "Không có điện, máy quẹt thẻ tắt ngóm, mạng ngân hàng mất kết nối hoàn toàn. Chiếc mã QR trên quầy bỗng biến thành một tờ giấy vô dụng.",
+      "start_word": "Không",
+      "end_word": "dụng.",
+      "location": "grocery_cashier",
+      "time": "Ngày 02 08:25",
+      "must_show": [
+        {"tag": "qr_stand", "min_count": 1},
+        {"tag": "lan_anh", "min_count": 1}
+      ],
+      "action": "Máy POS tắt ngóm và biển mã QR bị gạch đỏ vô dụng trước mặt khách và chủ tiệm",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["atm_booth", "water_tower_diagram", "price_chart"],
+      "muted_meaning": "Máy quẹt thẻ và mã QR hoàn toàn vô dụng khi mất điện và mạng"
+    },
+    {
+      "id": "c2_03_atm_queue",
+      "chapter": "c2",
+      "type": "place",
+      "line": "Chỉ trong 2 giờ, hàng dài người dân đổ xô ra các cây ATM — nhưng màn hình nào cũng đen kịt. Tờ tiền mặt nhàu nát trong túi quần bỗng trở thành thứ quyền lực nhất.",
+      "start_word": "Chỉ",
+      "end_word": "nhất.",
+      "location": "atm_street",
+      "time": "Ngày 02 10:15",
+      "must_show": [
+        {"tag": "atm_booth", "min_count": 1},
+        {"tag": "atm_queue", "min_count": 1}
+      ],
+      "action": "Hàng dài người dân xếp hàng trước buồng cây ATM màn hình đen kịt",
+      "shot": "WS",
+      "camera": "push",
+      "forbidden": ["cashier_counter", "water_tower_diagram", "price_chart"],
+      "muted_meaning": "Đám đông đổ xô đi rút tiền nhưng các cây ATM đều tắt ngóm màn hình đen"
+    },
+    {
+      "id": "c2_04a_water_pump",
+      "chapter": "c2",
+      "type": "abstract",
+      "line": "Cú sốc thứ hai ập đến vào buổi trưa. Không có điện, các trạm bơm tăng áp ngừng hoạt động.",
+      "start_word": "Cú",
+      "end_word": "động.",
+      "location": "pump_room",
+      "time": "Ngày 02 12:30",
+      "must_show": [
+        {"tag": "water_tower_diagram", "min_count": 1},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Sơ đồ 3D trạm bơm tăng áp ngừng chạy khi mất điện",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["cashier_counter", "atm_booth", "price_chart"],
+      "muted_meaning": "Trạm bơm nước tăng áp ngừng hoạt động vì mất điện"
+    },
+    {
+      "id": "c2_04b_upper_dry",
+      "chapter": "c2",
+      "type": "abstract",
+      "line": "Những căn hộ từ tầng 5 trở lên bắt đầu cạn sạch nước sinh hoạt.",
+      "start_word": "Những",
+      "end_word": "hoạt.",
+      "location": "pump_room",
+      "time": "Ngày 02 12:45",
+      "must_show": [
+        {"tag": "water_tower_diagram", "min_count": 1},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Các tầng 5 đến 8 trên mô hình chung cư 3D chuyển đỏ báo cạn nước sinh hoạt",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["cashier_counter", "atm_booth", "price_chart"],
+      "muted_meaning": "Các căn hộ chung cư từ tầng 5 trở lên cạn sạch nước sinh hoạt"
+    },
+    {
+      "id": "c2_05_fridge_chart",
+      "chapter": "c2",
+      "type": "quantity",
+      "line": "Cùng lúc đó, hàng triệu chiếc tủ lạnh vượt quá ngưỡng 24 giờ giữ lạnh. Thịt cá tươi bắt đầu ôi thiu, đẩy giá mì gói và nước bình 20 lít tăng vọt.",
+      "start_word": "Cùng",
+      "end_word": "vọt.",
+      "location": "kitchen_price",
+      "time": "Ngày 02 16:00",
+      "must_show": [
+        {"tag": "price_chart", "min_count": 1},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Biểu đồ 3D giá mì gói và nước bình 20L tăng vọt cạnh tủ lạnh tắt điện",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["cashier_counter", "atm_booth", "water_tower_diagram"],
+      "muted_meaning": "Tủ lạnh hết lạnh khiến thực phẩm hỏng, giá mì gói và nước sạch tăng mạnh"
+    },
+    {
+      "id": "c2_06_cliff",
+      "chapter": "c2",
+      "type": "dialogue",
+      "line": "Mới chỉ là 48 giờ đầu tiên mà thành phố đã đảo lộn. Vậy chuyện gì sẽ xảy ra ở Ngày thứ 5, khi các bệnh viện cạn dầu máy phát?",
+      "start_word": "Mới",
+      "end_word": "phát?",
+      "location": "afternoon_street",
+      "time": "Ngày 02 18:00",
+      "must_show": [
+        {"tag": "pvm_host", "min_count": 1},
+        {"tag": "crowd", "min_count": 1}
+      ],
+      "action": "Host đứng giữa phố chiều oi bức mở câu hỏi sang Chương 3: Ngày thứ 5 bệnh viện cạn dầu",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["cashier_counter", "atm_booth", "water_tower_diagram", "price_chart"],
+      "muted_meaning": "Người dẫn chuyện mở sang diễn biến căng thẳng tiếp theo ở Ngày thứ 5"
+    }
+  ]
+}

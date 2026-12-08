@@ -1,0 +1,15 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@story/*": ["./*"]
+    }
+  },
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "../../engine/**/*.ts",
+    "../../engine/**/*.tsx",
+    "../../types/**/*.d.ts"
+  ]
+}

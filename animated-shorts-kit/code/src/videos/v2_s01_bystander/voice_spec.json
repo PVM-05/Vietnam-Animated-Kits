@@ -1,0 +1,49 @@
+{
+  "id": "v2_s01_bystander",
+  "bgm": "deep_psych",
+  "lines": [
+    {
+      "shot": "s01_hook",
+      "mood": "hook",
+      "speaker": "narrator",
+      "caption": "Nếu bạn ngã gục | giữa con phố | đông nghịt người — | bạn sẽ được cứu nhanh hơn, | hay bị bỏ mặc?"
+    },
+    {
+      "shot": "s02_lab",
+      "mood": "suspense",
+      "speaker": "narrator",
+      "caption": "Năm <<1968>>, | hai nhà tâm lý học | [[Darley]] và [[Latané]] | làm một thí nghiệm | kỳ lạ."
+    },
+    {
+      "shot": "s03_chart",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "caption": "Khi một người | ngồi một mình | trong căn phòng bốc khói, | <<75%>> lập tức đứng dậy | báo nguy. | Nhưng khi có thêm | hai người khác | ngồi tỉnh bơ bên cạnh, | con số đó | tụt thẳng xuống | chỉ còn <<10%>>."
+    },
+    {
+      "shot": "s04_brain",
+      "mood": "normal",
+      "speaker": "narrator",
+      "caption": "Họ gọi đó là | <<Hiệu ứng Người ngoài cuộc>>. | Khi quá đông người, | não bộ tự chia nhỏ | trách nhiệm: | ai cũng nghĩ | chắc người bên cạnh | sẽ ra tay trước."
+    },
+    {
+      "shot": "s05_street_tip",
+      "mood": "tense",
+      "speaker": "narrator",
+      "caption": "Vì vậy, | nếu một ngày | bạn gặp sự cố | giữa đám đông — | đừng bao giờ hét chung chung | 'Ai đó cứu tôi với!'."
+    },
+    {
+      "shot": "s06_outro",
+      "mood": "punchline",
+      "speaker": "narrator",
+      "caption": "Hãy nhìn thẳng | và chỉ đích danh | một người: | 'Anh áo xanh ơi, | gọi <<115>> giúp tôi!'. | Nếu là bạn | ở trong căn phòng bốc khói đó, | bạn có dám đứng dậy đầu tiên không? | Kể cho [[PVM]] nghe ở bình luận nhé."
+    }
+  ],
+  "sfx": [
+    {"sfx": "shock", "at_shot": "s01_hook", "offset": 0.4, "vol": 0.45},
+    {"sfx": "whoosh", "at_shot": "s02_lab", "offset": -0.1, "vol": 0.4},
+    {"sfx": "boom", "at_shot": "s03_chart", "offset": 4.2, "vol": 0.5},
+    {"sfx": "whoosh", "at_shot": "s05_street_tip", "offset": -0.1, "vol": 0.4},
+    {"sfx": "ding", "at_shot": "s06_outro", "offset": 0.3, "vol": 0.45}
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "format": "short",
+  "approved": true,
+  "chapter_title": "Hiệu ứng Người ngoài cuộc (Bystander Effect)",
+  "hook_selected": "hook1",
+  "beats": [
+    {
+      "id": "s01_hook",
+      "type": "event",
+      "line": "Nếu bạn ngã gục giữa con phố đông nghịt người — bạn sẽ được cứu nhanh hơn, hay bị bỏ mặc?",
+      "start_word": "Nếu",
+      "end_word": "mặc?",
+      "location": "street_crowd",
+      "time": "Chiều phố đông VN",
+      "must_show": [
+        {"tag": "hung", "min_count": 1},
+        {"tag": "crowd", "min_count": 1}
+      ],
+      "action": "Hùng choáng váng giữa phố đông trong khi đám đông đi lướt qua",
+      "shot": "WS",
+      "camera": "push",
+      "forbidden": ["smoke_vent", "chart_75_10", "psych_diagram"],
+      "muted_meaning": "Một người gặp sự cố trên phố đông nhưng người qua đường chỉ nhìn rồi đi tiếp"
+    },
+    {
+      "id": "s02_lab",
+      "type": "place",
+      "line": "Năm 1968, hai nhà tâm lý học Darley và Latané làm một thí nghiệm kỳ lạ.",
+      "start_word": "Năm",
+      "end_word": "lạ.",
+      "location": "lab_1968",
+      "time": "1968",
+      "must_show": [
+        {"tag": "smoke_vent", "min_count": 1},
+        {"tag": "hung", "min_count": 1}
+      ],
+      "action": "Phòng thí nghiệm 1968 bốc khói trắng từ cửa thông gió",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["chart_75_10", "psych_diagram"],
+      "muted_meaning": "Căn phòng thí nghiệm năm 1968 bắt đầu bốc khói trắng"
+    },
+    {
+      "id": "s03_chart",
+      "type": "quantity",
+      "line": "Khi một người ngồi một mình trong căn phòng bốc khói, 75% lập tức đứng dậy báo nguy. Nhưng khi có thêm hai người khác ngồi tỉnh bơ bên cạnh, con số đó tụt thẳng xuống chỉ còn 10%.",
+      "start_word": "Khi",
+      "end_word": "<<10%>>.",
+      "location": "chart_studio",
+      "time": "Phân tích",
+      "must_show": [
+        {"tag": "chart_75_10", "min_count": 1},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Biểu đồ 3D so sánh 75% (1 mình) tụt xuống 10% (3 người)",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["smoke_vent", "psych_diagram"],
+      "muted_meaning": "Tỷ lệ người báo nguy tụt mạnh từ 75% xuống chỉ còn 10% khi có người khác ngồi cạnh"
+    },
+    {
+      "id": "s04_brain",
+      "type": "abstract",
+      "line": "Họ gọi đó là Hiệu ứng Người ngoài cuộc. Khi quá đông người, não bộ tự chia nhỏ trách nhiệm: ai cũng nghĩ chắc người bên cạnh sẽ ra tay trước.",
+      "start_word": "Họ",
+      "end_word": "trước.",
+      "location": "psych_board",
+      "time": "Giải thích",
+      "must_show": [
+        {"tag": "psych_diagram", "min_count": 1},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Bảng sơ đồ 3D Hiệu ứng Người ngoài cuộc chia nhỏ trách nhiệm",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["smoke_vent", "chart_75_10"],
+      "muted_meaning": "Sơ đồ giải thích tâm lý phân tán trách nhiệm trong đám đông"
+    },
+    {
+      "id": "s05_street_tip",
+      "type": "event",
+      "line": "Vì vậy, nếu một ngày bạn gặp sự cố giữa đám đông — đừng bao giờ hét chung chung 'Ai đó cứu tôi với!'.",
+      "start_word": "Vì",
+      "end_word": "với!'.",
+      "location": "street_tip",
+      "time": "Chiều vàng",
+      "must_show": [
+        {"tag": "pvm_host", "min_count": 1},
+        {"tag": "crowd", "min_count": 1}
+      ],
+      "action": "Host đứng giữa phố đông chỉ cách xử lý khi gặp nạn",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["smoke_vent", "chart_75_10", "psych_diagram"],
+      "muted_meaning": "Giữa đám đông đừng kêu cứu chung chung"
+    },
+    {
+      "id": "s06_outro",
+      "type": "dialogue",
+      "line": "Hãy nhìn thẳng và chỉ đích danh một người: 'Anh áo xanh ơi, gọi 115 giúp tôi!'. Nếu là bạn ở trong căn phòng bốc khói đó, bạn có dám đứng dậy đầu tiên không? Kể cho PVM nghe ở bình luận nhé.",
+      "start_word": "Hãy",
+      "end_word": "nhé.",
+      "location": "street_tip",
+      "time": "Chiều vàng",
+      "must_show": [
+        {"tag": "pvm_host", "min_count": 1},
+        {"tag": "hung", "min_count": 1}
+      ],
+      "action": "Host chỉ đích danh anh áo xanh gọi 115 và kết câu hỏi tương tác PVM",
+      "shot": "MCU",
+      "camera": "push",
+      "forbidden": ["smoke_vent", "chart_75_10", "psych_diagram"],
+      "muted_meaning": "Chỉ đích danh một người cụ thể để nhận được sự giúp đỡ ngay lập tức"
+    }
+  ]
+}

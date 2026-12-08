@@ -1,0 +1,103 @@
+{
+  "format": "long",
+  "approved": true,
+  "chapter_title": "Chương 3: Bệnh Viện Cạn Dầu & Cuộc Di Tản (Ngày 5–7)",
+  "hook_selected": "hook1",
+  "beats": [
+    {
+      "id": "c3_01_hospital",
+      "chapter": "c3",
+      "type": "place",
+      "line": "Điều gì xảy ra khi bệnh viện lớn nhất thành phố chỉ còn vài giờ dầu cho phòng cấp cứu? Đó là thực tế ở Ngày thứ 5.",
+      "start_word": "Điều",
+      "end_word": "<<5>>.",
+      "location": "hospital_ext",
+      "time": "Ngày 05 14:00",
+      "must_show": [
+        {"tag": "hospital_gate", "min_count": 1},
+        {"tag": "crowd", "min_count": 1}
+      ],
+      "action": "Trước cổng bệnh viện lớn dưới trời mưa u ám, người dân và xe cấp cứu tập trung căng thẳng",
+      "shot": "WS",
+      "camera": "push",
+      "forbidden": ["diesel_gen", "supply_chart"],
+      "muted_meaning": "Cổng bệnh viện lớn trong trời mưa ngày thứ 5 mất điện với không khí khẩn cấp"
+    },
+    {
+      "id": "c3_02_generator",
+      "chapter": "c3",
+      "type": "event",
+      "line": "Máy phát điện dự phòng vốn chỉ thiết kế chạy liên tục trong 72 giờ. Khi nguồn dầu diesel bắt đầu cạn dần, mọi thiết bị không thiết yếu buộc phải ngắt bỏ.",
+      "start_word": "Máy",
+      "end_word": "bỏ.",
+      "location": "generator_room",
+      "time": "Ngày 05 18:00",
+      "must_show": [
+        {"tag": "diesel_gen", "min_count": 1},
+        {"tag": "hung", "min_count": 1}
+      ],
+      "action": "Kỹ thuật viên kiểm tra máy phát điện dự phòng có đồng hồ dầu diesel tụt xuống vạch đỏ",
+      "shot": "MS",
+      "camera": "arc",
+      "forbidden": ["hospital_gate", "supply_chart"],
+      "muted_meaning": "Máy phát điện dự phòng trong phòng kỹ thuật sắp cạn dầu diesel"
+    },
+    {
+      "id": "c3_03_highway",
+      "chapter": "c3",
+      "type": "event",
+      "line": "Cùng lúc đó, hàng vạn gia đình tại các đô thị lớn quyết định rời thành phố. Các tuyến đường cửa ngõ kẹt cứng trong cơn mưa rào, nhiều xe hết xăng đành bỏ lại bên lề.",
+      "start_word": "Cùng",
+      "end_word": "lề.",
+      "location": "highway_exodus",
+      "time": "Ngày 06 16:30",
+      "must_show": [
+        {"tag": "exodus_jam", "min_count": 1},
+        {"tag": "crowd", "min_count": 1}
+      ],
+      "action": "Dòng xe cộ kẹt cứng dưới cơn mưa rào ở cửa ngõ thành phố khi người dân rời đô thị",
+      "shot": "WS",
+      "camera": "push",
+      "forbidden": ["diesel_gen", "supply_chart"],
+      "muted_meaning": "Đoàn xe và người dân kẹt cứng dưới trời mưa trên tuyến đường rời thành phố"
+    },
+    {
+      "id": "c3_04_supply_chart",
+      "chapter": "c3",
+      "type": "quantity",
+      "line": "Khi trạm xăng không thể bơm nhiên liệu vì thiếu điện, lượng hàng vận chuyển vào nội đô giảm mạnh tới 80% chỉ sau một tuần.",
+      "start_word": "Khi",
+      "end_word": "tuần.",
+      "location": "supply_room",
+      "time": "Ngày 07 10:00",
+      "must_show": [
+        {"tag": "supply_chart", "min_count": 1},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Biểu đồ 3D lượng hàng vận chuyển vào nội đô tụt 80% từ 100% xuống 20%",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["hospital_gate", "diesel_gen"],
+      "muted_meaning": "Lượng hàng hóa tiếp tế vào thành phố sụt giảm nghiêm trọng tới 80%"
+    },
+    {
+      "id": "c3_05_cliff",
+      "chapter": "c3",
+      "type": "dialogue",
+      "line": "Tiền mặt giờ đây cũng bắt đầu mất tác dụng khi kệ hàng trống trơn. Vậy người dân thành phố sẽ sống sót bằng cách nào suốt tuần thứ hai?",
+      "start_word": "Tiền",
+      "end_word": "<<hai>>?",
+      "location": "rainy_street",
+      "time": "Ngày 07 19:00",
+      "must_show": [
+        {"tag": "pvm_host", "min_count": 1},
+        {"tag": "crowd", "min_count": 1}
+      ],
+      "action": "Host đứng dưới phố tối mưa mở câu hỏi sang Chương 4: cách sống sót tuần thứ hai",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["diesel_gen", "supply_chart"],
+      "muted_meaning": "Người dẫn chuyện đặt câu hỏi mở sang giai đoạn tuần thứ hai mất điện"
+    }
+  ]
+}

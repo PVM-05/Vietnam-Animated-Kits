@@ -1,0 +1,43 @@
+{
+  "id": "v2_l01_c3",
+  "bgm": "tense_survival",
+  "lines": [
+    {
+      "shot": "c3_01_hospital",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "caption": "Điều gì xảy ra | khi bệnh viện lớn nhất | thành phố | chỉ còn vài giờ dầu | cho phòng cấp cứu? | Đó là thực tế | ở <<Ngày thứ 5>>."
+    },
+    {
+      "shot": "c3_02_generator",
+      "mood": "tense",
+      "speaker": "narrator",
+      "caption": "Máy phát điện dự phòng | vốn chỉ thiết kế | chạy liên tục trong <<72 giờ>>. | Khi nguồn dầu diesel | bắt đầu cạn dần, | mọi thiết bị không thiết yếu | buộc phải ngắt bỏ."
+    },
+    {
+      "shot": "c3_03_highway",
+      "mood": "excited",
+      "speaker": "narrator",
+      "caption": "Cùng lúc đó, | hàng vạn gia đình | tại các đô thị lớn | quyết định rời thành phố. | Các tuyến đường cửa ngõ | kẹt cứng trong cơn mưa rào, | nhiều xe hết xăng | đành bỏ lại bên lề."
+    },
+    {
+      "shot": "c3_04_supply_chart",
+      "mood": "suspense",
+      "speaker": "narrator",
+      "caption": "Khi trạm xăng | không thể bơm nhiên liệu | vì thiếu điện, | lượng hàng vận chuyển | vào nội đô | giảm mạnh tới <<80%>> | chỉ sau một tuần."
+    },
+    {
+      "shot": "c3_05_cliff",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "caption": "Tiền mặt giờ đây | cũng bắt đầu mất tác dụng | khi kệ hàng trống trơn. | Vậy người dân thành phố | sẽ sống sót bằng cách nào | suốt <<tuần thứ hai>>?"
+    }
+  ],
+  "sfx": [
+    {"sfx": "boom", "at_shot": "c3_01_hospital", "offset": 0.25, "vol": 0.5},
+    {"sfx": "whoosh", "at_shot": "c3_02_generator", "offset": -0.1, "vol": 0.4},
+    {"sfx": "whoosh", "at_shot": "c3_03_highway", "offset": -0.1, "vol": 0.42},
+    {"sfx": "shock", "at_shot": "c3_04_supply_chart", "offset": 2.5, "vol": 0.48},
+    {"sfx": "boom", "at_shot": "c3_05_cliff", "offset": 3.0, "vol": 0.5}
+  ]
+}

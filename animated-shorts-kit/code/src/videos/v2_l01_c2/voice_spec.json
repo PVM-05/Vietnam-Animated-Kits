@@ -1,0 +1,49 @@
+{
+  "id": "v2_l01_c2",
+  "bgm": "tense_survival",
+  "lines": [
+    {
+      "shot": "c2_01_cashier",
+      "mood": "hook",
+      "speaker": "narrator",
+      "caption": "Tài khoản ngân hàng | vẫn còn hàng chục triệu, | nhưng tại sao | bạn không mua nổi | một chai nước suối?"
+    },
+    {
+      "shot": "c2_02_qr_dead",
+      "mood": "tense",
+      "speaker": "narrator",
+      "caption": "Không có điện, | máy quẹt thẻ | tắt ngóm, | mạng ngân hàng | mất kết nối hoàn toàn. | Chiếc mã <<QR>> | trên quầy | bỗng biến thành | một tờ giấy vô dụng."
+    },
+    {
+      "shot": "c2_03_atm_queue",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "caption": "Chỉ trong <<2 giờ>>, | hàng dài người dân | đổ xô ra các cây <<ATM>> — | nhưng màn hình nào | cũng đen kịt. | Tờ <<tiền mặt>> nhàu nát | trong túi quần | bỗng trở thành | thứ quyền lực nhất."
+    },
+    {
+      "shot": "c2_04_water_pump",
+      "mood": "suspense",
+      "speaker": "narrator",
+      "caption": "Cú sốc thứ hai | ập đến vào buổi trưa. | Không có điện, | các trạm bơm tăng áp | ngừng hoạt động. | Những căn hộ | từ tầng <<5>> trở lên | bắt đầu cạn sạch | nước sinh hoạt."
+    },
+    {
+      "shot": "c2_05_fridge_chart",
+      "mood": "tense",
+      "speaker": "narrator",
+      "caption": "Cùng lúc đó, | hàng triệu chiếc tủ lạnh | vượt quá ngưỡng <<24 giờ>> giữ lạnh. | Thịt cá tươi | bắt đầu ôi thiu, | đẩy giá mì gói | và nước bình <<20 lít>> | tăng vọt."
+    },
+    {
+      "shot": "c2_06_cliff",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "caption": "Mới chỉ là | <<48 giờ>> đầu tiên | mà thành phố đã đảo lộn. | Vậy chuyện gì | sẽ xảy ra ở <<Ngày thứ 5>>, | khi các bệnh viện | cạn dầu máy phát?"
+    }
+  ],
+  "sfx": [
+    {"sfx": "shock", "at_shot": "c2_01_cashier", "offset": 0.3, "vol": 0.45},
+    {"sfx": "whoosh", "at_shot": "c2_03_atm_queue", "offset": -0.1, "vol": 0.42},
+    {"sfx": "boom", "at_shot": "c2_04_water_pump", "offset": 0.2, "vol": 0.55},
+    {"sfx": "whoosh", "at_shot": "c2_05_fridge_chart", "offset": -0.1, "vol": 0.42},
+    {"sfx": "boom", "at_shot": "c2_06_cliff", "offset": 3.5, "vol": 0.55}
+  ]
+}

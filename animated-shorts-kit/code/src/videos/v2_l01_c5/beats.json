@@ -1,0 +1,141 @@
+{
+  "format": "long",
+  "approved": true,
+  "chapter_title": "Chương 5: Khởi Động Đen & Ngày Trở Lại Ánh Sáng (Ngày 30)",
+  "hook_selected": "hook1",
+  "beats": [
+    {
+      "id": "c5_01_hydro",
+      "chapter": "c5",
+      "type": "place",
+      "line": "Bạn có biết: bật lại điện toàn quốc không hề giống như gạt một chiếc cầu dao? Các kỹ sư gọi quy trình đó là Khởi động Đen.",
+      "start_word": "Bạn",
+      "end_word": "<<Đen>>.",
+      "location": "hydro_dam",
+      "time": "Ngày 29 06:00",
+      "must_show": [
+        {"tag": "hydro_dam", "min_count": 1},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Toàn cảnh đập thủy điện lớn xả nước khởi động tua-bin độc lập cùng người dẫn chuyện",
+      "shot": "WS",
+      "camera": "push",
+      "forbidden": ["grid_board", "livingroom_tv"],
+      "muted_meaning": "Đập thủy điện lớn bắt đầu vận hành quy trình khởi động lại nguồn điện quốc gia"
+    },
+    {
+      "id": "c5_02a_grid",
+      "chapter": "c5",
+      "type": "abstract",
+      "line": "Từ các nhà máy thủy điện lớn như Hòa Bình hay Sơn La, dòng điện đầu tiên được phát độc lập để đánh thức từng trạm biến áp,",
+      "start_word": "Từ",
+      "end_word": "áp,",
+      "location": "grid_control",
+      "time": "Ngày 29 18:00",
+      "must_show": [
+        {"tag": "grid_board", "min_count": 1},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Phòng điều độ lưới điện quốc gia phát nguồn độc lập đánh thức từng trạm biến áp",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["hydro_dam", "livingroom_tv"],
+      "muted_meaning": "Bản đồ lưới điện quốc gia đánh thức từng trạm biến áp trong phòng điều độ"
+    },
+    {
+      "id": "c5_02b_grid_sync",
+      "chapter": "c5",
+      "type": "abstract",
+      "line": "cân bằng từng megawatt trước khi nối lưới trở lại.",
+      "start_word": "cân",
+      "end_word": "lại.",
+      "location": "grid_control",
+      "time": "Ngày 29 22:00",
+      "must_show": [
+        {"tag": "grid_board", "min_count": 1},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Các tuyến lưới điện sáng xanh cân bằng công suất trước khi hòa lưới toàn quốc",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["hydro_dam", "livingroom_tv"],
+      "muted_meaning": "Các tuyến truyền tải trên bản đồ cân bằng công suất và hòa lưới trở lại"
+    },
+    {
+      "id": "c5_03a_lights_on",
+      "chapter": "c5",
+      "type": "event",
+      "line": "Và rồi ở Ngày thứ 30, từng tuyến phố bỗng bừng sáng trở lại.",
+      "start_word": "Và",
+      "end_word": "lại.",
+      "location": "street_lights_on",
+      "time": "Ngày 30 07:00",
+      "must_show": [
+        {"tag": "crowd", "min_count": 1},
+        {"tag": "hung", "min_count": 1}
+      ],
+      "action": "Từng tuyến phố Việt Nam bừng sáng trở lại sau 30 ngày mất điện",
+      "shot": "WS",
+      "camera": "arc",
+      "forbidden": ["hydro_dam", "grid_board"],
+      "muted_meaning": "Tuyến phố Việt Nam bừng sáng trở lại vào Ngày thứ 30"
+    },
+    {
+      "id": "c5_03b_cheer",
+      "chapter": "c5",
+      "type": "event",
+      "line": "Tiếng reo hò vang khắp các khu dân cư khi đèn đường và biển hiệu cùng bật sáng.",
+      "start_word": "Tiếng",
+      "end_word": "sáng.",
+      "location": "street_lights_on",
+      "time": "Ngày 30 07:10",
+      "must_show": [
+        {"tag": "crowd", "min_count": 1},
+        {"tag": "hung", "min_count": 1}
+      ],
+      "action": "Đám đông cư dân reo hò vui mừng khi đèn đường và biển hiệu đồng loạt sáng trở lại",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["hydro_dam", "grid_board"],
+      "muted_meaning": "Người dân reo hò ăn mừng giữa con phố sáng rực đèn đường và biển hiệu"
+    },
+    {
+      "id": "c5_04_livingroom",
+      "chapter": "c5",
+      "type": "event",
+      "line": "Trong phòng khách quen thuộc, chiếc tivi, quạt điện và bộ phát Wi-Fi cùng hoạt động trở lại — khiến ai nấy đều nhận ra thứ mình từng coi là hiển nhiên lại quý giá đến nhường nào.",
+      "start_word": "Trong",
+      "end_word": "nào.",
+      "location": "livingroom_return",
+      "time": "Ngày 30 08:00",
+      "must_show": [
+        {"tag": "livingroom_tv", "min_count": 1},
+        {"tag": "hung", "min_count": 1}
+      ],
+      "action": "Phòng khách nhà Hùng sáng đèn trở lại, tivi, quạt và Wi-Fi hoạt động bình thường",
+      "shot": "MS",
+      "camera": "push",
+      "forbidden": ["hydro_dam", "grid_board"],
+      "muted_meaning": "Phòng khách gia đình sáng đèn, tivi và quạt chạy trở lại trong niềm vui"
+    },
+    {
+      "id": "c5_05_outro",
+      "chapter": "c5",
+      "type": "dialogue",
+      "line": "Nếu một ngày kịch bản mất điện 30 ngày thật sự xảy ra, bạn sẽ chuẩn bị ba món đồ nào đầu tiên? Hãy bình luận bên dưới cho PVM biết nhé!",
+      "start_word": "Nếu",
+      "end_word": "nhé!",
+      "location": "outro_street",
+      "time": "Ngày 30 09:00",
+      "must_show": [
+        {"tag": "pvm_host", "min_count": 1},
+        {"tag": "crowd", "min_count": 1}
+      ],
+      "action": "Host đứng dưới phố sáng nắng đẹp đặt câu hỏi kết thúc đặc trưng của kênh PVM",
+      "shot": "FS",
+      "camera": "arc",
+      "forbidden": ["hydro_dam", "grid_board"],
+      "muted_meaning": "Người dẫn chuyện kết video bằng câu hỏi tương tác với khán giả giữa phố nắng đẹp"
+    }
+  ]
+}

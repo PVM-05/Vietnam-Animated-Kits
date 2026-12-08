@@ -1,0 +1,43 @@
+{
+  "id": "v2_l01_c5",
+  "bgm": "epic_history",
+  "lines": [
+    {
+      "shot": "c5_01_hydro",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "caption": "Bạn có biết: | bật lại điện toàn quốc | không hề giống như | gạt một chiếc cầu dao? | Các kỹ sư gọi quy trình đó là | <<Khởi động Đen>>."
+    },
+    {
+      "shot": "c5_02_grid",
+      "mood": "tense",
+      "speaker": "narrator",
+      "caption": "Từ các nhà máy thủy điện lớn | như {{Hòa Bình}} hay {{Sơn La}}, | dòng điện đầu tiên | được phát độc lập | để đánh thức từng trạm biến áp, | cân bằng từng <<megawatt>> | trước khi nối lưới trở lại."
+    },
+    {
+      "shot": "c5_03_lights_on",
+      "mood": "excited",
+      "speaker": "narrator",
+      "caption": "Và rồi ở <<Ngày thứ 30>>, | từng tuyến phố | bỗng bừng sáng trở lại. | Tiếng reo hò | vang khắp các khu dân cư | khi đèn đường | và biển hiệu cùng bật sáng."
+    },
+    {
+      "shot": "c5_04_livingroom",
+      "mood": "emotional",
+      "speaker": "narrator",
+      "caption": "Trong phòng khách quen thuộc, | chiếc tivi, quạt điện | và bộ phát Wi-Fi | cùng hoạt động trở lại — | khiến ai nấy đều nhận ra | thứ mình từng coi là hiển nhiên | lại quý giá đến nhường nào."
+    },
+    {
+      "shot": "c5_05_outro",
+      "mood": "punchline",
+      "speaker": "narrator",
+      "caption": "Nếu một ngày | kịch bản mất điện <<30 ngày>> | thật sự xảy ra, | bạn sẽ chuẩn bị | ba món đồ nào đầu tiên? | Hãy bình luận bên dưới | cho [[PVM]] biết nhé!"
+    }
+  ],
+  "sfx": [
+    {"sfx": "boom", "at_shot": "c5_01_hydro", "offset": 0.25, "vol": 0.5},
+    {"sfx": "whoosh", "at_shot": "c5_02_grid", "offset": -0.1, "vol": 0.42},
+    {"sfx": "ding", "at_shot": "c5_03_lights_on", "offset": 0.5, "vol": 0.55},
+    {"sfx": "whoosh", "at_shot": "c5_04_livingroom", "offset": -0.1, "vol": 0.4},
+    {"sfx": "ding", "at_shot": "c5_05_outro", "offset": 0.2, "vol": 0.45}
+  ]
+}
