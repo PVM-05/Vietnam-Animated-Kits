@@ -1,0 +1,156 @@
+{
+  "format": "long",
+  "approved": true,
+  "chapter_title": "Chương 1: Phút đầu tiên & Đêm không đèn (0–12 giờ)",
+  "hook_selected": "hook1",
+  "beats": [
+    {
+      "id": "c1_b01",
+      "chapter": "c1",
+      "type": "event",
+      "line": "Đúng 20 giờ tối, toàn bộ Việt Nam đột ngột chìm vào bóng tối. Không phải cắt điện luân phiên — mà là mất điện suốt 30 ngày.",
+      "start_word": "Đúng",
+      "end_word": "ngày.",
+      "location": "livingroom_vn",
+      "time": "20:00 · Giờ 00",
+      "must_show": [
+        {"tag": "livingroom_tv", "min_count": 1, "state": "blackout"},
+        {"tag": "hung", "min_count": 1}
+      ],
+      "action": "Phòng khách VN đầy đủ bàn ghế, đèn sáng và tivi đang phát thì đột ngột phụt tắt toàn bộ; Hùng bật dậy giật mình nhìn quanh bóng tối",
+      "shot": "WS",
+      "camera": "16:9 wide shot phòng khách VN hướng vào tivi + sofa + đèn trần, đẩy nhẹ khi điện phụt tắt",
+      "forbidden": ["convoy", "signal_map", "battery_bar", "store_queue"],
+      "muted_meaning": "Căn nhà Việt Nam đang sáng đèn và xem tivi bỗng tối sầm vì mất điện đột ngột"
+    },
+    {
+      "id": "c1_b02",
+      "chapter": "c1",
+      "type": "reaction",
+      "line": "Trong phòng khách nhà Hùng, chiếc tivi và bóng đèn đồng loạt vụt tắt. Cả khu phố im phăng phắc chỉ trong tích tắc.",
+      "start_word": "Trong",
+      "end_word": "tắc.",
+      "location": "livingroom_vn",
+      "time": "20:01 · Giờ 00",
+      "must_show": [
+        {"tag": "hung", "min_count": 1},
+        {"tag": "lan_anh", "min_count": 1}
+      ],
+      "action": "Hùng và Lan Anh đi ra phía cửa sổ kiểm tra công tắc đèn, bên ngoài phố tối đen không ánh đèn đường",
+      "shot": "FS",
+      "camera": "16:9 full shot đi vòng ngang từ bàn phòng khách sang cửa sổ nhìn ra phố tối",
+      "forbidden": ["convoy", "signal_map", "battery_bar", "store_queue"],
+      "muted_meaning": "Hai người trong nhà kiểm tra đèn tắt và phát hiện cả khu phố bên ngoài cũng mất điện"
+    },
+    {
+      "id": "c1_b03",
+      "chapter": "c1",
+      "type": "event",
+      "line": "Ngoài đại lộ, toàn bộ đèn giao thông tắt ngóm. Hàng vạn ô tô và xe máy nối đuôi nhau nhích từng đoạn giữa ngã tư hỗn loạn.",
+      "start_word": "Ngoài",
+      "end_word": "loạn.",
+      "location": "avenue_vn",
+      "time": "20:15 · Giờ 00",
+      "must_show": [
+        {"tag": "traffic_light", "min_count": 1, "state": "off"},
+        {"tag": "convoy", "min_count": 1, "state": "jammed"}
+      ],
+      "action": "Cột đèn giao thông tắt đen; hàng dài ô tô và xe máy nối đuôi nhích từng đoạn chậm trên đại lộ rộng, nhiều người chạy/vẫy tay phân luồng",
+      "shot": "WS",
+      "camera": "16:9 wide shot cao hướng thẳng dọc đại lộ kẹt xe và cột đèn giao thông tắt (KHÔNG zoom vào mặt)",
+      "forbidden": ["signal_map", "battery_bar", "store_queue"],
+      "muted_meaning": "Ngã tư tắt đèn giao thông khiến hàng loạt ô tô và xe máy ùn tắc nối đuôi nhau"
+    },
+    {
+      "id": "c1_b04",
+      "chapter": "c1",
+      "type": "abstract",
+      "line": "Không ai còn gọi được điện thoại vì các trạm phát sóng nhanh chóng quá tải.",
+      "start_word": "Không",
+      "end_word": "tải.",
+      "location": "signal_room",
+      "time": "21:30 · Giờ 01",
+      "must_show": [
+        {"tag": "signal_map", "min_count": 1, "state": "overloaded"}
+      ],
+      "action": "Bản đồ 3D lưới trạm phát sóng nhấp nháy rồi đứt mạch từng tuyến; pvm_host chỉ thẳng vào các điểm mất sóng trên bản đồ",
+      "shot": "MS",
+      "camera": "16:9 medium shot tập trung vào bản đồ 3D lưới phát sóng và pvm_host bên trái",
+      "forbidden": ["battery_bar", "store_queue"],
+      "muted_meaning": "Sơ đồ mạng lưới phát sóng di động bị quá tải và ngắt kết nối trên diện rộng"
+    },
+    {
+      "id": "c1_b05",
+      "chapter": "c1",
+      "type": "quantity",
+      "line": "Những cột pin trên màn hình bắt đầu tụt xuống vạch đỏ.",
+      "start_word": "Những",
+      "end_word": "đỏ.",
+      "location": "power_scale",
+      "time": "23:00 · Giờ 03",
+      "must_show": [
+        {"tag": "battery_bar", "min_count": 1, "state": "dropping"}
+      ],
+      "action": "Cột pin 3D tụt nhanh từ xanh đầy xuống vạch đỏ cạn kiệt bên cạnh khối so sánh 100% -> 8%",
+      "shot": "MS",
+      "camera": "16:9 medium shot thẳng vào cột pin 3D tụt dần",
+      "forbidden": ["store_queue"],
+      "muted_meaning": "Mức pin điện thoại giảm mạnh gần chạm mức cạn kiệt"
+    },
+    {
+      "id": "c1_b06",
+      "chapter": "c1",
+      "type": "place",
+      "line": "Khi đêm xuống, thành phố vốn rực rỡ giờ chỉ còn ánh đèn pin lập lòe sau từng khung cửa sổ. Nhiều gia đình vẫn tin rằng sáng mai điện sẽ có lại.",
+      "start_word": "Khi",
+      "end_word": "lại.",
+      "location": "night_quarter",
+      "time": "02:00 · Giờ 06",
+      "must_show": [
+        {"tag": "night_houses", "min_count": 1, "state": "dim"},
+        {"tag": "crowd", "min_count": 8}
+      ],
+      "action": "Toàn cảnh dãy nhà phố tối om, chỉ vài đốm đèn pin/đèn dầu lập lòe; cư dân tụ tập ngoài hiên quạt tay trò chuyện chờ sáng",
+      "shot": "WS",
+      "camera": "16:9 wide shot lia chậm dọc dãy phố đêm tối và nhóm cư dân ngồi ngoài hiên",
+      "forbidden": ["store_queue"],
+      "muted_meaning": "Cả khu phố chìm trong đêm tối, người dân ra trước cửa ngồi chờ điện có lại"
+    },
+    {
+      "id": "c1_b07",
+      "chapter": "c1",
+      "type": "event",
+      "line": "Nhưng sáng hôm sau bước ra cửa hàng, thứ khiến tất cả hoảng loạn không phải là trời nóng —",
+      "start_word": "Nhưng",
+      "end_word": "nóng",
+      "location": "store_front",
+      "time": "08:00 · Giờ 12",
+      "must_show": [
+        {"tag": "store_queue", "min_count": 10}
+      ],
+      "action": "Trời chuyển sáng gắt; đám đông 14 người xếp hàng dài trước cửa hàng tạp hóa, nhiều người sốt ruột nhìn vào bên trong",
+      "shot": "FS",
+      "camera": "16:9 full shot dọc hàng người xếp hàng trước cửa hàng buổi sáng",
+      "forbidden": [],
+      "muted_meaning": "Sáng hôm sau đám đông tụ tập xếp hàng dài căng thẳng trước cửa hàng"
+    },
+    {
+      "id": "c1_b08",
+      "chapter": "c1",
+      "type": "dialogue",
+      "line": "mà là chuyện xảy ra ở quầy thu ngân.",
+      "start_word": "mà",
+      "end_word": "ngân.",
+      "location": "store_front",
+      "time": "08:05 · Giờ 12",
+      "must_show": [
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "pvm_host bước vào khung, chỉ về phía quầy thu ngân rồi quay sang nhìn khán giả mở câu hỏi sang Chương 2",
+      "shot": "MS",
+      "camera": "16:9 medium shot vào pvm_host ở tiền cảnh, phía sau là hàng người chờ thanh toán",
+      "forbidden": [],
+      "muted_meaning": "Người dẫn chuyện gợi mở biến cố lớn sắp xảy ra ở quầy thu ngân sang chương sau"
+    }
+  ]
+}

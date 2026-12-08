@@ -1,0 +1,59 @@
+{
+  "id": "v2_l01_c1",
+  "bgm": "tense_survival",
+  "lines": [
+    {
+      "shot": "b01_blackout",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "caption": "Đúng | <<20 giờ>> | tối, | toàn bộ | {{Việt Nam}} | đột ngột | chìm vào | bóng tối. | Không phải | cắt điện | luân phiên — | mà là | mất điện | suốt | <<30 ngày>>."
+    },
+    {
+      "shot": "b02_room",
+      "mood": "tense",
+      "speaker": "narrator",
+      "caption": "Trong | phòng khách | nhà [[Hùng]], | chiếc tivi | và bóng đèn | đồng loạt | vụt tắt. | Cả khu phố | im phăng phắc | chỉ trong | tích tắc."
+    },
+    {
+      "shot": "b03_avenue",
+      "mood": "excited",
+      "speaker": "narrator",
+      "caption": "Ngoài đại lộ, | toàn bộ | đèn giao thông | tắt ngóm. | Hàng vạn | ô tô | và xe máy | nối đuôi nhau | nhích từng đoạn | giữa ngã tư | hỗn loạn."
+    },
+    {
+      "shot": "b04_signal",
+      "mood": "tense",
+      "speaker": "narrator",
+      "caption": "Không ai | còn gọi được | điện thoại | vì các trạm | phát sóng | nhanh chóng | quá tải."
+    },
+    {
+      "shot": "b05_battery",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "caption": "Những cột pin | trên màn hình | bắt đầu | tụt xuống | vạch đỏ."
+    },
+    {
+      "shot": "b06_night",
+      "mood": "calm",
+      "speaker": "narrator",
+      "caption": "Khi đêm xuống, | thành phố | vốn rực rỡ | giờ chỉ còn | ánh đèn pin | lập lòe | sau từng | khung cửa sổ. | Nhiều gia đình | vẫn tin rằng | sáng mai | điện sẽ có lại."
+    },
+    {
+      "shot": "b07_store",
+      "mood": "tense",
+      "speaker": "narrator",
+      "caption": "Nhưng sáng hôm sau | bước ra | cửa hàng, | thứ khiến | tất cả | hoảng loạn | không phải là | trời nóng —"
+    },
+    {
+      "shot": "b08_cliff",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "caption": "mà là | chuyện xảy ra | ở quầy thu ngân."
+    }
+  ],
+  "sfx": [
+    {"sfx": "boom", "at": 1.6, "vol": 0.65},
+    {"sfx": "whoosh", "at": 14.5, "vol": 0.45},
+    {"sfx": "shock", "at": 24.0, "vol": 0.50}
+  ]
+}

@@ -1,0 +1,69 @@
+# ==============================================================================
+# PVM Studio Root .gitignore — Block Secrets, MCP/API Keys & Heavy Media/Assets
+# ==============================================================================
+
+# 1. Secrets, API Keys, OAuth Tokens & MCP Configs (NEVER commit!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*secrets*
+*credential*
+*credentials*
+*token*.json
+client_secret*.json
+oauth*.json
+service-account*.json
+serviceAccount*.json
+mcp_config.json
+.mcp.json
+youtube-mcp/
+youtube-mcp-server/
+
+# 2. Heavy Media, Renders, Voice/Audio & 3D Models (Polyfork License: no raw .glb redistribution)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.blend
+*.psd
+*.zip
+*.7z
+*.rar
+code/out/
+**/out/
+**/renders/
+**/public/models/
+**/public/bgm/
+**/public/sfx/
+backups/
+
+# 3. Dependencies, Python Venvs, Caches & OS Temp Files
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.remotion/
+.cache/
+.turbo/
+dist/
+build/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

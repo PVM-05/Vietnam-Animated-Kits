@@ -1,0 +1,54 @@
+# ==============================================================================
+# animated-shorts-kit .gitignore — Secrets, API Keys, Heavy Media & Polyfork GLBs
+# ==============================================================================
+
+# 1. Secrets, API Keys & MCP Configs
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*
+*credential*
+*token*.json
+client_secret*.json
+oauth*.json
+mcp_config.json
+.mcp.json
+
+# 2. Polyfork License Compliance & Heavy 3D / Video / Audio Files
+code/public/models/*.glb
+public/models/*.glb
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.blend
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.zip
+*.7z
+code/out/
+out/
+code/public/bgm/
+code/public/sfx/
+
+# 3. Dependencies, Caches & OS Files
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.remotion/
+.cache/
+dist/
+build/
+*.log
+.DS_Store
+Thumbs.db

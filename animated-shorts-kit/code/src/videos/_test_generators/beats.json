@@ -1,0 +1,54 @@
+{
+  "format": "long",
+  "approved": true,
+  "beats": [
+    {
+      "id": "g1",
+      "chapter": "c1",
+      "type": "place",
+      "line": "Kiểm thử nhà cửa, cửa sổ, quầy hàng và cây cối tham số.",
+      "start_word": "Kiểm",
+      "end_word": "số.",
+      "location": "gen_arch",
+      "time": "09:00",
+      "must_show": [{"tag": "arch_demo", "min_count": 1}],
+      "action": "pvm_host bước ngang giới thiệu BuildingGen, OpeningGen, MarketStallGen, TreeGen",
+      "shot": "WS",
+      "camera": "16:9 wide shot on architecture, market stall and 4 tree kinds",
+      "forbidden": [],
+      "muted_meaning": "Hai ngôi nhà tham số, quầy chợ và 4 loại cây khác nhau"
+    },
+    {
+      "id": "g2",
+      "chapter": "c1",
+      "type": "place",
+      "line": "Kiểm thử địa hình, mặt nước động và phương tiện tham số.",
+      "start_word": "Kiểm",
+      "end_word": "số.",
+      "location": "gen_nature",
+      "time": "10:00",
+      "must_show": [{"tag": "nature_demo", "min_count": 1}],
+      "action": "Mặt nước gợn sóng, thuyền gỗ, xe đẩy, xe tải và ruộng bậc thang",
+      "shot": "WS",
+      "camera": "16:9 wide shot on TerrainGen, WaterGen and SimpleVehicleGen",
+      "forbidden": [],
+      "muted_meaning": "Núi, ruộng bậc thang, sông nước và 3 loại phương tiện"
+    },
+    {
+      "id": "g3",
+      "chapter": "c1",
+      "type": "place",
+      "line": "Kiểm thử bộ đồ nội thất tham số trong không gian phòng.",
+      "start_word": "Kiểm",
+      "end_word": "phòng.",
+      "location": "gen_furn",
+      "time": "11:00",
+      "must_show": [{"tag": "furn_demo", "min_count": 1}],
+      "action": "pvm_host giới thiệu đủ 6 loại FurnitureGen",
+      "shot": "FS",
+      "camera": "16:9 full shot on bed, table, chair, shelf, counter, cabinet",
+      "forbidden": [],
+      "muted_meaning": "Đủ 6 món nội thất tham số trong căn phòng"
+    }
+  ]
+}
