@@ -222,7 +222,127 @@ const SledgehammerSmash3D: React.FC<{
   );
 };
 
-/** Growing pile of black Vietnamese trash bags at the alley entrance (b07_vn_alley). */
+/**
+ * Literal 3D car vandalism & tire-stripping chaos for b05_crowd_loot:
+ * - Multiple 3D crowbars/hammers swinging into the car body with impact sparks
+ * - Detached 3D car tire rolling away across the street + 2nd tire carried off by fleeing looter
+ * - Propped/bent hood + rising 3D gray smoke puffs + shattered rear & front side windows!
+ */
+const CarVandalismChaos3D: React.FC<{f: number; t: number; carPos: [number, number, number]}> = ({f, t, carPos}) => {
+  const crackTex = React.useMemo(() => getBrokenWindowTex(), []);
+  // Swinging crowbar / bat 1 (left side) & hammer 2 (right side)
+  const swing1 = Math.sin(f * 0.45) * 0.95 - 0.55;
+  const swing2 = Math.cos(f * 0.52) * 0.9 + 0.45;
+  const swing3 = Math.sin(f * 0.38 + 1.4) * 0.85 - 0.4;
+
+  // Detached tire 1 rolling out to the left-front
+  const rollX = carPos[0] - 0.85 - t * 2.1;
+  const rollZ = carPos[2] + 0.95 + t * 0.35;
+  const rollRot = t * 11.0;
+
+  // Detached tire 2 carried at waist height (y=0.52) so looter's face stays 100% visible!
+  const carryX = 1.45 - t * 0.65 + (t > 0.45 ? (t - 0.45) * 2.8 : 0);
+  const carryY = 0.52 + Math.abs(Math.sin(f * 0.35)) * 0.06;
+
+  return (
+    <group>
+      {/* Shattered BOTH side windows (front + rear) */}
+      {crackTex && (
+        <>
+          <mesh position={[carPos[0] + 0.36, 1.12, carPos[2] + 0.86]}>
+            <planeGeometry args={[0.88, 0.48]} />
+            <meshBasicMaterial map={crackTex} transparent depthWrite={false} />
+          </mesh>
+          <mesh position={[carPos[0] - 0.42, 1.12, carPos[2] + 0.86]}>
+            <planeGeometry args={[0.76, 0.44]} />
+            <meshBasicMaterial map={crackTex} transparent depthWrite={false} />
+          </mesh>
+        </>
+      )}
+
+      {/* 3 swinging 3D tools (crowbar, bat, sledgehammer) visibly bashing the car */}
+      <group position={[carPos[0] - 0.95, 0.95, carPos[2] + 0.98]} rotation={[0.1, -0.2, swing1]}>
+        <mesh position={[0, 0.42, 0]} castShadow><cylinderGeometry args={[0.026, 0.032, 0.86, 8]} /><meshToonMaterial color="#c85a3a" /></mesh>
+        <mesh position={[0, 0.82, 0]}><boxGeometry args={[0.3, 0.14, 0.14]} /><meshToonMaterial color="#343a40" /></mesh>
+      </group>
+      <group position={[carPos[0] + 0.88, 0.92, carPos[2] + 0.96]} rotation={[0.12, 0.25, swing2]}>
+        <mesh position={[0, 0.42, 0]} castShadow><cylinderGeometry args={[0.024, 0.036, 0.9, 8]} /><meshToonMaterial color="#8c5830" /></mesh>
+        <mesh position={[0, 0.85, 0]}><boxGeometry args={[0.24, 0.08, 0.08]} /><meshToonMaterial color="#495057" /></mesh>
+      </group>
+      <group position={[carPos[0] + 0.1, 1.25, carPos[2] - 0.65]} rotation={[-0.2, 0, swing3]}>
+        <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.026, 0.026, 0.84, 8]} /><meshToonMaterial color="#495057" /></mesh>
+        <mesh position={[0, 0.8, 0]}><boxGeometry args={[0.28, 0.12, 0.12]} /><meshToonMaterial color="#212529" /></mesh>
+      </group>
+
+      {/* Periodic bright impact sparks on car roof & hood */}
+      {Math.sin(f * 0.45) > 0.78 && (
+        <mesh position={[carPos[0] - 0.4, 1.22, carPos[2] + 0.88]}>
+          <octahedronGeometry args={[0.22, 0]} />
+          <meshBasicMaterial color="#ffe066" />
+        </mesh>
+      )}
+      {Math.cos(f * 0.52) > 0.78 && (
+        <mesh position={[carPos[0] + 0.65, 1.05, carPos[2] + 0.88]}>
+          <octahedronGeometry args={[0.2, 0]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+      )}
+
+      {/* Bent/popped hood panel & rising 3D smoke puffs from wrecked engine */}
+      <mesh position={[carPos[0] + 1.15, 1.18, carPos[2]]} rotation={[0, 0, 0.48]} castShadow>
+        <boxGeometry args={[0.92, 0.07, 1.38]} />
+        <meshToonMaterial color="#2563eb" />
+      </mesh>
+      {[0, 1, 2, 3, 4].map((si) => {
+        const phase = ((t * 1.4 + si * 0.22) % 1);
+        const sy = 1.15 + phase * 1.65;
+        const sr = 0.16 + phase * 0.28;
+        return (
+          <mesh key={si} position={[carPos[0] + 1.1 + Math.sin(f * 0.1 + si) * 0.18, sy, carPos[2] + (si - 2) * 0.08]}>
+            <dodecahedronGeometry args={[sr, 0]} />
+            <meshToonMaterial color={si % 2 === 0 ? '#6c757d' : '#adb5bd'} transparent opacity={1 - phase * 0.8} />
+          </mesh>
+        );
+      })}
+
+      {/* Detached 3D car tire #1 rolling away across the street! */}
+      <group position={[rollX, 0.36, rollZ]} rotation={[0, 0.25, rollRot]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.35, 0.35, 0.22, 16]} />
+          <meshToonMaterial color="#212529" />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.18, 0.18, 0.24, 12]} />
+          <meshToonMaterial color="#dee2e6" />
+        </mesh>
+      </group>
+
+      {/* Detached 3D car tire #2 being carried away by fleeing looter! */}
+      <group position={[carryX, carryY, 0.98]} rotation={[0.2, 0.4, 0.15]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.33, 0.33, 0.2, 16]} />
+          <meshToonMaterial color="#212529" />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.16, 0.16, 0.22, 12]} />
+          <meshToonMaterial color="#ced4da" />
+        </mesh>
+      </group>
+
+      {/* Scattered car debris / broken bumper pieces on asphalt */}
+      <mesh position={[carPos[0] - 0.2, 0.06, carPos[2] + 1.25]} rotation={[0, 0.4, 0]}>
+        <boxGeometry args={[0.68, 0.1, 0.18]} />
+        <meshToonMaterial color="#ced4da" />
+      </mesh>
+      <mesh position={[carPos[0] + 0.55, 0.05, carPos[2] + 1.38]} rotation={[0, -0.6, 0]}>
+        <boxGeometry args={[0.34, 0.08, 0.24]} />
+        <meshToonMaterial color="#ff922b" />
+      </mesh>
+    </group>
+  );
+};
+
+/** Growing pile of black Vietnamese trash bags + animated tossed trash bag arc (b07_vn_alley). */
 const TrashBagPile: React.FC<{progress: number}> = ({progress}) => {
   const bags: Array<[number, number, number, number, string]> = [
     [0.0, 0.22, 0.0, 0.28, '#212529'],
@@ -235,6 +355,10 @@ const TrashBagPile: React.FC<{progress: number}> = ({progress}) => {
     [0.58, 0.19, -0.08, 0.23, '#212529'],
   ];
   const shown = Math.max(1, Math.min(bags.length, Math.ceil(progress * bags.length)));
+  // Animated parabolic trash bag being tossed onto the pile
+  const tossU = (progress * 2.5) % 1;
+  const tossX = -1.35 + tossU * 1.4;
+  const tossY = 0.85 + Math.sin(tossU * Math.PI) * 1.15 - tossU * 0.4;
   return (
     <group position={[0.0, 0.06, -0.1]}>
       {bags.slice(0, shown).map(([x, y, z, r, col], i) => (
@@ -243,13 +367,18 @@ const TrashBagPile: React.FC<{progress: number}> = ({progress}) => {
             <dodecahedronGeometry args={[r, 0]} />
             <meshToonMaterial color={col} />
           </mesh>
-          {/* Tied top knot */}
           <mesh position={[0, r * 0.85, 0]}>
             <coneGeometry args={[r * 0.3, r * 0.4, 6]} />
             <meshToonMaterial color={col} />
           </mesh>
         </group>
       ))}
+      {progress < 0.88 && (
+        <mesh position={[tossX, tossY, 0.25]} rotation={[tossU * 4, tossU * 3, 0]} castShadow>
+          <dodecahedronGeometry args={[0.22, 0]} />
+          <meshToonMaterial color="#1f4e79" />
+        </mesh>
+      )}
     </group>
   );
 };
@@ -363,7 +492,8 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
   }
 
   // 4. Affluent Palo Alto 1969 avenue (b01_hook, b02_experiment, b04_smash_turn, b05_crowd_loot)
-  const impactF = name === 'b01_hook' ? Math.round(3.53 * 30) : name === 'b04_smash_turn' ? Math.round(19.25 * 30) : -999;
+  // Exact word-synced glass smash frames: b01_hook "đập" = 4.47s (f=134), b04_smash_turn "đập" = 22.83s (f=685)
+  const impactF = name === 'b01_hook' ? 134 : name === 'b04_smash_turn' ? 685 : -999;
   const dtImpact = impactF > 0 ? (f - impactF) / 30 : 99;
   const carRecoil = dtImpact >= 0 && dtImpact < 0.45 ? Math.sin(dtImpact * 36) * Math.exp(-dtImpact * 8) * 0.09 : 0;
   const showHammer = name === 'b01_hook' || name === 'b04_smash_turn';
@@ -402,13 +532,16 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
       >
         <PolyModel file="boxy-sedan-70s-7d55f7.glb" position={[0, 0, 0]} height={1.48} />
       </group>
-      {showBroken && (
+      {showHammer && (
         <SledgehammerSmash3D
           f={f}
           impactF={effectiveImpactF}
           carPos={[0.45, 0, -0.35]}
           showHammer={showHammer}
         />
+      )}
+      {name === 'b05_crowd_loot' && (
+        <CarVandalismChaos3D f={f} t={t} carPos={[0.45, 0, -0.35]} />
       )}
       {name === 'b02_experiment' && <MovingTrafficVN f={f} context="trung_tam" zNear={2.0} zFar={3.8} density="low" />}
       {name === 'b05_crowd_loot' && (

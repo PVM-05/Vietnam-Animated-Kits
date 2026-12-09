@@ -24,14 +24,14 @@ export const stage = (f: number): Stage => {
   const tags: TaggedEntity[] = [];
   const extra: string[] = [];
 
-  // b01_hook: Professor steps up holding 3D sledgehammer, smashes window at exact 3.53s (f=106), crowd snaps shocked!
+  // b01_hook: Professor steps up holding 3D sledgehammer, smashes window at exact 4.47s (f=134), crowd snaps shocked!
   if (name === 'b01_hook') {
-    const afterImpact = f >= 106;
+    const afterImpact = f >= 134;
     const crowd = buildCrowdPeople(
       {count: 8, seed: 19, behavior: 'gather', origin: [0.2, 0, -2.3], spread: [4.2, 1.0], tag: 'crowd'},
       tSec,
     );
-    const profX = -0.52 + Math.min(1, t * 1.8) * 0.25;
+    const profX = -0.82 + Math.min(1, t * 1.9) * 0.55;
     people.push({
       who: 'sep',
       p: [profX, 0, 0.72],
@@ -40,13 +40,13 @@ export const stage = (f: number): Stage => {
       expr: !afterImpact ? 'angry' : 'surprised',
       lf,
     });
-    people.push(...crowd.people.map((cp) => ({...cp, expr: f >= 110 ? 'surprised' : cp.expr})));
+    people.push(...crowd.people.map((cp) => ({...cp, expr: f >= 138 ? 'surprised' : cp.expr})));
     tags.push(
       {tag: 'professor', state: 'smashing', p: [profX, 0.9, 0.72], half: [0.5, 0.9, 0.5], visible: true},
       {tag: 'car', state: 'broken_window', p: [0.45, 0.75, -0.35], half: [1.3, 0.75, 0.75], visible: true},
       ...crowd.tags,
     );
-    if (f >= 102 && f <= 122) extra.push('speedlines');
+    if (f >= 130 && f <= 150) extra.push('speedlines');
     return {people, carts: [], cars: [], meters: [], things: {smashT: t}, extra, location: 'palo_alto_street', tags};
   }
 
@@ -88,9 +88,9 @@ export const stage = (f: number): Stage => {
     return {people, carts: [], cars: [], meters: [], things: {newsT: t}, extra, location: 'archive_desk', tags};
   }
 
-  // b04_smash_turn: The twist — Zimbardo swings 3D sledgehammer into car window at exact 19.25s (f=578)
+  // b04_smash_turn: The twist — Zimbardo swings 3D sledgehammer into car window at exact 22.83s (f=685)
   if (name === 'b04_smash_turn') {
-    const afterImpact = f >= 578;
+    const afterImpact = f >= 685;
     const px = -0.58 + Math.min(1, t * 2.1) * 0.32;
     people.push({
       who: 'sep',
@@ -104,21 +104,21 @@ export const stage = (f: number): Stage => {
       {tag: 'professor', state: 'hammering', p: [px, 0.9, 0.72], half: [0.5, 0.9, 0.5], visible: true},
       {tag: 'car', state: 'smashed', p: [0.45, 0.75, -0.35], half: [1.3, 0.75, 0.75], visible: true},
     );
-    if (f >= 574 && f <= 596) extra.push('speedlines');
+    if (f >= 681 && f <= 704) extra.push('speedlines');
     return {people, carts: [], cars: [], meters: [], things: {smashT: t}, extra, location: 'palo_alto_street', tags};
   }
 
-  // b05_crowd_loot: Respectable crowd swarms car + CrowdStat3D lighting up
+  // b05_crowd_loot: Active mob bashing car, removing tires & carrying loot off!
   if (name === 'b05_crowd_loot') {
     const crowd = buildCrowdPeople(
       {count: 10, seed: 69, behavior: 'gather', origin: [0.1, 0, -1.95], spread: [3.8, 0.8], tag: 'crowd'},
       tSec,
     );
-    const hx = -1.45 + t * 0.75;
-    const lx = 1.55 - t * 0.65;
-    people.push({who: 'hung', p: [hx, 0, 0.95], act: t < 0.4 ? 'walk' : 'push', dir: 1, expr: 'angry', lf});
-    people.push({who: 'lan_anh', p: [lx, 0, 0.95], act: t < 0.5 ? 'run' : 'point', dir: -1, expr: 'surprised', lf});
-    people.push(...crowd.people);
+    const hx = -0.95 + Math.sin(t * Math.PI * 3) * 0.25;
+    const lx = 1.45 - t * 0.65 + (t > 0.45 ? (t - 0.45) * 2.8 : 0);
+    people.push({who: 'hung', p: [hx, 0, 0.85], act: t < 0.5 ? 'work' : 'push', dir: 1, expr: 'angry', lf});
+    people.push({who: 'lan_anh', p: [lx, 0, 0.92], act: t < 0.45 ? 'pull' : 'carry', dir: t < 0.45 ? -1 : 1, expr: 'angry', lf});
+    people.push(...crowd.people.map((cp, ci) => ({...cp, act: (ci % 2 === 0 ? 'work' : 'push') as PersonP['act'], expr: 'angry' as PersonP['expr']})));
     tags.push(
       {tag: 'car', state: 'wrecked', p: [0.45, 0.85, -0.35], half: [1.3, 0.85, 0.75], visible: true},
       {tag: 'crowd_stat', state: 'rising', p: [0, 2.55, -1.6], half: [1.8, 0.9, 0.8], visible: true},

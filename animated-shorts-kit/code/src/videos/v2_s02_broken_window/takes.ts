@@ -18,8 +18,8 @@ export const TAKES: Take[] = [
     why: '0s MS -> 2.7s tight MCU on 3D hammer smashing glass (3.53s) -> 4.3s fast pull-back WS to shocked crowd',
     keys: [
       K(R.b01_hook, 'prop:car_hook', 'MS', -16, 10, 44, {push: 1.08, arc: 6}),
-      K(R.b01_hook + 2.7, 'prop:hammer_cu', 'MCU', 8, 8, 38, {push: 1.12}),
-      K(R.b01_hook + 4.3, 'prop:car_wide', 'WS', -10, 12, 46, {push: 1.05, arc: -8}),
+      K(R.b01_hook + 3.5, 'prop:hammer_cu', 'MCU', 8, 8, 38, {push: 1.12}),
+      K(R.b01_hook + 5.2, 'prop:car_wide', 'WS', -10, 12, 46, {push: 1.05, arc: -8}),
     ],
   },
   {
@@ -81,10 +81,10 @@ export const TAKES: Take[] = [
   },
 ];
 
-// Exact-frame impact kicks locked to real CC0 glass_break.wav (3.53s and 19.25s)!
+// Exact-frame impact kicks locked to real CC0 glass_break.wav (4.47s and 22.83s)!
 export const KICKS: Kick[] = [
-  {t: 3.53, a: 0.12, z: 0.06},
-  {t: 19.25, a: 0.14, z: 0.06},
+  {t: 4.47, a: 0.12, z: 0.06},
+  {t: 22.83, a: 0.14, z: 0.06},
 ];
 export const WHIPS: Whip[] = [];
 export const FLASHES: Flash[] = [];
