@@ -657,3 +657,495 @@ export const RetroTV3D: React.FC<{
     </group>
   );
 };
+
+// ---------------------------------------------------------------------------
+// 6. PhoneScreen3D (G06 — Smartphone Mockup for Chat / Viral Post / Alert)
+// ---------------------------------------------------------------------------
+export interface PhoneMessage {
+  from: 'me' | 'other';
+  text: string;
+}
+
+function makePhoneTex(
+  mode: 'chat' | 'social' | 'alert',
+  header: string,
+  messages: PhoneMessage[],
+  shownCount: number,
+  badgeText: string,
+): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = 420;
+  c.height = 760;
+  const ctx = c.getContext('2d')!;
+
+  // Status bar + background
+  ctx.fillStyle = mode === 'alert' ? '#1e1624' : '#f4f6f9';
+  ctx.fillRect(0, 0, 420, 760);
+  ctx.fillStyle = mode === 'alert' ? '#c83228' : '#1f5e8c';
+  ctx.fillRect(0, 0, 420, 96);
+
+  // Notch pill
+  ctx.fillStyle = '#14161a';
+  ctx.beginPath();
+  ctx.roundRect(150, 12, 120, 22, 11);
+  ctx.fill();
+
+  // Header title
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 26px "Be Vietnam Pro", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(header, 210, 66, 380);
+
+  if (mode === 'chat') {
+    let y = 132;
+    messages.slice(0, shownCount).forEach((m) => {
+      const isMe = m.from === 'me';
+      const bw = 276;
+      const bh = 86;
+      const bx = isMe ? 420 - bw - 22 : 22;
+      ctx.fillStyle = isMe ? '#228be6' : '#e4e8ef';
+      ctx.beginPath();
+      ctx.roundRect(bx, y, bw, bh, 18);
+      ctx.fill();
+      ctx.fillStyle = isMe ? '#ffffff' : '#1e2430';
+      ctx.font = '700 22px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = 'left';
+      wrapCanvasText(ctx, m.text, bx + 16, y + 32, bw - 32, 28, 2);
+      y += bh + 18;
+    });
+  } else if (mode === 'social') {
+    // Viral post card
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(22, 124, 376, 470, 20);
+    ctx.fill();
+    ctx.fillStyle = '#241726';
+    ctx.font = '900 28px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'left';
+    wrapCanvasText(ctx, messages[0]?.text ?? header, 44, 178, 332, 38, 4);
+    ctx.fillStyle = '#3c5a78';
+    ctx.fillRect(44, 345, 332, 165);
+    ctx.fillStyle = '#ffd43b';
+    ctx.font = '900 32px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(badgeText || 'VIRAL', 210, 430, 300);
+    ctx.fillStyle = '#d62828';
+    ctx.font = '800 22px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(messages[1]?.text ?? '128K lượt thích · 14K bình luận', 44, 558, 332);
+  } else {
+    // Alert / notification card
+    ctx.fillStyle = '#2d1e36';
+    ctx.beginPath();
+    ctx.roundRect(26, 170, 368, 360, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#ff922b';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.fillStyle = '#ffd43b';
+    ctx.font = '900 36px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(badgeText || 'CẢNH BÁO', 210, 240, 330);
+    ctx.fillStyle = '#fdf9f6';
+    ctx.font = '700 26px "Be Vietnam Pro", sans-serif';
+    wrapCanvasText(ctx, messages[0]?.text ?? header, 210, 326, 320, 38, 4);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** 3D Smartphone mockup displaying Vietnamese chat, viral post, or urgent alert (G06). */
+export const PhoneScreen3D: React.FC<{
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  mode?: 'chat' | 'social' | 'alert';
+  header?: string;
+  messages: PhoneMessage[];
+  badgeText?: string;
+  progress: number; // 0..1 pops in phone + reveals messages progressively
+  f?: number;
+  scale?: number;
+}> = ({
+  position = [0, 1.5, 0],
+  rotation = [0, 0, 0],
+  mode = 'chat',
+  header = 'TIN NHẮN MỚI',
+  messages,
+  badgeText = '',
+  progress,
+  f = 0,
+  scale = 1,
+}) => {
+  const pop = easeOutBack(cl(progress / 0.25));
+  const shownCount = Math.max(1, Math.min(messages.length, Math.ceil(cl((progress - 0.15) / 0.75) * messages.length)));
+  const tex = useMemo(
+    () => makePhoneTex(mode, header, messages, shownCount, badgeText),
+    [mode, header, messages.map((m) => `${m.from}:${m.text}`).join('|'), shownCount, badgeText],
+  );
+  const floatY = Math.sin((f / 30) * 1.4) * 0.04;
+  const tiltY = Math.sin((f / 30) * 0.7) * 0.08;
+
+  return (
+    <group
+      position={[position[0], position[1] + floatY, position[2]]}
+      rotation={[rotation[0], rotation[1] + tiltY, rotation[2]]}
+      scale={[scale * pop, scale * pop, scale * pop]}
+    >
+      {/* Smartphone dark aluminum body */}
+      <mesh castShadow>
+        <boxGeometry args={[1.18, 2.18, 0.12]} />
+        <meshToonMaterial color="#242730" />
+      </mesh>
+      {/* Screen face */}
+      {tex && (
+        <mesh position={[0, 0, 0.064]}>
+          <planeGeometry args={[1.08, 1.98]} />
+          <meshBasicMaterial map={tex} />
+        </mesh>
+      )}
+      {/* Side power button */}
+      <mesh position={[0.605, 0.28, 0]}>
+        <boxGeometry args={[0.025, 0.22, 0.04]} />
+        <meshToonMaterial color="#495057" />
+      </mesh>
+    </group>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// 7. CrowdStat3D (G05 — Statistic Shown as Miniature Stickman Crowd Grid)
+// ---------------------------------------------------------------------------
+function makeStatHeaderTex(label: string, sublabel: string): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#241726';
+  ctx.beginPath();
+  ctx.roundRect(6, 6, 500, 116, 18);
+  ctx.fill();
+  ctx.fillStyle = '#ffd43b';
+  ctx.font = '900 46px "Be Vietnam Pro", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 256, 48, 470);
+  ctx.fillStyle = '#fdf9f6';
+  ctx.font = '700 24px "Be Vietnam Pro", sans-serif';
+  ctx.fillText(sublabel, 256, 94, 470);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Displays a statistic (e.g. "12 / 100 người") as a 3D grid of miniature PVM stick figures (G05). */
+export const CrowdStat3D: React.FC<{
+  position?: [number, number, number];
+  rows?: number;
+  cols?: number;
+  highlightRatio: number; // 0..1 fraction of figures highlighted
+  header: string;
+  sublabel?: string;
+  highlightColor?: string;
+  progress: number;
+  scale?: number;
+}> = ({
+  position = [0, 0, 0],
+  rows = 3,
+  cols = 10,
+  highlightRatio,
+  header,
+  sublabel = 'TỶ LỆ THỰC TẾ',
+  highlightColor = '#ff922b',
+  progress,
+  scale = 1,
+}) => {
+  const headerTex = useMemo(() => makeStatHeaderTex(header, sublabel), [header, sublabel]);
+  const total = rows * cols;
+  const targetHighlighted = Math.round(cl(highlightRatio) * total);
+  const activeHighlighted = Math.round(easeOutCubic(cl(progress / 0.85)) * targetHighlighted);
+  const spacingX = 0.34;
+  const spacingZ = 0.38;
+
+  return (
+    <group position={position} scale={[scale, scale, scale]}>
+      {/* Base plinth */}
+      <mesh position={[0, 0.05, 0]} receiveShadow>
+        <boxGeometry args={[cols * spacingX + 0.5, 0.1, rows * spacingZ + 0.5]} />
+        <meshToonMaterial color="#3a4254" />
+      </mesh>
+      {/* Grid of miniature PVM stickmen */}
+      {Array.from({length: total}, (_, idx) => {
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const x = (c - (cols - 1) / 2) * spacingX;
+        const z = (r - (rows - 1) / 2) * spacingZ;
+        const isLit = idx < activeHighlighted;
+        const bodyCol = isLit ? highlightColor : '#6e7688';
+        const headCol = isLit ? '#fdf9f6' : '#aeb6c4';
+        const popY = isLit ? 0.06 : 0;
+        return (
+          <group key={idx} position={[x, 0.1 + popY, z]}>
+            {/* Torso */}
+            <mesh position={[0, 0.24, 0]} castShadow>
+              <cylinderGeometry args={[0.055, 0.07, 0.26, 8]} />
+              <meshToonMaterial color={bodyCol} />
+            </mesh>
+            {/* Legs */}
+            <mesh position={[-0.03, 0.06, 0]}><cylinderGeometry args={[0.018, 0.018, 0.12, 6]} /><meshToonMaterial color="#241726" /></mesh>
+            <mesh position={[0.03, 0.06, 0]}><cylinderGeometry args={[0.018, 0.018, 0.12, 6]} /><meshToonMaterial color="#241726" /></mesh>
+            {/* Classic white PVM round head */}
+            <mesh position={[0, 0.45, 0]} castShadow>
+              <sphereGeometry args={[0.088, 10, 10]} />
+              <meshToonMaterial color={headCol} />
+            </mesh>
+          </group>
+        );
+      })}
+      {/* Floating stat header plaque */}
+      {headerTex && (
+        <mesh position={[0, 1.15, -rows * spacingZ * 0.5 - 0.1]}>
+          <planeGeometry args={[2.6, 0.65]} />
+          <meshBasicMaterial map={headerTex} />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// 8. CalloutLabel3D (G08 — Station Nine: Thin Leader Line + Floating Callout Card)
+// ---------------------------------------------------------------------------
+function makeCalloutTex(title: string, subtitle: string, accent: string): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = 440;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = 'rgba(28,22,34,0.92)';
+  ctx.beginPath();
+  ctx.roundRect(4, 4, 432, 120, 14);
+  ctx.fill();
+  ctx.fillStyle = accent;
+  ctx.fillRect(4, 4, 12, 120);
+  ctx.fillStyle = '#fdf9f6';
+  ctx.font = '900 32px "Be Vietnam Pro", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title, 30, 46, 392);
+  ctx.fillStyle = '#cfd6e2';
+  ctx.font = '600 22px "Be Vietnam Pro", sans-serif';
+  ctx.fillText(subtitle, 30, 90, 392);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** 3D forensic/explainer callout with thin leader line from `anchor` to floating `labelPos` card (G08). */
+export const CalloutLabel3D: React.FC<{
+  anchor: [number, number, number];
+  labelPos: [number, number, number];
+  title: string;
+  subtitle?: string;
+  accentColor?: string;
+  progress: number;
+}> = ({anchor, labelPos, title, subtitle = '', accentColor = '#ffd43b', progress}) => {
+  const tex = useMemo(() => makeCalloutTex(title, subtitle, accentColor), [title, subtitle, accentColor]);
+  const lineT = easeOutCubic(cl(progress / 0.45));
+  const cardPop = easeOutBack(cl((progress - 0.3) / 0.45));
+
+  const segments = useMemo(() => {
+    const a = new THREE.Vector3(...anchor);
+    const b = new THREE.Vector3(...labelPos);
+    const mid = new THREE.Vector3(a.x + (b.x - a.x) * 0.45, b.y, a.z + (b.z - a.z) * 0.45);
+    const curEnd = lineT < 0.5 ? a.clone().lerp(mid, lineT * 2) : mid.clone().lerp(b, (lineT - 0.5) * 2);
+    const pts = lineT < 0.5 ? [a, curEnd] : [a, mid, curEnd];
+    const segs: Array<{pos: [number, number, number]; quat: THREE.Quaternion; len: number}> = [];
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const diff = pts[i + 1].clone().sub(pts[i]);
+      const len = diff.length();
+      if (len < 0.005) continue;
+      const center = pts[i].clone().add(pts[i + 1]).multiplyScalar(0.5);
+      const quat = new THREE.Quaternion().setFromUnitVectors(up, diff.clone().normalize());
+      segs.push({pos: [center.x, center.y, center.z], quat, len});
+    }
+    return segs;
+  }, [anchor[0], anchor[1], anchor[2], labelPos[0], labelPos[1], labelPos[2], lineT]);
+
+  return (
+    <group>
+      {/* Anchor pin dot */}
+      <mesh position={anchor} scale={[lineT, lineT, lineT]}>
+        <sphereGeometry args={[0.055, 10, 10]} />
+        <meshBasicMaterial color={accentColor} />
+      </mesh>
+      {/* Crisp 3D thin white leader line (visible at any resolution unlike 1px WebGL GL_LINES) */}
+      {segments.map((s, i) => (
+        <mesh key={i} position={s.pos} quaternion={s.quat}>
+          <cylinderGeometry args={[0.014, 0.014, s.len, 6]} />
+          <meshBasicMaterial color="#fdf9f6" />
+        </mesh>
+      ))}
+      {/* Floating callout card */}
+      {tex && cardPop > 0.02 && (
+        <mesh position={labelPos} scale={[cardPop, cardPop, cardPop]}>
+          <planeGeometry args={[1.65, 0.48]} />
+          <meshBasicMaterial map={tex} transparent />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// 9. DominoChain3D (G09 — Chain Reaction / Cascading Crisis Metaphor)
+// ---------------------------------------------------------------------------
+/** Row of 3D domino tiles toppling sequentially along `progress` (G09). */
+export const DominoChain3D: React.FC<{
+  position?: [number, number, number];
+  count?: number;
+  spacing?: number;
+  progress: number; // 0..1 topples dominoes from left to right
+  accentFirst?: string;
+  tileColor?: string;
+  scale?: number;
+}> = ({
+  position = [0, 0, 0],
+  count = 12,
+  spacing = 0.42,
+  progress,
+  accentFirst = '#ff6b35',
+  tileColor = '#f4efe6',
+  scale = 1,
+}) => {
+  const totalWidth = (count - 1) * spacing;
+  return (
+    <group position={position} scale={[scale, scale, scale]}>
+      {/* Base rail */}
+      <mesh position={[0, 0.03, 0]} receiveShadow>
+        <boxGeometry args={[totalWidth + 1.2, 0.06, 0.9]} />
+        <meshToonMaterial color="#343b4a" />
+      </mesh>
+      {Array.from({length: count}, (_, i) => {
+        const x = -totalWidth / 2 + i * spacing;
+        const triggerAt = (i / Math.max(1, count)) * 0.78;
+        const fallT = easeOutCubic(cl((progress - triggerAt) / 0.24));
+        const maxTilt = i === count - 1 ? -1.42 : -1.16; // last tile falls flatter
+        const angle = fallT * maxTilt;
+        const col = i === 0 ? accentFirst : i === count - 1 ? '#d62828' : tileColor;
+        return (
+          <group key={i} position={[x, 0.06, 0]} rotation={[0, 0, angle]}>
+            {/* Domino tile pivoted cleanly at bottom edge (y = 0) */}
+            <mesh position={[0, 0.42, 0]} castShadow>
+              <boxGeometry args={[0.11, 0.84, 0.44]} />
+              <meshToonMaterial color={col} />
+            </mesh>
+            {/* Center divider stripe */}
+            <mesh position={[0.058, 0.42, 0]}>
+              <boxGeometry args={[0.008, 0.03, 0.36]} />
+              <meshToonMaterial color="#241726" />
+            </mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// 10. LineGraph3D (G05 — Animated 3D Rising / Crashing Line Chart)
+// ---------------------------------------------------------------------------
+/** Animated 3D line chart drawing smoothly across `points` (0..1) with glowing nodes (G05). */
+export const LineGraph3D: React.FC<{
+  position?: [number, number, number];
+  title: string;
+  points: number[]; // values normalized 0..1
+  endBadge?: string;
+  lineColor?: string;
+  progress: number;
+  scale?: number;
+}> = ({
+  position = [0, 1.4, 0],
+  title,
+  points,
+  endBadge = '',
+  lineColor = '#ff922b',
+  progress,
+  scale = 1,
+}) => {
+  const headerTex = useMemo(() => makeStatHeaderTex(title, endBadge || 'BIỂU ĐỒ DIỄN BIẾN'), [title, endBadge]);
+  const w = 3.2;
+  const h = 1.75;
+  const drawT = easeInOutCubic(cl(progress));
+  const coords = useMemo(
+    () =>
+      points.map((val, i) => {
+        const x = -w * 0.42 + (i / Math.max(1, points.length - 1)) * (w * 0.84);
+        const y = -h * 0.36 + cl(val) * (h * 0.72);
+        return new THREE.Vector3(x, y, 0.08);
+      }),
+    [points.join(',')],
+  );
+
+  const visibleSegments = Math.max(0, Math.min(coords.length - 1, Math.floor(drawT * (coords.length - 1))));
+  const frac = drawT * (coords.length - 1) - visibleSegments;
+
+  return (
+    <group position={position} scale={[scale, scale, scale]}>
+      {/* Dark chart board */}
+      <mesh castShadow>
+        <boxGeometry args={[w, h, 0.08]} />
+        <meshToonMaterial color="#202838" />
+      </mesh>
+      {/* Subtle horizontal gridlines */}
+      {[-0.45, -0.15, 0.15, 0.45].map((gy) => (
+        <mesh key={gy} position={[0, gy, 0.045]}>
+          <boxGeometry args={[w * 0.86, 0.012, 0.01]} />
+          <meshBasicMaterial color="#37435c" />
+        </mesh>
+      ))}
+      {/* Drawn 3D thick line segments */}
+      {coords.slice(0, coords.length - 1).map((a, i) => {
+        if (i > visibleSegments) return null;
+        const b = i === visibleSegments ? a.clone().lerp(coords[i + 1], frac) : coords[i + 1];
+        const diff = b.clone().sub(a);
+        const len = diff.length();
+        if (len < 0.005) return null;
+        const mid = a.clone().add(b).multiplyScalar(0.5);
+        const ang = Math.atan2(diff.y, diff.x);
+        return (
+          <mesh key={i} position={[mid.x, mid.y, mid.z]} rotation={[0, 0, ang]}>
+            <boxGeometry args={[len, 0.055, 0.04]} />
+            <meshBasicMaterial color={lineColor} />
+          </mesh>
+        );
+      })}
+      {/* Data point nodes */}
+      {coords.map((pt, i) => {
+        const reached = i <= visibleSegments + (frac > 0.85 ? 1 : 0);
+        if (!reached) return null;
+        return (
+          <mesh key={i} position={[pt.x, pt.y, pt.z + 0.02]}>
+            <sphereGeometry args={[0.068, 10, 10]} />
+            <meshBasicMaterial color="#ffd43b" />
+          </mesh>
+        );
+      })}
+      {/* Chart title plaque above board */}
+      {headerTex && (
+        <mesh position={[0, h / 2 + 0.36, 0.05]}>
+          <planeGeometry args={[2.5, 0.62]} />
+          <meshBasicMaterial map={headerTex} />
+        </mesh>
+      )}
+    </group>
+  );
+};

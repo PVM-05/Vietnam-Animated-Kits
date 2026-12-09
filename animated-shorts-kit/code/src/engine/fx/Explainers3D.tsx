@@ -225,12 +225,17 @@ export const CutawayBox3D: React.FC<{
   );
 };
 
-// Re-export cinematic storytelling setpieces adapted from Blender-MCP G02/G03/G10 recipes
+// Re-export cinematic storytelling setpieces adapted from Blender-MCP G02/G03/G05/G06/G08/G09/G10 recipes
 export {
   Newspaper3D,
   CaseFileDesk3D,
   WarRoomTable3D,
   PhotoParallax3D,
   RetroTV3D,
+  PhoneScreen3D,
+  CrowdStat3D,
+  CalloutLabel3D,
+  DominoChain3D,
+  LineGraph3D,
 } from '../kits/story_cards';
-export type {StrategyUnit} from '../kits/story_cards';
+export type {StrategyUnit, PhoneMessage} from '../kits/story_cards';

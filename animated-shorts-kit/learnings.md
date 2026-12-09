@@ -25,3 +25,8 @@
 - **Thời lượng Long-form bắt buộc > 8 phút (`2026-12-08`):** Mọi video Long-form (`1920×1080`) phải đạt tối thiểu **trên 8 phút (`>= 480 giây`, khuyến nghị 8–12 phút / 8–12 chương sâu)**, càng dài và có chiều sâu càng tốt (không làm Long-form ngắn 2–3 phút).
 - **Câu chốt chuẩn kênh (`2026-12-08`):** Kết video dùng cách xưng hô tự nhiên **"kể cho tôi và mọi người nghe ở bình luận nhé"** (thay vì *"kể cho PVM"*).
 - **Chống bóp giọng AI OmniVoice (`2026-12-08`):** Luôn làm sạch dấu `—`, `:`, `;`, dấu nháy, `%` → `phần trăm` bằng `sanitize_tts_text()` và tự kiểm tốc độ đọc thật `2.6–6.2 từ/giây` + retry tự động trong `pvm_voice.py`.
+
+### Bài học rút từ `finn-x-blender-mcp` (`G10` & `G11` — Thứ tự sửa lỗi & Nhịp điện ảnh)
+- **Thứ tự sửa ảnh test xấu (`G11 Triage`):** Luôn sửa theo đúng thứ tự **1. Bố cục & góc máy → 2. Vật chính → 3. Ánh sáng (Key + Rim + Fill, không để cảnh tối đen bệt) → 4. Chi tiết/Texture**. Không mất thời gian chỉnh đèn hay texture khi bố cục chưa đạt.
+- **Nhịp chuyển động 30fps (`G10`):** Pop-in `8–12 frame` có overshoot `5–10%`, hiện lệch nhóm `3–6 frame`, tối đa **4 vật chuyển động cùng lúc**, luôn chừa 1 nhịp tĩnh ngắn cuối cảnh để dễ cắt dựng.
+- **Chuyển thể trọn bộ 10 component kể chuyện điện ảnh vào `kits/story_cards.tsx`:** `Newspaper3D`, `CaseFileDesk3D`, `WarRoomTable3D`, `PhotoParallax3D`, `RetroTV3D`, `PhoneScreen3D`, `CrowdStat3D`, `CalloutLabel3D`, `DominoChain3D`, `LineGraph3D`.
