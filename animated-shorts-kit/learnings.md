@@ -35,3 +35,9 @@
 - **Cổng đo chuyển động `code/tools/qa_motion.py`:** Chạy trực tiếp trên `.mp4` (tự nhận diện `9:16` Short / `16:9` Long, che vùng phụ đề PVM) để đảm bảo video không có đoạn chết/đứng im quá `0.7s` (Short) hoặc `1.2s` (Long).
 - **Cắt khoảng lặng an toàn `-58 dB` đệm `90ms` (`tighten_voice_silence` trong `pvm_voice.py`):** Tuyệt đối không dùng `atempo 1.1x` làm nhòe giọng và không cắt ở ngưỡng `-45 dB` vì sẽ cụt đuôi phụ âm/hơi thở.
 - **Triple Hook + Frame 0 đang hành động ngay + xếp chồng `>= 4/7` lớp chuyển động + `~8 SFX / 10s`.**
+
+### Bài học bắt buộc sau kiểm duyệt Short `v2_s02_broken_window` (09/12/2026)
+1. **SFX phải đúng hành động thật, khớp đúng frame:** Không bao giờ dùng tạm `boom.wav` (tiếng nổ) hay `shock.wav` (còi báo động) cho cảnh đập vỡ kính — phải tải đúng foley thật (`glass_break.wav`) và đồng bộ chính xác tới từng frame lúc búa chạm kính.
+2. **Hành động đinh phải có đạo cụ 3D cầm tay + vật lý 4 nhịp + đổi trạng thái vật thể thật:** Cấm diễn tay không `act: 'work'` cho cảnh đập búa. Phải có búa 3D vung lấy đà → đập mạnh → ô kính xe chuyển thành lỗ vỡ đen có vết nứt răng cưa + mảnh kính mỏng rơi theo trọng lực + rung máy quay + đám đông giật mình ngay sau 4 frame.
+3. **Đổi góc/cỡ máy quay mỗi `<= 2.5s` ở Short:** Không giữ một góc máy duy nhất suốt 5 giây (làm trượt `comp_change_every_s` trong `qa_motion.py`); luôn chuyển từ cận hành động (MCU/Macro) sang toàn cảnh phản ứng (WS/MS).
+4. **Cấm lọt biển hiệu Việt Nam vào bối cảnh nước ngoài/lịch sử:** Không dùng `StreetRowVN` mặc định (có `"NGÂN HÀNG TMCP"`, `"CẮT TÓC NAM NỮ"`) cho cảnh Palo Alto 1969 hay bối cảnh nước ngoài.

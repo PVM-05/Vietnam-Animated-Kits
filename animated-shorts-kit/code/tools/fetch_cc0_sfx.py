@@ -20,8 +20,9 @@ QUERIES = {
     "ding":      ("chime+ding+coin", 1.4),
     "bell":      ("bell+ring", 1.8),
     "boom":      ("explosion+impact+boom", 1.8),
-    "shock":     ("thunder", 1.5),
-    "ship_horn": ("horn", 2.4),
+    "shock":       ("thunder", 1.5),
+    "ship_horn":   ("horn", 2.4),
+    "glass_break": ("glass+break+shatter", 1.5),
 }
 
 

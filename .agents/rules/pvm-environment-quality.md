@@ -42,7 +42,7 @@ Trước khi viết code cho bất kỳ bối cảnh mới nào, bắt buộc l�
 4. Đám đông đứng lệch nhau, quay nhiều hướng, cao thấp khác nhau, cầm đồ, mỗi người một nhịp hành động.
 5. Tiền cảnh dùng để tạo khung chiều sâu, tuyệt đối không che vật chính hay vùng phụ đề.
 6. Không vật nào xuyên nhau, lơ lửng trên không hay chìm xuống đất.
-7. Đúng thời đại và địa phương; **vật thể đời sau tuyệt đối không được xuất hiện** trong bối cảnh lịch sử.
+7. Đúng thời đại và địa phương; **vật thể đời sau và biển hiệu sai quốc gia/ngôn ngữ tuyệt đối không được xuất hiện** (ví dụ: cấm dùng `StreetRowVN` có biển `"NGÂN HÀNG TMCP"` tiếng Việt trong cảnh nước ngoài như Mỹ năm 1969).
 8. Dồn chi tiết vào vùng máy quay nhìn thấy; cảnh cận bắt buộc có chi tiết cỡ nhỏ riêng.
 9. Khi có số lượng lớn vật thể giống nhau, dùng instancing để không làm chậm render.
 10. **CẤM để khoảng trống thừa thãi ở rìa khung máy / cuối dãy hậu cảnh:** Mọi cảnh ngoài trời bắt buộc kéo dài dãy nhà, cây cối, núi đồi hoặc lớp hậu cảnh (`CityBackdropVN` / bối cảnh tương ứng) **vượt khỏi mép trái và mép phải góc máy**, tuyệt đối không để dãy nhà cụt lủn lộ nền trống hai bên.
