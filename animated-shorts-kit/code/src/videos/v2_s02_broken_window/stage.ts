@@ -24,28 +24,29 @@ export const stage = (f: number): Stage => {
   const tags: TaggedEntity[] = [];
   const extra: string[] = [];
 
-  // b01_hook: Frame 0 mid-action! Professor stands cleanly IN FRONT of the car window (z=0.95) smashing it
+  // b01_hook: Professor steps up holding 3D sledgehammer, smashes window at exact 3.53s (f=106), crowd snaps shocked!
   if (name === 'b01_hook') {
+    const afterImpact = f >= 106;
     const crowd = buildCrowdPeople(
       {count: 8, seed: 19, behavior: 'gather', origin: [0.2, 0, -2.3], spread: [4.2, 1.0], tag: 'crowd'},
       tSec,
     );
-    const profX = -0.75 + Math.sin(t * Math.PI) * 0.45;
+    const profX = -0.52 + Math.min(1, t * 1.8) * 0.25;
     people.push({
       who: 'sep',
-      p: [profX, 0, 0.95],
-      act: t < 0.35 ? 'walk' : t < 0.7 ? 'work' : 'point',
+      p: [profX, 0, 0.72],
+      act: !afterImpact ? (t < 0.4 ? 'walk' : 'flex') : 'push',
       dir: 1,
-      expr: t < 0.5 ? 'angry' : 'surprised',
+      expr: !afterImpact ? 'angry' : 'surprised',
       lf,
     });
-    people.push(...crowd.people);
+    people.push(...crowd.people.map((cp) => ({...cp, expr: f >= 110 ? 'surprised' : cp.expr})));
     tags.push(
-      {tag: 'professor', state: 'smashing', p: [profX, 0.9, 0.95], half: [0.5, 0.9, 0.5], visible: true},
+      {tag: 'professor', state: 'smashing', p: [profX, 0.9, 0.72], half: [0.5, 0.9, 0.5], visible: true},
       {tag: 'car', state: 'broken_window', p: [0.45, 0.75, -0.35], half: [1.3, 0.75, 0.75], visible: true},
       ...crowd.tags,
     );
-    if (t < 0.35) extra.push('speedlines');
+    if (f >= 102 && f <= 122) extra.push('speedlines');
     return {people, carts: [], cars: [], meters: [], things: {smashT: t}, extra, location: 'palo_alto_street', tags};
   }
 
@@ -87,22 +88,23 @@ export const stage = (f: number): Stage => {
     return {people, carts: [], cars: [], meters: [], things: {newsT: t}, extra, location: 'archive_desk', tags};
   }
 
-  // b04_smash_turn: The twist — Zimbardo stands clearly in front of the car window and hammers it
+  // b04_smash_turn: The twist — Zimbardo swings 3D sledgehammer into car window at exact 19.25s (f=578)
   if (name === 'b04_smash_turn') {
-    const px = -0.85 + t * 0.55;
+    const afterImpact = f >= 578;
+    const px = -0.58 + Math.min(1, t * 2.1) * 0.32;
     people.push({
       who: 'sep',
-      p: [px, 0, 0.95],
-      act: t < 0.35 ? 'walk' : t < 0.7 ? 'work' : 'push',
+      p: [px, 0, 0.72],
+      act: !afterImpact ? 'flex' : 'push',
       dir: 1,
-      expr: t < 0.55 ? 'angry' : 'surprised',
+      expr: !afterImpact ? 'angry' : 'surprised',
       lf,
     });
     tags.push(
-      {tag: 'professor', state: 'hammering', p: [px, 0.9, 0.95], half: [0.5, 0.9, 0.5], visible: true},
+      {tag: 'professor', state: 'hammering', p: [px, 0.9, 0.72], half: [0.5, 0.9, 0.5], visible: true},
       {tag: 'car', state: 'smashed', p: [0.45, 0.75, -0.35], half: [1.3, 0.75, 0.75], visible: true},
     );
-    if (t > 0.35 && t < 0.7) extra.push('speedlines');
+    if (f >= 574 && f <= 596) extra.push('speedlines');
     return {people, carts: [], cars: [], meters: [], things: {smashT: t}, extra, location: 'palo_alto_street', tags};
   }
 

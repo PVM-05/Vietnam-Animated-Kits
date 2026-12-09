@@ -71,3 +71,4 @@
 | `sfx/boom.wav` | Muffled Distant Explosion | Cokabear | CC0 1.0 (Public Domain) | https://opengameart.org/content/muffled-distant-explosion |
 | `sfx/shock.wav` | Storm & Siren | FacadeGaikan | CC0 1.0 (Public Domain) | https://opengameart.org/content/storm-siren |
 | `sfx/ship_horn.wav` | Their Coming (generic horn sound) | OpenGameArt CC0 Author | CC0 1.0 (Public Domain) | https://opengameart.org/content/their-coming-generic-horn-sound |
+| `sfx/glass_break.wav` | Glass Break (`glass_breaking.wav`) | Till Behrend | CC0 1.0 (Public Domain) | https://opengameart.org/content/glass-break |

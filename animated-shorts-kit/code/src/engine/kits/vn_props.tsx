@@ -806,7 +806,7 @@ export const TubeHouseVN: React.FC<{
   );
 };
 
-interface ContextShopSpec {
+export interface ContextShopSpec {
   shopName: string;
   signBg: string;
   signFg: string;
@@ -909,6 +909,7 @@ export const StreetRowVN: React.FC<{
   excludeXRange?: [number, number];
   night?: boolean;
   powerOn?: boolean;
+  customShops?: ContextShopSpec[];
 }> = ({
   context,
   seed = 101,
@@ -918,9 +919,11 @@ export const StreetRowVN: React.FC<{
   excludeXRange,
   night = false,
   powerOn = true,
+  customShops,
 }) => {
   const items = React.useMemo(() => {
     const cfg = CONTEXT_CONFIG[context];
+    const shopPool = customShops && customShops.length > 0 ? customShops : cfg.shops;
     const rng = seededRand(seed * 997 + context.length * 31);
     const list: Array<
       | {kind: 'house'; x: number; zOff: number; w: number; h: number; variant: HouseVariant; wall: string; trim: string; shop: ContextShopSpec; itemSeed: number; closed: boolean}
@@ -978,9 +981,9 @@ export const StreetRowVN: React.FC<{
         const wall = cfg.wallCols[Math.floor(rng() * cfg.wallCols.length)];
         const trim = cfg.trimCols[Math.floor(rng() * cfg.trimCols.length)];
         // Never repeat the exact same shop name on two adjacent houses
-        let shop = cfg.shops[(idx + Math.floor(rng() * cfg.shops.length)) % cfg.shops.length];
-        if (cfg.shops.length > 1 && shop.shopName === lastShopName) {
-          shop = cfg.shops[(cfg.shops.indexOf(shop) + 1) % cfg.shops.length];
+        let shop = shopPool[(idx + Math.floor(rng() * shopPool.length)) % shopPool.length];
+        if (shopPool.length > 1 && shop.shopName === lastShopName) {
+          shop = shopPool[(shopPool.indexOf(shop) + 1) % shopPool.length];
         }
         lastShopName = shop.shopName;
         const zOff = (rng() - 0.5) * 0.72; // natural facade setback depth

@@ -22,7 +22,10 @@ import {
   LandscapeArtVN,
   makeFacadeTex,
   makeInteriorWallTex,
+  type ContextShopSpec,
 } from '../../engine/kits/vn_props';
+import * as THREE from 'three';
+import {M} from '../../engine/core/motion_helpers';
 import {Newspaper3D, CrowdStat3D, DominoChain3D} from '../../engine/kits/story_cards';
 import {SkyWeather3D} from '../../engine/fx/SkyWeather3D';
 import {AmbientLife3D} from '../../engine/fx/AmbientLife3D';
@@ -51,26 +54,170 @@ export const TRANSITIONS: TransitionCue[] = [
 
 export const useSetData = () => null;
 
-/** Shattered glass shards bursting from the car window on smash beats. */
-const GlassBurst: React.FC<{t: number; active: boolean}> = ({t, active}) => {
-  if (!active) return null;
-  const burst = Math.min(1, Math.max(0, t * 2.2));
-  const shards = [
-    [-0.25, 0.35, 0.2], [0.18, 0.42, 0.32], [-0.1, 0.55, 0.15],
-    [0.32, 0.22, 0.28], [-0.36, 0.18, 0.36], [0.08, 0.3, 0.42],
+const PALO_ALTO_1969_SHOPS: ContextShopSpec[] = [
+  {shopName: 'PALO ALTO BANK', signBg: '#1d3557', signFg: '#f1faee', awning: '#2b4c7e', vSign: 'BANK'},
+  {shopName: 'STANFORD BOOKS', signBg: '#5c3317', signFg: '#ffe8a3', awning: '#7a4420', vSign: 'BOOKS'},
+  {shopName: 'MAIN ST COFFEE', signBg: '#1f5e4b', signFg: '#ffd43b', awning: '#2a7860', vSign: 'COFFEE'},
+  {shopName: 'CITY PHARMACY', signBg: '#7a1c1c', signFg: '#ffffff', awning: '#9e2a2b'},
+];
+
+const _crackTexCache: {tex: THREE.CanvasTexture | null} = {tex: null};
+/** Canvas2D jagged dark shattered window hole + white radial spiderweb cracks. */
+function getBrokenWindowTex(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  if (_crackTexCache.tex) return _crackTexCache.tex;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 160;
+  const ctx = c.getContext('2d')!;
+  ctx.clearRect(0, 0, 256, 160);
+  // Jagged dark interior hole in the shattered side window
+  ctx.fillStyle = '#0d111a';
+  ctx.beginPath();
+  ctx.moveTo(42, 34); ctx.lineTo(106, 22); ctx.lineTo(164, 38); ctx.lineTo(212, 26);
+  ctx.lineTo(222, 86); ctx.lineTo(188, 134); ctx.lineTo(126, 122); ctx.lineTo(66, 138);
+  ctx.lineTo(34, 92);
+  ctx.closePath();
+  ctx.fill();
+  // Crisp white/cyan jagged glass edges & spiderweb cracks radiating outward
+  ctx.strokeStyle = '#e7f5ff';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.lineWidth = 2.5;
+  const rays = [
+    [128, 76, 12, 14], [128, 76, 246, 18], [128, 76, 244, 146], [128, 76, 16, 148],
+    [128, 76, 124, 4], [128, 76, 138, 156], [128, 76, 4, 82], [128, 76, 252, 78],
   ];
+  rays.forEach(([x1, y1, x2, y2]) => {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo((x1 + x2) / 2 + 8, (y1 + y2) / 2 - 5);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  _crackTexCache.tex = tex;
+  return tex;
+}
+
+/**
+ * 4-beat physical sledgehammer smash (anticipation -> fast swing -> exact-frame glass impact -> recoil)
+ * plus 24 sharp flat glass shards tumbling onto the asphalt with gravity!
+ */
+const SledgehammerSmash3D: React.FC<{
+  f: number;
+  impactF: number;
+  carPos: [number, number, number];
+  showHammer: boolean;
+}> = ({f, impactF, carPos, showHammer}) => {
+  const dt = (f - impactF) / 30; // seconds relative to exact impact frame
+  const smashed = f >= impactF;
+  const crackTex = React.useMemo(() => getBrokenWindowTex(), []);
+
+  // Hammer swing angle: wind-up (+0.85 rad back-left) -> fast clockwise strike (-1.18 rad right into front side window!) -> recoil
+  let swingZ = 0.25;
+  if (dt < -0.55) {
+    swingZ = 0.25;
+  } else if (dt < -0.14) {
+    // Anticipation wind-up back-left
+    const u = (dt + 0.55) / 0.41;
+    swingZ = 0.25 + M.smooth(u) * 0.75;
+  } else if (dt < 0) {
+    // Fast clockwise strike straight into the car window (4 frames!)
+    const u = (dt + 0.14) / 0.14;
+    swingZ = 1.0 - M.easeIn(u) * 2.18;
+  } else if (dt < 0.35) {
+    // Impact recoil bounce back
+    const u = dt / 0.35;
+    swingZ = -1.18 + M.easeOut(u) * 0.42;
+  } else {
+    swingZ = -0.76;
+  }
+
+  // 24 deterministic sharp flat glass shards bursting outward and landing on the asphalt
+  const shards = React.useMemo(
+    () =>
+      Array.from({length: 24}, (_, i) => {
+        const ang = (i / 24) * Math.PI * 2 + (i % 3) * 0.18;
+        return {
+          vx: Math.cos(ang) * (0.95 + (i % 5) * 0.38),
+          vy: 1.5 + (i % 4) * 0.55,
+          vz: 1.0 + (i % 3) * 0.5,
+          rx: 5 + (i % 6) * 2.1,
+          ry: 4 + (i % 5) * 1.9,
+          sz: 0.055 + (i % 4) * 0.025,
+        };
+      }),
+    [],
+  );
+
+  const hitX = carPos[0] + 0.36;
+  const hitY = 1.12;
+  const hitZ = carPos[2] + 0.86;
+
   return (
-    <group position={[0.15, 0.98, 0.55]}>
-      {shards.map(([vx, vy, vz], i) => (
-        <mesh
-          key={i}
-          position={[vx * burst * 1.4, vy * burst * 1.1 - burst * burst * 0.45, vz * burst * 1.3]}
-          rotation={[burst * 4 + i, burst * 3, i]}
-        >
-          <octahedronGeometry args={[0.075, 0]} />
-          <meshBasicMaterial color="#c5ebff" />
+    <group>
+      {/* 3D Sledgehammer held right at Professor's right hand & swung clockwise into the side window */}
+      {showHammer && (
+        <group position={[carPos[0] - 0.44, 0.82, carPos[2] + 0.96]} rotation={[0.08, -0.15, swingZ]}>
+          {/* Long wooden handle */}
+          <mesh position={[0, 0.44, 0]} castShadow>
+            <cylinderGeometry args={[0.03, 0.036, 0.92, 8]} />
+            <meshToonMaterial color="#9c6234" />
+          </mesh>
+          {/* Heavy dark-iron sledgehammer head */}
+          <mesh position={[0, 0.88, 0]} castShadow>
+            <boxGeometry args={[0.36, 0.16, 0.16]} />
+            <meshToonMaterial color="#343a40" />
+          </mesh>
+          {/* Polished steel striking faces */}
+          <mesh position={[0.185, 0.88, 0]}><boxGeometry args={[0.022, 0.15, 0.15]} /><meshToonMaterial color="#dee2e6" /></mesh>
+          <mesh position={[-0.185, 0.88, 0]}><boxGeometry args={[0.022, 0.15, 0.15]} /><meshToonMaterial color="#dee2e6" /></mesh>
+        </group>
+      )}
+
+      {/* Visible jagged dark broken-glass hole + spiderweb cracks flush on the OUTER side window */}
+      {smashed && crackTex && (
+        <mesh position={[hitX, hitY, hitZ]}>
+          <planeGeometry args={[0.88, 0.48]} />
+          <meshBasicMaterial map={crackTex} transparent depthWrite={false} />
         </mesh>
-      ))}
+      )}
+
+      {/* Impact bright white star burst right at glass contact */}
+      {dt >= 0 && dt < 0.12 && (
+        <mesh position={[hitX, hitY, hitZ + 0.06]} scale={[1.35 - dt * 8, 1.35 - dt * 8, 1]}>
+          <octahedronGeometry args={[0.26, 0]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+      )}
+
+      {/* 24 sharp flat glass shards flying out and landing on asphalt (y >= 0.03) */}
+      {smashed && dt >= 0 && (
+        <group>
+          {shards.map((s, i) => {
+            const simT = Math.min(dt, 1.6);
+            const rawY = hitY + s.vy * simT - 4.9 * simT * simT;
+            const grounded = rawY <= 0.03;
+            const y = grounded ? 0.03 : rawY;
+            const groundT = grounded ? Math.min(simT, (s.vy + Math.sqrt(s.vy * s.vy + 4 * 4.9 * (hitY - 0.03))) / (2 * 4.9)) : simT;
+            const x = hitX + s.vx * groundT;
+            const z = hitZ + 0.05 + s.vz * groundT;
+            return (
+              <mesh
+                key={i}
+                position={[x, y, z]}
+                rotation={[grounded ? Math.PI / 2 : groundT * s.rx, groundT * s.ry, i]}
+              >
+                <boxGeometry args={[s.sz * 1.5, s.sz * 0.9, 0.014]} />
+                <meshBasicMaterial color={i % 3 === 0 ? '#ffffff' : '#a5d8ff'} />
+              </mesh>
+            );
+          })}
+        </group>
+      )}
     </group>
   );
 };
@@ -216,7 +363,13 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
   }
 
   // 4. Affluent Palo Alto 1969 avenue (b01_hook, b02_experiment, b04_smash_turn, b05_crowd_loot)
-  const isBroken = name === 'b01_hook' || name === 'b04_smash_turn' || name === 'b05_crowd_loot';
+  const impactF = name === 'b01_hook' ? Math.round(3.53 * 30) : name === 'b04_smash_turn' ? Math.round(19.25 * 30) : -999;
+  const dtImpact = impactF > 0 ? (f - impactF) / 30 : 99;
+  const carRecoil = dtImpact >= 0 && dtImpact < 0.45 ? Math.sin(dtImpact * 36) * Math.exp(-dtImpact * 8) * 0.09 : 0;
+  const showHammer = name === 'b01_hook' || name === 'b04_smash_turn';
+  const showBroken = name === 'b05_crowd_loot' || showHammer;
+  const effectiveImpactF = name === 'b05_crowd_loot' ? f - 60 : impactF;
+
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[70, 44]} /><meshToonMaterial color="#4f5562" /></mesh>
@@ -226,21 +379,37 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
       <SkyWeather3D f={f} weather="sunny" z={-22} yBase={10.8} seed={19} />
       <AmbientLife3D f={f} preset="day" birds seed={19} />
       <CityBackdropVN z={-14.5} night={false} context="trung_tam" />
-      <StreetRowVN context="trung_tam" seed={1969} z={-6.2} startX={-22} endX={22} night={false} powerOn />
+      <StreetRowVN
+        context="trung_tam"
+        seed={1969}
+        z={-6.2}
+        startX={-22}
+        endX={22}
+        night={false}
+        powerOn
+        customShops={PALO_ALTO_1969_SHOPS}
+      />
       <TreeVN position={[-5.4, 0.12, -2.9]} species="canopy" seed={2} height={4.4} />
       <TreeVN position={[5.6, 0.12, -2.9]} species="canopy" seed={5} height={4.3} />
       <PolyModel file="street-lamp-29f365.glb" position={[-2.4, 0.12, -2.6]} height={4.2} />
       <PolyModel file="street-lamp-29f365.glb" position={[2.8, 0.12, -2.6]} height={4.2} />
       <PolyModel file="park-bench-3059dc.glb" position={[-3.2, 0.12, -2.9]} height={0.85} />
       <PolyModel file="metal-trash-can-f57043.glb" position={[3.6, 0.12, -2.8]} height={0.85} />
-      {/* Hero experimental 1969 car placed cleanly behind foreground professor */}
+      {/* Hero experimental 1969 car with realistic physical recoil on hammer impact */}
       <group
         position={[0.45, 0, -0.35]}
-        rotation={[0, Math.PI / 2, name === 'b05_crowd_loot' ? Math.sin(f * 0.5) * 0.08 : 0]}
+        rotation={[carRecoil, Math.PI / 2, name === 'b05_crowd_loot' ? Math.sin(f * 0.5) * 0.08 : carRecoil * 0.8]}
       >
         <PolyModel file="boxy-sedan-70s-7d55f7.glb" position={[0, 0, 0]} height={1.48} />
       </group>
-      <GlassBurst t={t} active={isBroken} />
+      {showBroken && (
+        <SledgehammerSmash3D
+          f={f}
+          impactF={effectiveImpactF}
+          carPos={[0.45, 0, -0.35]}
+          showHammer={showHammer}
+        />
+      )}
       {name === 'b02_experiment' && <MovingTrafficVN f={f} context="trung_tam" zNear={2.0} zFar={3.8} density="low" />}
       {name === 'b05_crowd_loot' && (
         <CrowdStat3D
