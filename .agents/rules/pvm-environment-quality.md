@@ -47,6 +47,7 @@ Trước khi viết code cho bất kỳ bối cảnh mới nào, bắt buộc l�
 9. Khi có số lượng lớn vật thể giống nhau, dùng instancing để không làm chậm render.
 10. **CẤM để khoảng trống thừa thãi ở rìa khung máy / cuối dãy hậu cảnh:** Mọi cảnh ngoài trời bắt buộc kéo dài dãy nhà, cây cối, núi đồi hoặc lớp hậu cảnh (`CityBackdropVN` / bối cảnh tương ứng) **vượt khỏi mép trái và mép phải góc máy**, tuyệt đối không để dãy nhà cụt lủn lộ nền trống hai bên.
 11. **Bầu trời ngoài trời phải sinh động theo thời tiết (`SkyWeather3D`):** Tuyệt đối không để bầu trời một màu phẳng trơn; bắt buộc có mây 3D chuyển động đúng kiểu thời tiết (nắng đẹp, hoàng hôn, u ám, đêm có mây + trăng/sao, mưa rơi chéo, bão có mây đen & chớp).
+12. **Đa dạng kiến trúc, cây cối, giao thông và tường nội thất theo đúng ngữ cảnh câu chuyện:** Cấm lặp lại một khuôn nhà hoặc trộn kiến trúc lệch ngữ cảnh (ví dụ cao ốc kính giữa làng quê). Dùng `StreetRowVN(context, seed)` (`pho_co`, `khu_dan_cu`, `trung_tam`, `ven_do_cho`, `cong_truong`), `CityBackdropVN(context)`, `TreeVN(species, seed)`, `MovingTrafficVN(context)` và `makeInteriorWallTex(style)` sao cho mỗi khu vực vừa đa dạng hình khối/độ cao/thụt thò mặt tiền `Z`/ngõ ngắt phố, vừa đồng nhất tuyệt đối với bối cảnh trong `sets/<ten>.md`.
 
 ---
 

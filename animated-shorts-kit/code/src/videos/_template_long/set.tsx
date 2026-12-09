@@ -6,9 +6,10 @@ import {VehicleStream3D} from '../../engine/fx/Transforms3D';
 import {MapRoute3D, GrowingStack3D} from '../../engine/fx/Explainers3D';
 import {BrandMark3D} from '../../engine/fx/BrandMark3D';
 import {
-  TubeHouseVN, RoadMarkingsVN, ElectricPoleVN, OverheadWiresVN, TraDaStallVN,
+  StreetRowVN, TreeVN, RoadMarkingsVN, ElectricPoleVN, OverheadWiresVN, TraDaStallVN,
   CeilingLampVN, WaterJugStackVN, GroceryShelvesVN, WindowWithCurtainsVN,
-  WallDecorVN, WallACUnit, VendorCartVN, CityBackdropVN, BookshelfVN, makeBrickPlasterTex,
+  WallDecorVN, WallACUnit, VendorCartVN, CityBackdropVN, BookshelfVN,
+  makeBrickPlasterTex, makeInteriorWallTex,
 } from '../../engine/kits/vn_props';
 import {SkyWeather3D} from '../../engine/fx/SkyWeather3D';
 import type {StoryHudSpec} from '../../engine/fx/StoryHUD';
@@ -35,7 +36,7 @@ export const useSetData = () => null;
 
 export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: any; tod: any}> = ({f}) => {
   const {name, t} = shotAt(f);
-  const mapWallTex = React.useMemo(() => makeBrickPlasterTex('#3a4864', '#242e44', false), []);
+  const mapWallTex = React.useMemo(() => makeInteriorWallTex('office_panel', '#3a4864'), []);
   const whWallTex = React.useMemo(() => makeBrickPlasterTex('#a49682', '#7e705c', true), []);
   const tileTex = React.useMemo(() => makeBrickPlasterTex('#c4b69c', '#9e9078', false), []);
 
@@ -49,20 +50,13 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
         <RoadMarkingsVN zCenter={-0.6} curbZ={1.3} length={46} />
         <OverheadWiresVN y={4.8} z={-3.8} span={38} />
         <SkyWeather3D f={f} weather="sunny" z={-24} yBase={11.0} seed={31} />
-        <CityBackdropVN z={-14.5} night={false} />
-        <TubeHouseVN position={[-17.5, 0, -6.8]} width={4.9} height={6.3} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="BÁNH MÌ HÀ NỘI" />
-        <TubeHouseVN position={[-12.5, 0, -6.8]} width={4.9} height={6.0} wallColor="#d6a584" trimColor="#9c4f34" shopName="SỬA XE MÁY" />
-        <TubeHouseVN position={[-7.5, 0, -6.8]} width={4.9} height={6.2} wallColor="#e6cf9e" trimColor="#b8733b" shopName="PHỞ BÒ GIA TRUYỀN" />
-        <TubeHouseVN position={[-2.5, 0, -6.8]} width={4.9} height={7.0} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="TIỆM THUỐC TÂY" />
-        <TubeHouseVN position={[2.5, 0, -6.8]} width={4.9} height={6.0} wallColor="#e8ccb8" trimColor="#c86b3c" shopName="CÀ PHÊ SỮA ĐÁ" />
-        <TubeHouseVN position={[7.5, 0, -6.8]} width={4.9} height={6.6} wallColor="#d8e2d0" trimColor="#2f6f73" shopName="TẠP HÓA MINH ANH" />
-        <TubeHouseVN position={[12.5, 0, -6.8]} width={4.9} height={6.2} wallColor="#dec896" trimColor="#9a6e3e" shopName="CƠM BÌNH DÂN" />
-        <TubeHouseVN position={[17.5, 0, -6.8]} width={4.9} height={6.5} wallColor="#e8ccb8" trimColor="#c86b3c" shopName="GIẶT LÀ 24H" />
+        <CityBackdropVN z={-14.5} night={false} context="khu_dan_cu" />
+        <StreetRowVN context="khu_dan_cu" seed={107} z={-6.8} startX={-22} endX={22} night={false} powerOn />
         <PolyModel file="traffic-light-b217a2.glb" position={[3.2, 0.16, -3.4]} height={4.2} />
         <ElectricPoleVN position={[-5.2, 0.16, -3.8]} height={5.2} />
         <ElectricPoleVN position={[5.6, 0.16, -3.8]} height={5.2} />
-        <PolyModel file="oak-tree-50ee7c.glb" position={[-8.2, 0.16, -3.8]} height={4.4} />
-        <PolyModel file="oak-tree-50ee7c.glb" position={[9.4, 0.16, -3.8]} height={4.2} />
+        <TreeVN position={[-8.2, 0.16, -3.8]} species="bang" seed={3} height={4.4} />
+        <TreeVN position={[9.4, 0.16, -3.8]} species="canopy" seed={7} height={4.2} />
         <PolyModel file="street-lamp-29f365.glb" position={[-1.0, 0.16, -3.4]} height={4.2} />
         <TraDaStallVN position={[-4.8, 0.16, 2.3]} />
         <VendorCartVN position={[4.6, 0.16, 2.2]} rotation={[0, -0.4, 0]} />
@@ -132,14 +126,8 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[60, 40]} /><meshToonMaterial map={tileTex ?? undefined} color="#ffffff" /></mesh>
       <RoadMarkingsVN zCenter={3.5} curbZ={1.8} />
       <SkyWeather3D f={f} weather="golden" z={-22} yBase={10.5} seed={44} />
-      <CityBackdropVN z={-13.5} night={false} />
-      <TubeHouseVN position={[-15.6, 0, -5.2]} width={5.0} height={6.2} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="CÀ PHÊ PHỐ CỔ" />
-      <TubeHouseVN position={[-10.6, 0, -5.2]} width={5.0} height={6.0} wallColor="#d6a584" trimColor="#9c4f34" shopName="PHỞ BÒ GIA TRUYỀN" />
-      <TubeHouseVN position={[-5.4, 0, -5.2]} width={5.0} height={5.8} wallColor="#e6cf9e" trimColor="#b8733b" shopName="TRẠM TIẾP TẾ NƯỚC" />
-      <TubeHouseVN position={[0.0, 0, -5.2]} width={5.0} height={6.2} wallColor="#c2d6dc" trimColor="#4a6e7a" shopName="NHÀ VĂN HÓA PHƯỜNG" />
-      <TubeHouseVN position={[5.4, 0, -5.2]} width={5.0} height={5.6} wallColor="#e8ccb8" trimColor="#c86b3c" shopName="TẠP HÓA BÌNH AN" />
-      <TubeHouseVN position={[10.6, 0, -5.2]} width={5.0} height={6.1} wallColor="#d8e2d0" trimColor="#2f6f73" shopName="TIỆM THUỐC TÂY" />
-      <TubeHouseVN position={[15.6, 0, -5.2]} width={5.0} height={5.9} wallColor="#e6cf9e" trimColor="#b8733b" shopName="TIỆM BÁNH MÌ" />
+      <CityBackdropVN z={-13.5} night={false} context="ven_do_cho" />
+      <StreetRowVN context="ven_do_cho" seed={204} z={-5.2} startX={-20} endX={20} night={false} powerOn />
       <WaterJugStackVN position={[2.6, 0, -2.0]} />
       <TraDaStallVN position={[-3.8, 0, -2.0]} />
       <VendorCartVN position={[5.2, 0, 2.4]} rotation={[0, -0.4, 0]} />
@@ -148,8 +136,8 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
       <PolyModel file="potted-shrub-43bd21.glb" position={[1.9, 0, -1.6]} height={0.92} />
       <PolyModel file="park-bench-3059dc.glb" position={[4.5, 0, -2.4]} height={0.85} />
       <PolyModel file="street-lamp-29f365.glb" position={[-2.2, 0, -2.8]} height={4.2} />
-      <PolyModel file="oak-tree-50ee7c.glb" position={[-6.8, 0, -2.6]} height={4.3} />
-      <PolyModel file="oak-tree-50ee7c.glb" position={[7.4, 0, -2.6]} height={4.2} />
+      <TreeVN position={[-6.8, 0, -2.6]} species="bang" seed={14} height={4.3} />
+      <TreeVN position={[7.4, 0, -2.6]} species="phuong" seed={21} height={4.2} />
     </group>
   );
 };

@@ -421,6 +421,31 @@ export const VendorCartVN: React.FC<{position: [number, number, number]; rotatio
 
 import * as THREE from 'three';
 import {PolyModel} from './PolyModel';
+import {
+  AlleyGapVN,
+  FacadeStyle,
+  HouseVariant,
+  InteriorWallStyle,
+  SchoolGateWallVN,
+  StreetContext,
+  TreeSpecies,
+  TreeVN,
+  makeFacadeTex,
+  makeInteriorWallTex,
+  makeVerticalSignTex,
+  seededRand,
+} from './vn_architecture';
+
+export {
+  AlleyGapVN,
+  SchoolGateWallVN,
+  TreeVN,
+  makeFacadeTex,
+  makeInteriorWallTex,
+  makeVerticalSignTex,
+  seededRand,
+};
+export type {FacadeStyle, HouseVariant, InteriorWallStyle, StreetContext, TreeSpecies};
 
 const _wallTexCache = new Map<string, THREE.CanvasTexture>();
 /** Cached Canvas2D weathered Vietnamese brick + plaster facade texture (never a flat 1-color box!). */
@@ -490,9 +515,13 @@ function makeMiniShopSign(title: string, bg: string, fg: string): THREE.CanvasTe
 }
 
 /**
- * Rich multi-story Vietnamese Tube House (nhà ống phố cổ/phố thị) with textured brick/plaster wall,
- * ground-floor shop sign + roller shutter + awning, 2nd-floor green louvered windows, iron balcony railing,
- * potted balcony plants, and AC outdoor condenser unit.
+ * Rich multi-variant Vietnamese building (`TubeHouseVN`) supporting 5 authentic architectural styles:
+ * - `modern_tube`: 2-3 story Vietnamese tube house with parapet, stainless rooftop water tank, balcony & AC
+ * - `old_tile`: Hanoi Old Quarter / historic street house with pitched red terracotta tile roof & wooden shutters
+ * - `collective`: old Vietnamese apartment/tube house with iron "chuồng cọp" cage & hanging laundry
+ * - `low_shop`: compact 1-story street eatery/shop with sloped corrugated metal roof & vertical sign
+ * - `glass_office`: modern downtown glass-curtain office/bank with vertical lightbox & stone pilasters
+ * 100% backward-compatible with legacy calls; pass `variant` + `seed` for story-coherent diversity.
  */
 export const TubeHouseVN: React.FC<{
   position: [number, number, number];
@@ -507,10 +536,15 @@ export const TubeHouseVN: React.FC<{
   signFg?: string;
   night?: boolean;
   litWindow?: boolean;
+  variant?: HouseVariant;
+  facadeStyle?: FacadeStyle;
+  seed?: number;
+  verticalSign?: string;
+  shutterClosed?: boolean;
 }> = ({
   position,
   width = 4.6,
-  height = 5.6,
+  height,
   depth = 3.0,
   wallColor = '#e6cf9e',
   trimColor = '#c8844c',
@@ -520,107 +554,526 @@ export const TubeHouseVN: React.FC<{
   signFg = '#ffd43b',
   night = false,
   litWindow = false,
+  variant = 'modern_tube',
+  facadeStyle,
+  seed = 1,
+  verticalSign,
+  shutterClosed = false,
 }) => {
-  const wallTex = React.useMemo(() => makeBrickPlasterTex(wallColor, trimColor, true), [wallColor, trimColor]);
+  const defaultH = variant === 'low_shop' ? 3.55 : variant === 'glass_office' ? 7.6 : variant === 'old_tile' ? 5.2 : 5.6;
+  const h = height ?? defaultH;
+  const resolvedStyle: FacadeStyle =
+    facadeStyle ??
+    (variant === 'old_tile'
+      ? 'old_yellow_weathered'
+      : variant === 'glass_office'
+        ? 'glass_curtain'
+        : variant === 'low_shop'
+          ? 'corrugated_metal'
+          : variant === 'collective'
+            ? 'plaster_brick'
+            : seed % 2 === 0
+              ? 'tiled_ground'
+              : 'plaster_brick');
+
+  const wallTex = React.useMemo(() => makeFacadeTex(resolvedStyle, wallColor, trimColor), [resolvedStyle, wallColor, trimColor]);
   const signTex = React.useMemo(() => makeMiniShopSign(shopName, signBg, signFg), [shopName, signBg, signFg]);
+  const vSignTex = React.useMemo(
+    () => (verticalSign ? makeVerticalSignTex(verticalSign, signBg, signFg) : null),
+    [verticalSign, signBg, signFg],
+  );
   const fz = depth / 2 + 0.03;
+  const flip = seed % 2 === 0 ? 1 : -1;
+  const hasAwning = variant !== 'glass_office' && (variant === 'low_shop' || seed % 3 !== 0);
+  const hasThirdFloor = h >= 7.0 && variant !== 'low_shop';
+  const showWaterTank = variant === 'modern_tube' && seed % 2 === 1;
+
   return (
     <group position={position}>
-      {/* Textured brick & plaster main volume */}
-      <mesh position={[0, height / 2, 0]} castShadow receiveShadow>
-        <boxGeometry args={[width, height, depth]} />
-        <meshToonMaterial map={wallTex ?? undefined} color={night ? '#6a789c' : '#ffffff'} />
+      {/* Main architectural volume */}
+      <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[width, h, depth]} />
+        <meshToonMaterial map={wallTex ?? undefined} color={night ? '#68769b' : '#ffffff'} />
       </mesh>
-      {/* Roof parapet molding */}
-      <mesh position={[0, height + 0.12, 0.05]}>
-        <boxGeometry args={[width + 0.16, 0.24, depth + 0.16]} />
-        <meshToonMaterial color={trimColor} />
-      </mesh>
-      {/* Ground-floor recessed glass-and-shutter storefront with interior shelf depth (G=2) */}
-      <group position={[0, 1.15, fz]}>
-        {/* Outer aluminum door frame */}
-        <mesh><boxGeometry args={[width * 0.68, 2.3, 0.12]} /><meshToonMaterial color="#495057" /></mesh>
-        {/* Dark recessed interior backdrop */}
-        <mesh position={[0, -0.05, 0.065]}><planeGeometry args={[width * 0.58, 2.1]} /><meshBasicMaterial color={night ? '#161d30' : '#3a424d'} /></mesh>
-        {/* Top rolled shutter housing box */}
-        <mesh position={[0, 0.96, 0.08]}><boxGeometry args={[width * 0.64, 0.24, 0.12]} /><meshToonMaterial color="#868e96" /></mesh>
-        {/* Vertical glass door mullions */}
-        {[-width * 0.14, width * 0.14].map((mx, mi) => (
-          <mesh key={mi} position={[mx, -0.1, 0.075]}><boxGeometry args={[0.04, 1.95, 0.04]} /><meshToonMaterial color="#adb5bd" /></mesh>
-        ))}
-        {/* Interior silhouette shelves visible through glass */}
-        {!night && [0.35, -0.15, -0.65].map((sy, si) => (
-          <mesh key={si} position={[0, sy, 0.07]}>
-            <planeGeometry args={[width * 0.5, 0.16]} />
-            <meshBasicMaterial color={['#e6a23c', '#74c0fc', '#ff8787'][si % 3]} />
+
+      {/* Variant-specific roofline */}
+      {variant === 'old_tile' ? (
+        <group position={[0, h, 0]}>
+          {/* Pitched terracotta tile roof (mái ngói đỏ) */}
+          <mesh position={[0, 0.56, 0.15]} rotation={[0.42, 0, 0]} castShadow>
+            <boxGeometry args={[width + 0.24, 0.14, depth * 0.68]} />
+            <meshToonMaterial color={night ? '#5a2c2a' : '#b8422b'} />
           </mesh>
-        ))}
+          <mesh position={[0, 0.56, -0.35]} rotation={[-0.42, 0, 0]} castShadow>
+            <boxGeometry args={[width + 0.24, 0.14, depth * 0.68]} />
+            <meshToonMaterial color={night ? '#4f2624' : '#a33824'} />
+          </mesh>
+          {/* Ridge beam */}
+          <mesh position={[0, 0.96, -0.1]}>
+            <boxGeometry args={[width + 0.28, 0.14, 0.18]} />
+            <meshToonMaterial color={night ? '#3d1f1e' : '#8a2d1b'} />
+          </mesh>
+        </group>
+      ) : variant === 'low_shop' ? (
+        <group position={[0, h, 0]}>
+          {/* Sloped corrugated metal roof (mái tôn xanh/đỏ) */}
+          <mesh position={[0, 0.24, 0.25]} rotation={[0.18, 0, 0]} castShadow>
+            <boxGeometry args={[width + 0.3, 0.1, depth + 0.9]} />
+            <meshToonMaterial color={night ? '#243c54' : awningColor} />
+          </mesh>
+        </group>
+      ) : (
+        <group>
+          {/* Roof parapet molding */}
+          <mesh position={[0, h + 0.12, 0.05]}>
+            <boxGeometry args={[width + 0.16, 0.24, depth + 0.16]} />
+            <meshToonMaterial color={trimColor} />
+          </mesh>
+          {/* Optional stainless steel rooftop water tank (bồn nước inox) */}
+          {showWaterTank && (
+            <group position={[flip * width * 0.22, h + 0.24, -0.1]}>
+              <mesh position={[0, 0.2, 0]}><boxGeometry args={[0.7, 0.4, 0.5]} /><meshToonMaterial color="#495057" /></mesh>
+              <mesh position={[0, 0.65, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.32, 0.32, 0.95, 10]} />
+                <meshToonMaterial color={night ? '#5a667a' : '#dce3eb'} />
+              </mesh>
+            </group>
+          )}
+        </group>
+      )}
+
+      {/* Ground-floor storefront */}
+      <group position={[0, 1.15, fz]}>
+        <mesh><boxGeometry args={[width * 0.72, 2.3, 0.12]} /><meshToonMaterial color={variant === 'old_tile' ? '#5c3a21' : '#495057'} /></mesh>
+        {shutterClosed ? (
+          <group position={[0, -0.05, 0.075]}>
+            {/* Closed Vietnamese corrugated iron roller shutter (cửa cuốn đóng) */}
+            <mesh><planeGeometry args={[width * 0.62, 2.12]} /><meshToonMaterial color={night ? '#3b4254' : '#8b95a2'} /></mesh>
+            {[-0.7, -0.35, 0, 0.35, 0.7].map((sy, si) => (
+              <mesh key={si} position={[0, sy, 0.01]}><boxGeometry args={[width * 0.6, 0.03, 0.02]} /><meshToonMaterial color="#495057" /></mesh>
+            ))}
+          </group>
+        ) : (
+          <group>
+            <mesh position={[0, -0.05, 0.065]}>
+              <planeGeometry args={[width * 0.6, 2.1]} />
+              <meshBasicMaterial color={night ? (litWindow ? '#3b3220' : '#161d30') : variant === 'glass_office' ? '#4f7b96' : '#3a424d'} />
+            </mesh>
+            <mesh position={[0, 0.96, 0.08]}><boxGeometry args={[width * 0.66, 0.22, 0.12]} /><meshToonMaterial color="#868e96" /></mesh>
+            {[-width * 0.16, width * 0.16].map((mx, mi) => (
+              <mesh key={mi} position={[mx, -0.1, 0.075]}><boxGeometry args={[0.04, 1.95, 0.04]} /><meshToonMaterial color="#adb5bd" /></mesh>
+            ))}
+            {!night && variant !== 'glass_office' && [0.35, -0.15, -0.65].map((sy, si) => (
+              <mesh key={si} position={[0, sy, 0.07]}>
+                <planeGeometry args={[width * 0.52, 0.15]} />
+                <meshBasicMaterial color={['#e6a23c', '#74c0fc', '#ff8787'][si % 3]} />
+              </mesh>
+            ))}
+          </group>
+        )}
       </group>
-      {/* Ground-floor shop sign + striped awning */}
+
+      {/* Horizontal shop signboard */}
       {signTex && (
-        <mesh position={[0, 2.68, fz + 0.03]}>
-          <planeGeometry args={[width * 0.84, 0.72]} />
+        <mesh position={[0, variant === 'low_shop' ? 2.58 : 2.68, fz + 0.04]}>
+          <planeGeometry args={[width * 0.84, 0.68]} />
           <meshBasicMaterial map={signTex} />
         </mesh>
       )}
-      <StripedAwningVN position={[0, 2.22, fz + 0.52]} width={width * 0.88} colorA={awningColor} colorB="#fbf7ee" />
-      {/* 2nd-floor balcony slab + iron railing */}
-      <mesh position={[0, 3.22, fz + 0.32]} castShadow>
-        <boxGeometry args={[width * 0.86, 0.14, 0.68]} />
-        <meshToonMaterial color={trimColor} />
-      </mesh>
-      <mesh position={[0, 3.92, fz + 0.62]}>
-        <boxGeometry args={[width * 0.86, 0.05, 0.05]} />
-        <meshToonMaterial color="#241726" />
-      </mesh>
-      {[-0.36, -0.18, 0, 0.18, 0.36].map((u) => (
-        <mesh key={u} position={[u * width, 3.58, fz + 0.62]}>
-          <boxGeometry args={[0.04, 0.66, 0.04]} />
-          <meshToonMaterial color="#241726" />
-        </mesh>
-      ))}
-      {/* 2nd-floor French-VN green louvered windows (cửa chớp xanh) */}
-      {[-width * 0.22, width * 0.22].map((wx, idx) => (
-        <group key={idx} position={[wx, 4.12, fz]}>
-          <mesh><boxGeometry args={[0.88, 1.18, 0.08]} /><meshToonMaterial color="#2b6e4e" /></mesh>
-          <mesh position={[0, 0, 0.05]}>
-            <planeGeometry args={[0.68, 0.98]} />
-            <meshBasicMaterial color={night ? (litWindow ? '#ffe082' : '#182038') : '#8ecae6'} />
+
+      {/* Optional vertical protruding signboard (biển vẫy) */}
+      {vSignTex && (
+        <group position={[flip * (width * 0.46), Math.min(h - 1.1, 3.4), fz + 0.42]}>
+          <mesh position={[0, 0, -0.22]}><boxGeometry args={[0.06, 0.06, 0.44]} /><meshToonMaterial color="#343a40" /></mesh>
+          <mesh><boxGeometry args={[0.1, 1.55, 0.58]} /><meshToonMaterial color={signBg} /></mesh>
+          <mesh position={[0.055, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[0.56, 1.52]} />
+            <meshBasicMaterial map={vSignTex} />
+          </mesh>
+          <mesh position={[-0.055, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+            <planeGeometry args={[0.56, 1.52]} />
+            <meshBasicMaterial map={vSignTex} />
           </mesh>
         </group>
-      ))}
-      {/* AC outdoor condenser unit mounted on facade */}
-      <mesh position={[width * 0.34, 3.45, fz + 0.18]} castShadow>
-        <boxGeometry args={[0.56, 0.42, 0.28]} />
-        <meshToonMaterial color="#d8dce4" />
-      </mesh>
-      <mesh position={[width * 0.34, 3.45, fz + 0.33]}>
-        <circleGeometry args={[0.14, 12]} />
-        <meshBasicMaterial color="#2c303a" />
-      </mesh>
-      {/* Potted balcony plant */}
-      <mesh position={[-width * 0.32, 3.45, fz + 0.36]}><cylinderGeometry args={[0.14, 0.1, 0.24, 8]} /><meshToonMaterial color="#c85a3a" /></mesh>
-      <mesh position={[-width * 0.32, 3.68, fz + 0.36]}><sphereGeometry args={[0.22, 8, 8]} /><meshToonMaterial color="#37b24d" /></mesh>
+      )}
+
+      {/* Striped awning (only on appropriate variants/seeds) */}
+      {hasAwning && (
+        <StripedAwningVN position={[0, 2.22, fz + 0.52]} width={width * 0.88} colorA={awningColor} colorB="#fbf7ee" />
+      )}
+
+      {/* 2nd-floor architectural details (skipped on 1-story low_shop) */}
+      {variant !== 'low_shop' && (
+        <group>
+          {variant === 'glass_office' ? (
+            /* Sleek modern glass lobby canopy + horizontal glass window bands */
+            <group>
+              <mesh position={[0, 2.42, fz + 0.45]}><boxGeometry args={[width * 0.9, 0.1, 0.9]} /><meshToonMaterial color="#343a40" /></mesh>
+              {[3.95, 5.75].filter((wy) => wy < h - 0.6).map((wy) => (
+                <mesh key={wy} position={[0, wy, fz + 0.02]}>
+                  <planeGeometry args={[width * 0.86, 1.25]} />
+                  <meshBasicMaterial color={night ? (litWindow ? '#ffe8a3' : '#1b2c47') : '#74b8d8'} />
+                </mesh>
+              ))}
+            </group>
+          ) : variant === 'collective' ? (
+            /* Old Vietnamese apartment iron "chuồng cọp" cage + recessed windows + hanging laundry */
+            <group position={[0, 3.22, fz]}>
+              <mesh position={[0, 0, 0.4]} castShadow><boxGeometry args={[width * 0.82, 0.14, 0.82]} /><meshToonMaterial color={trimColor} /></mesh>
+              <mesh position={[0, 1.45, 0.4]}><boxGeometry args={[width * 0.82, 0.08, 0.84]} /><meshToonMaterial color="#495057" /></mesh>
+              {/* Recessed 2nd-floor windows behind the iron cage */}
+              {[-width * 0.2, width * 0.2].map((wx, idx) => (
+                <group key={idx} position={[wx, 0.82, 0.01]}>
+                  <mesh><boxGeometry args={[0.82, 1.05, 0.06]} /><meshToonMaterial color="#2b6e4e" /></mesh>
+                  <mesh position={[0, 0, 0.04]}>
+                    <planeGeometry args={[0.64, 0.86]} />
+                    <meshBasicMaterial color={night ? (litWindow ? '#ffe082' : '#182038') : '#74b8d8'} />
+                  </mesh>
+                </group>
+              ))}
+              {[-0.38, -0.22, -0.06, 0.1, 0.26, 0.38].map((u) => (
+                <mesh key={u} position={[u * width, 0.72, 0.8]}>
+                  <boxGeometry args={[0.035, 1.42, 0.035]} />
+                  <meshToonMaterial color="#2b303a" />
+                </mesh>
+              ))}
+              {/* Laundry shirts hanging inside cage */}
+              {['#ff6b6b', '#4dabf7', '#ffd43b'].map((c, ci) => (
+                <mesh key={ci} position={[(-0.22 + ci * 0.22) * width, 0.85, 0.56]}>
+                  <boxGeometry args={[0.26, 0.38, 0.04]} />
+                  <meshToonMaterial color={c} />
+                </mesh>
+              ))}
+            </group>
+          ) : (
+            /* Standard modern_tube or old_tile balcony + mirrored AC/plant */
+            <group>
+              <mesh position={[0, 3.22, fz + 0.32]} castShadow>
+                <boxGeometry args={[width * 0.86, 0.14, 0.68]} />
+                <meshToonMaterial color={trimColor} />
+              </mesh>
+              <mesh position={[0, 3.92, fz + 0.62]}>
+                <boxGeometry args={[width * 0.86, 0.05, 0.05]} />
+                <meshToonMaterial color={variant === 'old_tile' ? '#5c3a21' : '#241726'} />
+              </mesh>
+              {[-0.36, -0.18, 0, 0.18, 0.36].map((u) => (
+                <mesh key={u} position={[u * width, 3.58, fz + 0.62]}>
+                  <boxGeometry args={[0.04, 0.66, 0.04]} />
+                  <meshToonMaterial color={variant === 'old_tile' ? '#5c3a21' : '#241726'} />
+                </mesh>
+              ))}
+              {[-width * 0.22, width * 0.22].map((wx, idx) => (
+                <group key={idx} position={[wx, 4.12, fz]}>
+                  <mesh><boxGeometry args={[0.88, 1.18, 0.08]} /><meshToonMaterial color={variant === 'old_tile' ? '#1f5e3e' : '#3a4a5e'} /></mesh>
+                  <mesh position={[0, 0, 0.05]}>
+                    <planeGeometry args={[0.68, 0.98]} />
+                    <meshBasicMaterial color={night ? (litWindow ? '#ffe082' : '#182038') : '#8ecae6'} />
+                  </mesh>
+                </group>
+              ))}
+              {/* AC outdoor condenser mirrored by seed */}
+              <mesh position={[flip * width * 0.34, 3.45, fz + 0.18]} castShadow>
+                <boxGeometry args={[0.56, 0.42, 0.28]} />
+                <meshToonMaterial color="#d8dce4" />
+              </mesh>
+              <mesh position={[flip * width * 0.34, 3.45, fz + 0.33]}>
+                <circleGeometry args={[0.14, 12]} />
+                <meshBasicMaterial color="#2c303a" />
+              </mesh>
+              {/* Potted balcony plant on opposite side */}
+              <mesh position={[-flip * width * 0.32, 3.45, fz + 0.36]}><cylinderGeometry args={[0.14, 0.1, 0.24, 8]} /><meshToonMaterial color="#c85a3a" /></mesh>
+              <mesh position={[-flip * width * 0.32, 3.68, fz + 0.36]}><sphereGeometry args={[0.22, 8, 8]} /><meshToonMaterial color="#37b24d" /></mesh>
+            </group>
+          )}
+        </group>
+      )}
+
+      {/* Optional 3rd-floor windows for taller 3-story buildings */}
+      {hasThirdFloor && variant !== 'glass_office' && (
+        <group position={[0, 6.25, fz]}>
+          {[-width * 0.22, width * 0.22].map((wx, idx) => (
+            <group key={idx} position={[wx, 0, 0]}>
+              <mesh><boxGeometry args={[0.82, 1.05, 0.08]} /><meshToonMaterial color="#2b6e4e" /></mesh>
+              <mesh position={[0, 0, 0.05]}>
+                <planeGeometry args={[0.64, 0.86]} />
+                <meshBasicMaterial color={night ? (litWindow && idx === 0 ? '#ffe082' : '#182038') : '#8ecae6'} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
     </group>
   );
 };
 
-/** Real Polyfork .glb scooters & cars driving smoothly along the street (animated by frame f). */
-export const MovingTrafficVN: React.FC<{f: number; zNear?: number; zFar?: number; span?: number}> = ({
-  f, zNear = 2.2, zFar = 3.85, span = 30,
+interface ContextShopSpec {
+  shopName: string;
+  signBg: string;
+  signFg: string;
+  awning: string;
+  vSign?: string;
+}
+
+const CONTEXT_CONFIG: Record<
+  StreetContext,
+  {
+    variants: HouseVariant[];
+    wallCols: string[];
+    trimCols: string[];
+    shops: ContextShopSpec[];
+    alleyChance: number;
+    treeSpecies: TreeSpecies;
+  }
+> = {
+  pho_co: {
+    variants: ['old_tile', 'old_tile', 'collective', 'low_shop'],
+    wallCols: ['#e8cf8e', '#dfb874', '#d8c59e', '#e2c288'],
+    trimCols: ['#9c5a32', '#7a482a', '#b56e3a'],
+    shops: [
+      {shopName: 'PHỞ BÒ GIA TRUYỀN', signBg: '#1f5e4b', signFg: '#ffd43b', awning: '#2f6f73', vSign: 'PHỞ BÒ'},
+      {shopName: 'CÀ PHÊ PHỐ CỔ', signBg: '#5c3317', signFg: '#ffe8a3', awning: '#8c4a27'},
+      {shopName: 'TIỆM MAY ÁO DÀI', signBg: '#8c2828', signFg: '#ffd43b', awning: '#b8382c', vSign: 'TIỆM MAY'},
+      {shopName: 'BÚN CHẢ HÀ NỘI', signBg: '#1c5438', signFg: '#fff3bf', awning: '#2b7a4b'},
+      {shopName: 'HIỆU THUỐC BẮC', signBg: '#7a2220', signFg: '#ffd43b', awning: '#9e3226'},
+    ],
+    alleyChance: 0.22,
+    treeSpecies: 'bang',
+  },
+  khu_dan_cu: {
+    variants: ['modern_tube', 'modern_tube', 'low_shop', 'collective'],
+    wallCols: ['#ece2cc', '#dbe4e8', '#e8d5c0', '#d8e2d5', '#f0dec4'],
+    trimCols: ['#c8844c', '#5b768c', '#b86e48', '#4f7a65'],
+    shops: [
+      {shopName: 'TẠP HÓA CÔ LAN', signBg: '#1f5e8c', signFg: '#ffd43b', awning: '#2b78ad', vSign: 'TẠP HÓA'},
+      {shopName: 'CẮT TÓC NAM NỮ', signBg: '#c83e2b', signFg: '#ffffff', awning: '#d03e2f', vSign: 'CẮT TÓC'},
+      {shopName: 'SỬA XE MÁY TUẤN', signBg: '#2b4c7e', signFg: '#ffd43b', awning: '#365f99'},
+      {shopName: 'NHÀ THUỐC AN KHANG', signBg: '#1d7a46', signFg: '#ffffff', awning: '#249456', vSign: 'NHÀ THUỐC'},
+      {shopName: 'CƠM BÌNH DÂN', signBg: '#b84222', signFg: '#fff3bf', awning: '#d45a2a'},
+    ],
+    alleyChance: 0.2,
+    treeSpecies: 'canopy',
+  },
+  trung_tam: {
+    variants: ['glass_office', 'glass_office', 'modern_tube'],
+    wallCols: ['#7da5bd', '#92b4c8', '#dce4ec', '#b8c8d8'],
+    trimCols: ['#2c3e50', '#3d5066', '#4a5d73'],
+    shops: [
+      {shopName: 'NGÂN HÀNG TMCP', signBg: '#164273', signFg: '#ffffff', awning: '#1b508c', vSign: 'ATM 24/7'},
+      {shopName: 'HIGHLAND COFFEE', signBg: '#7a1c1c', signFg: '#fff3bf', awning: '#8c2424', vSign: 'COFFEE'},
+      {shopName: 'CÔNG TY CÔNG NGHỆ', signBg: '#1e3a5f', signFg: '#74c0fc', awning: '#244775'},
+      {shopName: 'SIÊU THỊ MINI 24H', signBg: '#1b6e4a', signFg: '#ffd43b', awning: '#228a5c', vSign: 'MINI 24H'},
+    ],
+    alleyChance: 0.0,
+    treeSpecies: 'canopy',
+  },
+  ven_do_cho: {
+    variants: ['low_shop', 'low_shop', 'modern_tube', 'old_tile'],
+    wallCols: ['#e5d8bc', '#d9d4c7', '#e6c9a8', '#cfd9d2'],
+    trimCols: ['#a66338', '#4f6d7a', '#8c5a3c'],
+    shops: [
+      {shopName: 'ĐẠI LÝ GẠO - MÌ', signBg: '#b83824', signFg: '#ffd43b', awning: '#c8422a', vSign: 'ĐẠI LÝ'},
+      {shopName: 'VẬT LIỆU XÂY DỰNG', signBg: '#1e4e79', signFg: '#ffffff', awning: '#276396'},
+      {shopName: 'QUÁN BÚN RIÊU', signBg: '#226644', signFg: '#fff3bf', awning: '#2d8257'},
+      {shopName: 'CỬA HÀNG ĐIỆN NƯỚC', signBg: '#8c3b1e', signFg: '#ffd43b', awning: '#a64826'},
+    ],
+    alleyChance: 0.25,
+    treeSpecies: 'bang',
+  },
+  cong_truong: {
+    variants: ['low_shop', 'modern_tube', 'old_tile'],
+    wallCols: ['#f0dfb2', '#e8d8c0', '#dfe8e2'],
+    trimCols: ['#c8844c', '#2f6f4e', '#b85a3a'],
+    shops: [
+      {shopName: 'PHOTOCOPY - IN ẤN', signBg: '#1b4f9c', signFg: '#ffd43b', awning: '#2462bd', vSign: 'PHOTO'},
+      {shopName: 'NHÀ SÁCH HỌC SINH', signBg: '#c83e2b', signFg: '#ffffff', awning: '#d94834', vSign: 'NHÀ SÁCH'},
+      {shopName: 'TRÀ SỮA - ĂN VẶT', signBg: '#b53471', signFg: '#fff3bf', awning: '#cc4284', vSign: 'TRÀ SỮA'},
+      {shopName: 'BÁNH MÌ SÁNG', signBg: '#d96b1f', signFg: '#ffffff', awning: '#e87c2e'},
+    ],
+    alleyChance: 0.12,
+    treeSpecies: 'phuong',
+  },
+};
+
+/**
+ * Story-coherent Vietnamese street row generator.
+ * Generates edge-to-edge diverse buildings, natural alley gaps, school walls, and Z-depth setbacks
+ * tailored strictly to `context` (`pho_co`, `khu_dan_cu`, `trung_tam`, `ven_do_cho`, `cong_truong`).
+ * Use `excludeXRange` to leave an exact slot for a custom hero storefront in the center.
+ */
+export const StreetRowVN: React.FC<{
+  context: StreetContext;
+  seed?: number;
+  z?: number;
+  startX?: number;
+  endX?: number;
+  excludeXRange?: [number, number];
+  night?: boolean;
+  powerOn?: boolean;
+}> = ({
+  context,
+  seed = 101,
+  z = -5.6,
+  startX = -24,
+  endX = 24,
+  excludeXRange,
+  night = false,
+  powerOn = true,
+}) => {
+  const items = React.useMemo(() => {
+    const cfg = CONTEXT_CONFIG[context];
+    const rng = seededRand(seed * 997 + context.length * 31);
+    const list: Array<
+      | {kind: 'house'; x: number; zOff: number; w: number; h: number; variant: HouseVariant; wall: string; trim: string; shop: ContextShopSpec; itemSeed: number; closed: boolean}
+      | {kind: 'alley'; x: number; w: number; name: string}
+      | {kind: 'school'; x: number; w: number}
+    > = [];
+
+    let cursor = startX;
+    let idx = 0;
+    let schoolPlaced = false;
+    let housesSinceAlley = 0;
+    let lastShopName = '';
+    let lastVariant: HouseVariant | '' = '';
+    while (cursor < endX) {
+      idx++;
+      const wantSchool = context === 'cong_truong' && !schoolPlaced && cursor > -6;
+      const wantAlley = !wantSchool && housesSinceAlley >= 2 && rng() < cfg.alleyChance;
+      const w = wantSchool ? 6.4 : wantAlley ? 2.6 : Number((3.8 + rng() * 1.6).toFixed(2));
+      const cx = cursor + w / 2;
+
+      if (excludeXRange && cx + w / 2 > excludeXRange[0] && cx - w / 2 < excludeXRange[1]) {
+        cursor = Math.max(cursor + 0.5, excludeXRange[1] + 0.15);
+        continue;
+      }
+
+      if (wantSchool) {
+        schoolPlaced = true;
+        housesSinceAlley = 0;
+        list.push({kind: 'school', x: cx, w});
+      } else if (wantAlley) {
+        housesSinceAlley = 0;
+        const alleyNum = 12 + Math.floor(rng() * 78);
+        list.push({kind: 'alley', x: cx, w, name: `NGÕ ${alleyNum}`});
+      } else {
+        housesSinceAlley++;
+        // Pick a variant different from immediate neighbor whenever pool has >1 distinct variant
+        const distinctVariants = Array.from(new Set(cfg.variants));
+        let variant = cfg.variants[Math.floor(rng() * cfg.variants.length)];
+        if (distinctVariants.length > 1 && variant === lastVariant) {
+          const alt = distinctVariants.filter((v) => v !== lastVariant);
+          variant = alt[Math.floor(rng() * alt.length)];
+        }
+        lastVariant = variant;
+
+        const baseH =
+          variant === 'low_shop'
+            ? 3.4 + rng() * 0.45
+            : variant === 'glass_office'
+              ? 6.8 + rng() * 2.4
+              : variant === 'old_tile'
+                ? 4.7 + rng() * 1.1
+                : variant === 'collective'
+                  ? 5.2 + rng() * 0.9
+                  : 5.2 + rng() * 2.4;
+        const wall = cfg.wallCols[Math.floor(rng() * cfg.wallCols.length)];
+        const trim = cfg.trimCols[Math.floor(rng() * cfg.trimCols.length)];
+        // Never repeat the exact same shop name on two adjacent houses
+        let shop = cfg.shops[(idx + Math.floor(rng() * cfg.shops.length)) % cfg.shops.length];
+        if (cfg.shops.length > 1 && shop.shopName === lastShopName) {
+          shop = cfg.shops[(cfg.shops.indexOf(shop) + 1) % cfg.shops.length];
+        }
+        lastShopName = shop.shopName;
+        const zOff = (rng() - 0.5) * 0.72; // natural facade setback depth
+        list.push({
+          kind: 'house',
+          x: cx,
+          zOff,
+          w,
+          h: Number(baseH.toFixed(2)),
+          variant,
+          wall,
+          trim,
+          shop,
+          itemSeed: seed + idx * 13,
+          closed: night && rng() < 0.55,
+        });
+      }
+      cursor += w + 0.18;
+    }
+    return list;
+  }, [context, seed, startX, endX, excludeXRange?.[0], excludeXRange?.[1], night]);
+
+  return (
+    <group>
+      {items.map((it, i) => {
+        if (it.kind === 'alley') {
+          return <AlleyGapVN key={`a_${i}`} position={[it.x, 0, z]} width={it.w} alleyName={it.name} night={night} />;
+        }
+        if (it.kind === 'school') {
+          return <SchoolGateWallVN key={`s_${i}`} position={[it.x, 0, z]} width={it.w} night={night} />;
+        }
+        return (
+          <TubeHouseVN
+            key={`h_${i}`}
+            position={[it.x, 0, z + it.zOff]}
+            width={it.w}
+            height={it.h}
+            variant={it.variant}
+            wallColor={it.wall}
+            trimColor={it.trim}
+            awningColor={it.shop.awning}
+            shopName={it.shop.shopName}
+            signBg={it.shop.signBg}
+            signFg={it.shop.signFg}
+            verticalSign={i % 2 === 0 ? it.shop.vSign : undefined}
+            seed={it.itemSeed}
+            night={night}
+            litWindow={powerOn && (i % 2 === 0)}
+            shutterClosed={it.closed}
+          />
+        );
+      })}
+    </group>
+  );
+};
+
+/** Context-aware Polyfork .glb scooters, cars & trucks moving smoothly along the street. */
+export const MovingTrafficVN: React.FC<{
+  f: number;
+  zNear?: number;
+  zFar?: number;
+  span?: number;
+  context?: StreetContext;
+  density?: 'low' | 'normal' | 'busy';
+}> = ({
+  f, zNear = 2.2, zFar = 3.85, span = 30, context = 'khu_dan_cu', density = 'normal',
 }) => {
   const t = f / 30;
   const wrap = (x: number) => ((x % span) + span) % span - span / 2;
-  const scooter1X = wrap(-6 + t * 3.4);
-  const scooter2X = wrap(8 + t * 2.9);
-  const car1X = wrap(5 - t * 3.8);
-  const car2X = wrap(-10 - t * 3.2);
+  const speedScale = context === 'pho_co' || context === 'cong_truong' ? 0.72 : 1.0;
+  const scooter1X = wrap(-6 + t * 3.4 * speedScale);
+  const scooter2X = wrap(8 + t * 2.9 * speedScale);
+  const scooter3X = wrap(-14 + t * 3.1 * speedScale);
+  const car1X = wrap(5 - t * 3.8 * speedScale);
+  const car2X = wrap(-10 - t * 3.2 * speedScale);
+  const showTruck = context === 'ven_do_cho' || (context === 'khu_dan_cu' && density !== 'low');
+  const showCar = context !== 'pho_co' || density === 'busy';
+
   return (
     <group>
       <PolyModel file="rental-scooter-031ee2.glb" position={[scooter1X, 0, zNear]} rotation={[0, Math.PI / 2, 0]} height={1.12} />
-      <PolyModel file="rental-scooter-031ee2.glb" position={[scooter2X, 0, zNear + 0.45]} rotation={[0, Math.PI / 2, 0]} height={1.12} />
-      <PolyModel file="boxy-sedan-70s-7d55f7.glb" position={[car1X, 0, zFar]} rotation={[0, -Math.PI / 2, 0]} height={1.45} />
-      <PolyModel file="sound-recording-truck-e85459.glb" position={[car2X, 0, zFar + 0.2]} rotation={[0, -Math.PI / 2, 0]} height={2.25} />
+      {density !== 'low' && (
+        <PolyModel file="rental-scooter-031ee2.glb" position={[scooter2X, 0, zNear + 0.45]} rotation={[0, Math.PI / 2, 0]} height={1.12} />
+      )}
+      {(context === 'pho_co' || context === 'cong_truong' || density === 'busy') && (
+        <PolyModel file="rental-scooter-031ee2.glb" position={[scooter3X, 0, zNear - 0.35]} rotation={[0, Math.PI / 2, 0]} height={1.12} />
+      )}
+      {showCar && (
+        <PolyModel file="boxy-sedan-70s-7d55f7.glb" position={[car1X, 0, zFar]} rotation={[0, -Math.PI / 2, 0]} height={1.45} />
+      )}
+      {showTruck && (
+        <PolyModel file="sound-recording-truck-e85459.glb" position={[car2X, 0, zFar + 0.2]} rotation={[0, -Math.PI / 2, 0]} height={2.25} />
+      )}
     </group>
   );
 };
@@ -758,45 +1211,95 @@ export const LandscapeArtVN: React.FC<{position: [number, number, number]; night
 };
 
 /**
- * Seamless 2nd-tier urban skyline & flanking backdrop (prevents abrupt street endings & empty side voids).
+ * Seamless 2nd-tier skyline & flanking backdrop tailored to story context
+ * (`trung_tam` high-rises, `pho_co`/`khu_dan_cu` stepped roofs & water tanks, `ven_do_cho`/`village_hills` hills & low roofs).
  * Spans x = -28..+28 behind the main street row with lighter/hazier atmospheric depth colors.
  */
-export const CityBackdropVN: React.FC<{z?: number; night?: boolean}> = ({z = -14.5, night = false}) => {
-  const paletteDay = ['#b6c4d4', '#c7c2b8', '#b8cabf', '#d4c3b4', '#aebed0'];
+export const CityBackdropVN: React.FC<{
+  z?: number;
+  night?: boolean;
+  context?: StreetContext | 'village_hills';
+  powerOn?: boolean;
+}> = ({z = -14.5, night = false, context = 'khu_dan_cu', powerOn = true}) => {
+  const paletteDay =
+    context === 'trung_tam'
+      ? ['#9cb8cf', '#a8c0d4', '#8eaac4', '#b4c6d8', '#98b4cc']
+      : context === 'pho_co'
+        ? ['#d6c3a1', '#cbb899', '#c9b392', '#d2c0a4', '#bfb096']
+        : ['#b6c4d4', '#c7c2b8', '#b8cabf', '#d4c3b4', '#aebed0'];
   const paletteNight = ['#1e2948', '#233054', '#1a2440', '#27355c', '#1c2744'];
   const pal = night ? paletteNight : paletteDay;
   const cols = [-26, -21.5, -17, -12.5, -8, -3.5, 1, 5.5, 10, 14.5, 19, 23.5, 27.5];
+
+  if (context === 'village_hills') {
+    // Distant rolling green hills + sparse low countryside roofs
+    return (
+      <group>
+        {[-22, -10, 2, 14, 25].map((hx, i) => (
+          <mesh key={hx} position={[hx, 1.2 + (i % 2) * 0.8, z - 4 - (i % 2) * 3]} scale={[2.4, 0.75, 1.2]}>
+            <dodecahedronGeometry args={[5.5 + (i % 3) * 1.1, 1]} />
+            <meshToonMaterial color={night ? '#1a2c38' : i % 2 === 0 ? '#7fa88e' : '#6c9980'} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+
   return (
     <group>
       {cols.map((bx, i) => {
-        const h = 7.5 + ((i * 3 + 1) % 5) * 1.9;
-        const w = 4.2 + (i % 2) * 0.6;
+        const isTower = context === 'trung_tam';
+        const isSuburban = context === 'ven_do_cho';
+        const h = isTower
+          ? 10.5 + ((i * 5 + 2) % 6) * 2.4
+          : isSuburban
+            ? 4.8 + ((i * 3 + 1) % 4) * 1.3
+            : 7.5 + ((i * 3 + 1) % 5) * 1.9;
+        const w = isTower ? 4.4 + (i % 2) * 0.9 : 4.0 + (i % 2) * 0.7;
         const bz = z - (i % 3) * 2.2;
+        const pitched = (context === 'pho_co' || context === 'ven_do_cho') && i % 3 === 0;
+
         return (
           <group key={bx} position={[bx, 0, bz]}>
             <mesh position={[0, h / 2, 0]}>
               <boxGeometry args={[w, h, 3.0]} />
               <meshToonMaterial color={pal[i % pal.length]} />
             </mesh>
-            {/* Rooftop water tank / parapet detail so skyline isn't bare boxes */}
-            <mesh position={[0, h + 0.14, 0]}>
-              <boxGeometry args={[w + 0.15, 0.28, 3.1]} />
-              <meshToonMaterial color={night ? '#161f38' : '#8d99ae'} />
-            </mesh>
-            {i % 2 === 0 && (
+            {pitched ? (
+              <mesh position={[0, h + 0.7, 0]} rotation={[0, Math.PI / 4, 0]}>
+                <coneGeometry args={[w * 0.72, 1.45, 4]} />
+                <meshToonMaterial color={night ? '#3d2226' : '#a65848'} />
+              </mesh>
+            ) : (
+              <mesh position={[0, h + 0.14, 0]}>
+                <boxGeometry args={[w + 0.15, 0.28, 3.1]} />
+                <meshToonMaterial color={night ? '#161f38' : '#8d99ae'} />
+              </mesh>
+            )}
+            {isTower && i % 3 === 1 && (
+              /* High-rise rooftop spire / antenna */
+              <mesh position={[0, h + 1.4, 0]}>
+                <cylinderGeometry args={[0.06, 0.12, 2.6, 6]} />
+                <meshToonMaterial color={night ? '#2c3a5e' : '#7b8fa6'} />
+              </mesh>
+            )}
+            {!isTower && !pitched && i % 2 === 0 && (
               <mesh position={[w * 0.22, h + 0.65, 0]} rotation={[0, 0, Math.PI / 2]}>
                 <cylinderGeometry args={[0.32, 0.32, 0.85, 8]} />
                 <meshToonMaterial color={night ? '#2c395e' : '#ced4da'} />
               </mesh>
             )}
-            {/* Subtle distant window grid */}
-            {[2.5, 4.4, 6.3].filter((wy) => wy < h - 0.8).map((wy) =>
-              [-w * 0.24, 0, w * 0.24].map((wx, wi) => (
-                <mesh key={`${wy}_${wi}`} position={[wx, wy, 1.52]}>
-                  <planeGeometry args={[0.55, 0.72]} />
-                  <meshBasicMaterial color={night ? '#121a30' : '#7b93ad'} />
-                </mesh>
-              )),
+            {/* Subtle distant window grid (some warm lit at night when powerOn) */}
+            {[2.5, 4.4, 6.3, 8.2, 10.1].filter((wy) => wy < h - 0.8).map((wy, ri) =>
+              [-w * 0.24, 0, w * 0.24].map((wx, wi) => {
+                const lit = night && powerOn && ((i + ri * 2 + wi) % 5 === 0);
+                return (
+                  <mesh key={`${wy}_${wi}`} position={[wx, wy, 1.52]}>
+                    <planeGeometry args={[isTower ? 0.85 : 0.55, 0.72]} />
+                    <meshBasicMaterial color={lit ? '#ffd98a' : night ? '#121a30' : '#7b93ad'} />
+                  </mesh>
+                );
+              }),
             )}
           </group>
         );
