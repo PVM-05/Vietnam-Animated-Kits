@@ -452,19 +452,21 @@ def smart_caption_chunks(words_with_shot, explicit_groups=None, min_dur: float =
 def get_speaker_prompt(model, speaker: str, cache: dict, tmp_dir: str, fallback_text: str):
     if speaker in cache:
         return cache[speaker]
-    # Check if user provided a real human voice reference in E:\Ommivoice\voices\
-    names = ["pvm_host", "narrator"] if speaker == "narrator" else [speaker]
-    for nm in names:
-        wav_p = os.path.join(VOICES_DIR, f"{nm}.wav")
-        txt_p = os.path.join(VOICES_DIR, f"{nm}.txt")
-        if os.path.exists(wav_p) and os.path.exists(txt_p):
-            ref_txt = open(txt_p, "r", encoding="utf-8").read().strip()
-            print(f"[PVM Voice] Cloning real human reference for '{speaker}': {wav_p}", flush=True)
-            cache[speaker] = model.create_voice_clone_prompt(ref_audio=wav_p, ref_text=ref_txt)
-            return cache[speaker]
-    # Otherwise synthesize a clean anchor for this role and clone it for consistency
+    # Default: pure AI voice for all videos (owner preference 09/12/2026).
+    # Only clone human reference if explicitly opted in via PVM_USE_HUMAN_VOICE=1.
+    if os.environ.get("PVM_USE_HUMAN_VOICE") == "1":
+        names = ["pvm_host", "narrator"] if speaker == "narrator" else [speaker]
+        for nm in names:
+            wav_p = os.path.join(VOICES_DIR, f"{nm}.wav")
+            txt_p = os.path.join(VOICES_DIR, f"{nm}.txt")
+            if os.path.exists(wav_p) and os.path.exists(txt_p):
+                ref_txt = open(txt_p, "r", encoding="utf-8").read().strip()
+                print(f"[PVM Voice] Cloning human reference for '{speaker}': {wav_p}", flush=True)
+                cache[speaker] = model.create_voice_clone_prompt(ref_audio=wav_p, ref_text=ref_txt)
+                return cache[speaker]
+    # Synthesize a clean consistent AI voice anchor for this role and clone it across lines
     instruct = SPEAKER_INSTRUCTS.get(speaker, SPEAKER_INSTRUCTS["narrator"])
-    print(f"[PVM Voice] Creating consistent anchor for '{speaker}' ({instruct})", flush=True)
+    print(f"[PVM Voice] Creating consistent AI anchor for '{speaker}' ({instruct})", flush=True)
     aud = model.generate(text=fallback_text, instruct=instruct, speed=1.05)[0]
     aud = trim_silence(np.asarray(aud, dtype=np.float32))
     anc_p = os.path.join(tmp_dir, f"_anchor_{speaker}.wav")

@@ -41,3 +41,8 @@
 2. **Hành động đinh phải có đạo cụ 3D cầm tay + vật lý 4 nhịp + đổi trạng thái vật thể thật:** Cấm diễn tay không `act: 'work'` cho cảnh đập búa. Phải có búa 3D vung lấy đà → đập mạnh → ô kính xe chuyển thành lỗ vỡ đen có vết nứt răng cưa + mảnh kính mỏng rơi theo trọng lực + rung máy quay + đám đông giật mình ngay sau 4 frame.
 3. **Đổi góc/cỡ máy quay mỗi `<= 2.5s` ở Short:** Không giữ một góc máy duy nhất suốt 5 giây (làm trượt `comp_change_every_s` trong `qa_motion.py`); luôn chuyển từ cận hành động (MCU/Macro) sang toàn cảnh phản ứng (WS/MS).
 4. **Cấm lọt biển hiệu Việt Nam vào bối cảnh nước ngoài/lịch sử:** Không dùng `StreetRowVN` mặc định (có `"NGÂN HÀNG TMCP"`, `"CẮT TÓC NAM NỮ"`) cho cảnh Palo Alto 1969 hay bối cảnh nước ngoài.
+
+### Bài học & Quy định vĩnh viễn từ phản hồi v2 `v2_s02_broken_window` (09/12/2026)
+1. **Dùng giọng AI cho toàn bộ video:** Đã khóa mặc định trong `pvm_voice.py` (không tự clone giọng thật `pvm_host.wav` nữa, chỉ dùng giọng AI OmniVoice đồng nhất).
+2. **Lời kể tả hành động gì thì trên màn hình PHẢI diễn thật hành động đó (cấm đứng nhìn/tay không):** Ví dụ lời kể nói *"đua nhau đập phá, tháo lốp"* thì bắt buộc phải dựng cảnh nhiều người cầm gậy/búa vung đập thật, lốp xe bị tháo tách ra lăn đi / có người ôm lốp chạy, mảnh vỡ & khói bốc lên — tuyệt đối không để 2 nhân vật đứng `walk`/`point` nhìn nhau cạnh chiếc xe nguyên vẹn.
+3. **Ngõ Việt Nam phải có chiều sâu phối cảnh 3D thật:** Đã nâng cấp tận gốc `AlleyGapVN` trong `vn_architecture.tsx` lên **con ngõ sâu 16m** có 2 dãy nhà hai bên thu sâu, cửa nhỏ, ban công đua ra, cục nóng điều hòa, rãnh thoát nước, dây điện và đèn ngõ nhỏ dần về điểm tụ (xóa lỗi tường phẳng bịt sát cổng ngõ).

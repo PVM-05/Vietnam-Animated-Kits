@@ -32,7 +32,7 @@ description: Quy tắc phong cách người que 3D, phụ đề tiếng Việt, 
 1. **Watermark bám vùng nhân vật ([Video.tsx](file:///e:/Animation/animated-shorts-kit/code/src/engine/render/Video.tsx)):** Giữ chữ mờ `PVM · @pvm219` di chuyển theo quỹ đạo nhẹ **quanh vùng mặt/vai chủ thể** (`cc.anchor`), độ rõ vừa phải (không quá mờ dễ bị AI xóa trên nền trơn, không quá đậm gây rối mắt).
 2. **Dấu riêng trong thế giới 3D ([BrandMark3D.tsx](file:///e:/Animation/animated-shorts-kit/code/src/engine/fx/BrandMark3D.tsx)):** Gắn biểu tượng `PVM` nhỏ gọn lên thùng hàng, góc tường, sổ tay hoặc đạo cụ hiện đại. **TUYỆT ĐỐI tránh đặt lên công trình, hiện vật hay vị trí làm sai bối cảnh lịch sử** (luôn gắn `era="historical"` cho cảnh lịch sử).
 3. **Chất riêng không thể sao chép:**
-   - **Giọng đọc của chính chủ kênh:** Ưu tiên dùng giọng mẫu thật tại `E:\Ommivoice\voices\pvm_host.wav` (+ `.txt`, thu bằng `E:\Ommivoice\Thu_Am_Giong_PVM.bat`) qua `code/tools/pvm_voice.py` (ngữ điệu động `mood` + phân vai `speaker` + hậu kỳ `-14 LUFS`).
+   - **Giọng đọc AI đồng nhất toàn bộ video:** Mặc định dùng **giọng AI OmniVoice thuần** (KHÔNG clone giọng thật của chủ kênh trừ khi có yêu cầu riêng `PVM_USE_HUMAN_VOICE=1`), tách mệnh đề ngắn 8–16 từ, cắt khoảng lặng sạch `-58 dB` đệm `90ms`, ngữ điệu động `mood` + phân vai `speaker` + hậu kỳ `-14 LUFS` qua `code/tools/pvm_voice.py`.
    - **Nhân vật dẫn chuyện đặc trưng:** Sử dụng **`pvm_host`** (đã dựng bằng code trong `chars/charparts.ts` & `chars_full/charparts.ts`) ở đoạn mở/chuyển/kết khi phù hợp thể loại.
    - **Câu chốt quen thuộc:** Kết video bằng câu chốt tự nhiên, gần gũi theo mẫu **"kể cho tôi và mọi người nghe ở bình luận nhé"** (KHÔNG dùng *"kể cho PVM"* để giữ cảm giác trò chuyện chân thật giữa người kể và khán giả).
 

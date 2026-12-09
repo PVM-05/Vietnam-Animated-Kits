@@ -256,20 +256,90 @@ export const AlleyGapVN: React.FC<{
     return tex;
   }, [alleyName]);
 
+  const halfW = width / 2;
+  const alleyDepth = 16.5;
+  const sideSegs = [
+    {z: -1.8, h: 5.4, colL: '#dfd2b8', colR: '#d2dbe0'},
+    {z: -5.4, h: 6.2, colL: '#c8d4c4', colR: '#e0ccb4'},
+    {z: -9.0, h: 5.0, colL: '#d4c4a8', colR: '#c2ced8'},
+    {z: -12.6, h: 6.0, colL: '#b8c4cc', colR: '#cfc2ad'},
+  ];
+
   return (
     <group position={position}>
-      {/* Deep alley paved floor */}
-      <mesh position={[0, 0.02, -1.6]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[width, 6.2]} />
-        <meshToonMaterial color={night ? '#1c2438' : '#7b8088'} />
+      {/* Deep receding alley concrete pavement + center drainage strip for strong perspective lines */}
+      <mesh position={[0, 0.02, -alleyDepth / 2 + 1.4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[width + 0.2, alleyDepth]} />
+        <meshToonMaterial color={night ? '#192136' : '#737982'} />
       </mesh>
-      {/* Distant recessed alley house silhouette so you never see an empty void */}
-      <mesh position={[0, 2.2, -4.4]}>
-        <boxGeometry args={[width + 0.4, 4.4, 0.4]} />
-        <meshToonMaterial color={night ? '#1a233a' : '#b7ad9b'} />
+      <mesh position={[0, 0.03, -alleyDepth / 2 + 1.4]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.24, alleyDepth]} />
+        <meshToonMaterial color={night ? '#121828' : '#585e68'} />
       </mesh>
-      {/* Alley iron gate posts */}
-      {[-width / 2 + 0.14, width / 2 - 0.14].map((px, i) => (
+      {/* Left & right narrow curb borders leading the eye deep into the alley */}
+      {[-halfW + 0.14, halfW - 0.14].map((cx, i) => (
+        <mesh key={`curb_${i}`} position={[cx, 0.05, -alleyDepth / 2 + 1.4]}>
+          <boxGeometry args={[0.22, 0.08, alleyDepth]} />
+          <meshToonMaterial color={night ? '#232c42' : '#9c968a'} />
+        </mesh>
+      ))}
+
+      {/* Receding left & right side walls, doors, protruding balconies, AC units & metal canopies */}
+      {sideSegs.map((seg, i) => (
+        <group key={`seg_${i}`} position={[0, 0, seg.z]}>
+          {/* Left side alley wall */}
+          <mesh position={[-halfW - 0.35, seg.h / 2, 0]}>
+            <boxGeometry args={[0.7, seg.h, 3.55]} />
+            <meshToonMaterial color={night ? '#222d4a' : seg.colL} />
+          </mesh>
+          {/* Right side alley wall */}
+          <mesh position={[halfW + 0.35, seg.h / 2, 0]}>
+            <boxGeometry args={[0.7, seg.h, 3.55]} />
+            <meshToonMaterial color={night ? '#1e2842' : seg.colR} />
+          </mesh>
+          {/* Side house doorways & windows facing into the alley */}
+          <mesh position={[-halfW + 0.02, 1.05, 0.3]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[1.05, 2.0]} />
+            <meshToonMaterial color={night ? '#141c2e' : '#3a4a5e'} />
+          </mesh>
+          <mesh position={[halfW - 0.02, 1.05, -0.4]} rotation={[0, -Math.PI / 2, 0]}>
+            <planeGeometry args={[1.05, 2.0]} />
+            <meshToonMaterial color={night ? '#141c2e' : '#4d3b2c'} />
+          </mesh>
+          {/* Protruding 2nd-floor balcony / metal overhang narrowing the alley sky silhouette */}
+          <mesh position={[-halfW + 0.36, 3.25, 0]}>
+            <boxGeometry args={[0.68, 0.14, 2.4]} />
+            <meshToonMaterial color={night ? '#2a3554' : '#8c6244'} />
+          </mesh>
+          <mesh position={[halfW - 0.32, 3.55, 0.2]}>
+            <boxGeometry args={[0.62, 0.12, 2.1]} />
+            <meshToonMaterial color={night ? '#24304c' : '#2f6f73'} />
+          </mesh>
+          {/* Wall-mounted AC condenser & potted plant inside the alley */}
+          <mesh position={[halfW - 0.16, 2.65, 0.6]}>
+            <boxGeometry args={[0.28, 0.38, 0.52]} />
+            <meshToonMaterial color={night ? '#3d4760' : '#d8dce4'} />
+          </mesh>
+          {/* Overhead crisscrossing alley power cables & warm receding alley streetlamp */}
+          <mesh position={[0, 4.15 - i * 0.05, 0.8]} rotation={[0, 0.25 * (i % 2 === 0 ? 1 : -1), Math.PI / 2]}>
+            <cylinderGeometry args={[0.014, 0.014, width + 0.4, 5]} />
+            <meshBasicMaterial color="#1e1b24" />
+          </mesh>
+          <mesh position={[(i % 2 === 0 ? -1 : 1) * (halfW - 0.28), 3.65, 0]}>
+            <sphereGeometry args={[0.1, 8, 8]} />
+            <meshBasicMaterial color={night ? '#ffd97d' : '#f1f3f5'} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Far-end dark vanishing-point bend & hazy distant house (15m deep — never a flat wall at the gate!) */}
+      <mesh position={[0.4, 3.4, -15.2]}>
+        <boxGeometry args={[width + 2.4, 6.8, 1.2]} />
+        <meshToonMaterial color={night ? '#12192c' : '#9aa6b5'} />
+      </mesh>
+
+      {/* Alley entrance iron gate posts */}
+      {[-halfW + 0.14, halfW - 0.14].map((px, i) => (
         <mesh key={i} position={[px, 1.85, 1.35]} castShadow>
           <cylinderGeometry args={[0.06, 0.07, 3.7, 8]} />
           <meshToonMaterial color="#3c4654" />
@@ -292,12 +362,12 @@ export const AlleyGapVN: React.FC<{
         <sphereGeometry args={[0.09, 8, 8]} />
         <meshBasicMaterial color={night ? '#ffd97d' : '#dee2e6'} />
       </mesh>
-      {/* Side bollard + potted plant at entrance */}
-      <mesh position={[-width / 2 + 0.34, 0.22, 1.25]}>
+      {/* Entrance bollards & potted plant */}
+      <mesh position={[-halfW + 0.34, 0.22, 1.25]}>
         <cylinderGeometry args={[0.14, 0.11, 0.44, 8]} />
         <meshToonMaterial color="#c85a3a" />
       </mesh>
-      <mesh position={[-width / 2 + 0.34, 0.56, 1.25]}>
+      <mesh position={[-halfW + 0.34, 0.56, 1.25]}>
         <dodecahedronGeometry args={[0.26, 0]} />
         <meshToonMaterial color={night ? '#1f4f38' : '#2f9e44'} />
       </mesh>
