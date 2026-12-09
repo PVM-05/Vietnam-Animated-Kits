@@ -72,3 +72,44 @@
 | `sfx/shock.wav` | Storm & Siren | FacadeGaikan | CC0 1.0 (Public Domain) | https://opengameart.org/content/storm-siren |
 | `sfx/ship_horn.wav` | Their Coming (generic horn sound) | OpenGameArt CC0 Author | CC0 1.0 (Public Domain) | https://opengameart.org/content/their-coming-generic-horn-sound |
 | `sfx/glass_break.wav` | Glass Break (`glass_breaking.wav`) | Till Behrend | CC0 1.0 (Public Domain) | https://opengameart.org/content/glass-break |
+
+### Auto-fetched Foley SFX for `s03_pudding_guy` (CC0 1.0 Public Domain)
+| File | Title | Author | License | Source |
+|---|---|---|---|---|
+| `sfx/cash_register.wav` | Coin Splash | OpenGameArt CC0 Author | CC0 1.0 (Public Domain) | https://opengameart.org/content/coin-splash |
+| `sfx/coins_drop.wav` | Completion sound | manwesulimo2004 | CC0 1.0 (Public Domain) | https://opengameart.org/content/completion-sound |
+| `sfx/clock_tick.wav` | Ticking clock | XilliX | CC0 1.0 (Public Domain) | https://opengameart.org/content/ticking-clock |
+| `sfx/paper_peel.wav` | Various Paper Sound Effects | OpenGameArt CC0 Author | CC0 1.0 (Public Domain) | https://opengameart.org/content/various-paper-sound-effects |
+| `sfx/airplane_jet.wav` | underwater or space engine rumble | OpenGameArt CC0 Author | CC0 1.0 (Public Domain) | https://opengameart.org/content/underwater-or-space-engine-rumble |
+| `sfx/crowd_cheer.wav` | Well Done | looneybits | CC0 1.0 (Public Domain) | https://opengameart.org/content/well-done |
+| `sfx/distant_explosion.wav` | Muffled Distant Explosion | Cokabear | CC0 1.0 (Public Domain) | https://opengameart.org/content/muffled-distant-explosion |
+| `sfx/ocean_waves.wav` | Underwater or Space Engine Rumble | OpenGameArt CC0 Author | CC0 1.0 (Public Domain) | https://opengameart.org/content/underwater-or-space-engine-rumble |
+| `sfx/alarm_klaxon.wav` | Short Alarm | qubodup | CC0 1.0 (Public Domain) | https://opengameart.org/content/short-alarm |
+| `sfx/water_rush.wav` | SuperTuxKart Sound Effects | qubodup | CC0 1.0 (Public Domain) | https://opengameart.org/content/supertuxkart-sound-effects |
+| `sfx/naval_cannon.wav` | Battle at Sea | Bobjt | CC0 1.0 (Public Domain) | https://opengameart.org/content/battle-at-sea |
+| `pbr_textures/brown_mud_rocks_01/` | brown_mud_rocks_01 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/brown_mud_rocks_01 |
+| `pbr_textures/wood_planks_dirt/` | wood_planks_dirt | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/wood_planks_dirt |
+| `pbr_textures/bark_brown_02/` | bark_brown_02 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/bark_brown_02 |
+| `models/dead_tree_trunk_02/dead_tree_trunk_02_2k.gltf` | dead_tree_trunk_02 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/dead_tree_trunk_02 |
+| `models/old_military_crate/old_military_crate_2k.gltf` | old_military_crate | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/old_military_crate |
+| `hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr` | HDRI kloofendal_48d_partly_cloudy_puresky | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
+| `hdri/belfast_sunset_puresky_2k.hdr` | HDRI belfast_sunset_puresky | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/belfast_sunset_puresky |
+| `sfx/rope_snap.wav` | Equipment Clicks II | Anonymous | CC0 1.0 (Public Domain) | https://opengameart.org/content/equipment-clicks-ii |
+| `sfx/night_wind.wav` | wind1 | qubodup | CC0 1.0 (Public Domain) | https://opengameart.org/content/wind1 |
+| `sfx/heavy_impact.wav` | Muffled Distant Explosion | Cokabear | CC0 1.0 (Public Domain) | https://opengameart.org/content/muffled-distant-explosion |
+| `pbr_textures/red_mud_stones/` | red_mud_stones | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/red_mud_stones |
+| `models/fern_02/fern_02_1k.gltf` | fern_02 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/fern_02 |
+| `models/rock_moss_set_02/rock_moss_set_02_1k.gltf` | rock_moss_set_02 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/rock_moss_set_02 |
+| `models/island_tree_01/island_tree_01_1k.gltf` | island_tree_01 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/island_tree_01 |
+| `sfx/rain_drizzle.wav` | Storm & Siren | FacadeGaikan | CC0 1.0 (Public Domain) | https://opengameart.org/content/storm-siren |
+| `models/cannon_01/cannon_01_1k.gltf` | cannon_01 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/cannon_01 |
+| `models/ammo_box/ammo_box_1k.gltf` | ammo_box | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/ammo_box |
+| `models/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf` | vintage_radio_transceiver | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/vintage_radio_transceiver |
+| `models/metal_jerrycan_green/metal_jerrycan_green_1k.gltf` | metal_jerrycan_green | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/metal_jerrycan_green |
+| `models/Lantern_01/Lantern_01_1k.gltf` | Lantern_01 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/Lantern_01 |
+| `models/wooden_table_02/wooden_table_02_1k.gltf` | wooden_table_02 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/wooden_table_02 |
+| `models/Barrel_01/Barrel_01_1k.gltf` | Barrel_01 | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/Barrel_01 |
+| `models/covered_car/covered_car_1k.gltf` | covered_car | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/covered_car |
+| `models/ship_pinnace/ship_pinnace_1k.gltf` | ship_pinnace | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/ship_pinnace |
+| `models/modular_wooden_pier/modular_wooden_pier_1k.gltf` | modular_wooden_pier | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/modular_wooden_pier |
+| `hdri/dikhololo_night_2k.hdr` | HDRI dikhololo_night | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/dikhololo_night |

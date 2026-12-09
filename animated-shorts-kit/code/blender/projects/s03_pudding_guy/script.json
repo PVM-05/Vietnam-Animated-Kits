@@ -1,0 +1,68 @@
+{
+  "id": "s03_pudding_guy",
+  "title": "Người đàn ông mua 12.150 hộp bánh pudding để bay miễn phí trọn đời",
+  "bgm": "warm_life",
+  "sfx": [
+    { "at_shot": "hook_carts", "offset": 0.15, "sfx": "whoosh", "vol": 0.45 },
+    { "at_shot": "hook_carts", "offset": 1.60, "sfx": "shock", "vol": 0.55 },
+    { "at_shot": "hook_carts", "offset": 3.10, "sfx": "pop", "vol": 0.48 },
+    { "at_shot": "mock_cashier", "offset": 0.15, "sfx": "whoosh", "vol": 0.42 },
+    { "at_shot": "mock_cashier", "offset": 2.10, "sfx": "ding", "vol": 0.48 },
+    { "at_shot": "loophole_math", "offset": 0.15, "sfx": "whoosh", "vol": 0.45 },
+    { "at_shot": "loophole_math", "offset": 2.40, "sfx": "pop", "vol": 0.50 },
+    { "at_shot": "loophole_math", "offset": 4.90, "sfx": "ding", "vol": 0.55 },
+    { "at_shot": "loophole_math", "offset": 7.20, "sfx": "bell", "vol": 0.50 },
+    { "at_shot": "problem_deadline", "offset": 0.15, "sfx": "whoosh", "vol": 0.45 },
+    { "at_shot": "problem_deadline", "offset": 2.20, "sfx": "shock", "vol": 0.58 },
+    { "at_shot": "problem_deadline", "offset": 4.50, "sfx": "pop", "vol": 0.48 },
+    { "at_shot": "twist_foodbank", "offset": 0.15, "sfx": "whoosh", "vol": 0.48 },
+    { "at_shot": "twist_foodbank", "offset": 2.30, "sfx": "bell", "vol": 0.55 },
+    { "at_shot": "twist_foodbank", "offset": 4.80, "sfx": "ding", "vol": 0.52 },
+    { "at_shot": "analogy_and_finale", "offset": 0.15, "sfx": "whoosh", "vol": 0.50 },
+    { "at_shot": "analogy_and_finale", "offset": 2.60, "sfx": "ding", "vol": 0.58 },
+    { "at_shot": "analogy_and_finale", "offset": 5.40, "sfx": "pop", "vol": 0.48 },
+    { "at_shot": "analogy_and_finale", "offset": 8.20, "sfx": "bell", "vol": 0.52 }
+  ],
+  "lines": [
+    {
+      "shot": "hook_carts",
+      "mood": "hook",
+      "caption": "Năm <<1999>> ở {{California}}, | một kỹ sư vét sạch <<12.150 hộp pudding>> | ở mười siêu thị cùng lúc."
+    },
+    {
+      "shot": "mock_cashier",
+      "mood": "punchline",
+      "caption": "Nhân viên thu ngân cười ngất, | mua từng này bánh, | anh định ăn trừ cơm cả đời à?"
+    },
+    {
+      "shot": "loophole_math",
+      "mood": "normal",
+      "caption": "Bạn biết đấy, | [[David Phillips]] phát hiện | một lỗ hổng khuyến mãi điên rồ."
+    },
+    {
+      "shot": "loophole_math",
+      "mood": "excited",
+      "caption": "Cứ <<10 mã vạch>> đổi được <<1.000 dặm bay>>, | mà mỗi hộp pudding giảm giá | chỉ tốn đúng <<25 xu>>!"
+    },
+    {
+      "shot": "problem_deadline",
+      "mood": "suspense",
+      "caption": "Ông chi <<3.140 đô>> ôm trọn cả núi bánh về nhà, | nhưng lại tắc tịt | vì chỉ còn vài ngày bóc <<12.150 mã vạch>>."
+    },
+    {
+      "shot": "twist_foodbank",
+      "mood": "punchline",
+      "caption": "Thay vì ngồi bóc một mình, | ông tặng sạch bánh cho {{Ngân hàng Thực phẩm}}, | đổi lại tình nguyện viên bóc giúp toàn bộ mã vạch!"
+    },
+    {
+      "shot": "analogy_and_finale",
+      "mood": "excited",
+      "caption": "Cú lách luật như mua vé máy bay bằng tiền lẻ này | mang về <<1,25 triệu dặm bay miễn phí>> | cộng thêm tiền giảm thuế từ thiện!"
+    },
+    {
+      "shot": "analogy_and_finale",
+      "mood": "normal",
+      "caption": "Nếu gặp kèo hời như thế này, | bạn có dám vét sạch siêu thị không? | Kể cho tôi và mọi người nghe ở bình luận nhé!"
+    }
+  ]
+}

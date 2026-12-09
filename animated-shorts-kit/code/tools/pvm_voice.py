@@ -41,13 +41,19 @@ if not os.path.isdir(VOICES_DIR) and os.path.isdir(r"E:\Ommivoice\voices"):
 MOOD_PRESETS = {
     "hook":      {"speed": 1.12, "pause": 0.15},
     "normal":    {"speed": 1.06, "pause": 0.20},
-    "suspense":  {"speed": 0.99, "pause": 0.35},
-    "punchline": {"speed": 1.08, "pause": 0.18},
-    "emotional": {"speed": 0.96, "pause": 0.32},
-    "dramatic":  {"speed": 1.01, "pause": 0.30},
+    "suspense":  {"speed": 0.98, "pause": 0.36},
+    "punchline": {"speed": 1.09, "pause": 0.17},
+    "emotional": {"speed": 0.95, "pause": 0.32},
+    "dramatic":  {"speed": 1.00, "pause": 0.30},
     "tense":     {"speed": 1.09, "pause": 0.24},
-    "excited":   {"speed": 1.14, "pause": 0.14},
+    "excited":   {"speed": 1.15, "pause": 0.14},
     "calm":      {"speed": 0.98, "pause": 0.28},
+    # Ricks Clips expressive acting moods (for energetic storytelling variety every ~10s)
+    "whisper":   {"speed": 0.93, "pause": 0.34},
+    "amazed":    {"speed": 1.14, "pause": 0.16},
+    "mocking":   {"speed": 1.10, "pause": 0.18},
+    "joke":      {"speed": 1.12, "pause": 0.15},
+    "climactic": {"speed": 1.16, "pause": 0.14},
 }
 
 

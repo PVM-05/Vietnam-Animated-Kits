@@ -1,0 +1,81 @@
+{
+  "video_id": "s03_pudding_guy",
+  "title": "Người đàn ông mua 12.150 hộp bánh pudding để bay miễn phí trọn đời",
+  "format": "short",
+  "aspect": "9:16",
+  "fps": 30,
+  "beats": [
+    {
+      "id": "hook_carts",
+      "type": "event",
+      "location": "Siêu thị Grocery Outlet, California 1999",
+      "time": "Tháng 5/1999 - Ban ngày",
+      "must_show": ["David đẩy xe chất núi hộp pudding", "biển 25c SALE", "khách hàng & thu ngân sững sờ"],
+      "action": "David đẩy xe chất cao ngất hộp pudding qua quầy thu ngân; khách xung quanh giật mình chỉ trỏ",
+      "shot": "MS -> WS",
+      "camera": "Bay ngang nhanh từ cận tháp pudding kéo lùi lộ toàn bộ xe đẩy và đám đông kinh ngạc",
+      "forbidden": ["biển hiệu tiếng Việt", "đứng im không hành động"],
+      "muted_meaning": "Một người đàn ông mua cả núi bánh pudding khiến cả siêu thị sốc nặng"
+    },
+    {
+      "id": "mock_cashier",
+      "type": "reaction",
+      "location": "Quầy thu ngân siêu thị",
+      "time": "Tháng 5/1999",
+      "must_show": ["thu ngân cười chế giễu", "David mỉm cười tự tin cầm tờ khuyến mãi", "máy tính tiền & núi hộp pudding"],
+      "action": "Thu ngân và khách hàng cười ồ trêu chọc, David giơ tờ ưu đãi dặm bay cười tủm tỉm",
+      "shot": "MCU",
+      "camera": "Đảo nhẹ quanh quầy thu ngân với DOF mờ kệ hàng phía sau",
+      "forbidden": ["khung chỉ thấy chân/thân"],
+      "muted_meaning": "Mọi người cười nhạo anh ta bị điên vì mua quá nhiều bánh"
+    },
+    {
+      "id": "loophole_math",
+      "type": "quantity",
+      "location": "Phòng khách nhà David ngập hộp pudding",
+      "time": "Tháng 5/1999 - Buổi chiều",
+      "must_show": ["tháp 12.150 hộp pudding ngập phòng", "tờ lịch hạn chót 31/5", "tiền xu & dặm bay nảy lên"],
+      "action": "David chỉ vào phép tính 25 xu đổi dặm bay giữa căn phòng chất kín hộp pudding",
+      "shot": "WS -> MCU",
+      "camera": "Lướt xuyên qua hai tháp hộp pudding tiến vào David, tiền xu bay lên",
+      "forbidden": ["phòng trống rỗng"],
+      "muted_meaning": "Anh ta phát hiện lỗ hổng khuyến mãi biến 3.140 đô thành cả núi dặm bay"
+    },
+    {
+      "id": "problem_deadline",
+      "type": "event",
+      "location": "Phòng khách nhà David",
+      "time": "Sát hạn 31/5/1999",
+      "must_show": ["David toát mồ hôi trước núi hộp khổng lồ", "tờ lịch rung lắc", "hộp pudding chất cao vượt đầu"],
+      "action": "David ôm đầu toát mồ hôi nhìn 12.150 mã vạch không thể bóc kịp một mình",
+      "shot": "MCU",
+      "camera": "Push-in dồn dập kèm rung nhẹ tạo áp lực thời gian",
+      "forbidden": ["biểu cảm vô cảm"],
+      "muted_meaning": "Nhưng anh ta không thể tự bóc kịp 12.150 mã vạch trước hạn chót"
+    },
+    {
+      "id": "twist_foodbank",
+      "type": "event",
+      "location": "Sân Ngân hàng Thực phẩm Salvation Army, California",
+      "time": "Hoàng hôn tháng 5/1999",
+      "must_show": ["bảng FOOD BANK", "xe chở thùng pudding", "tình nguyện viên vui vẻ bóc mã vạch giúp David"],
+      "action": "David tặng toàn bộ pudding cho ngân hàng thực phẩm; 4 tình nguyện viên hào hứng bóc mã vạch tung bay",
+      "shot": "WS -> MS",
+      "camera": "Bay vòng rộng quanh sân nắng vàng hoàng hôn đầy sức sống",
+      "forbidden": ["cảnh vắng vẻ ít người"],
+      "muted_meaning": "Anh tặng hết bánh cho quỹ từ thiện và nhờ tình nguyện viên bóc mã vạch giúp"
+    },
+    {
+      "id": "analogy_and_finale",
+      "type": "abstract",
+      "location": "Bầu trời California trên núi pudding",
+      "time": "Nắng đẹp rực rỡ",
+      "must_show": ["máy bay phản lực vàng-trắng 3D bay lên từ núi pudding", "biển 1.25M MILES", "David vẫy tay chiến thắng cùng mưa tiền xu"],
+      "action": "Máy bay 3D cất cánh xuyên mây, David ăn mừng trên đỉnh núi pudding với vé máy bay và mưa tiền xu lấp lánh",
+      "shot": "MS -> WS",
+      "camera": "Tilt-up bay theo máy bay 3D rồi kéo rộng ra bầu trời xanh mây trắng",
+      "forbidden": ["cảnh kết phẳng tĩnh"],
+      "muted_meaning": "Cú lách luật biến bánh pudding 25 xu thành 1,25 triệu dặm bay miễn phí trọn đời"
+    }
+  ]
+}
