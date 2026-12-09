@@ -14,6 +14,7 @@ import {AOPass, PREM, ColourEffect} from '../look/premium';
 import {TOTAL, shotAt, type V3, warp} from '../core/clock';
 import {stage, velocities} from '../core/staging';
 import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
+import {cameraLivingOffset} from '../core/motion_helpers';
 import {Character, setCharTint} from '../chars/rig';
 import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face light (no-op in the lite tier)
 import {WORDS, CAPS} from '@story/timeline';
@@ -29,9 +30,17 @@ const safeMood = (f: number) => (typeof moodAt === 'function' ? moodAt(f) : 0);
 export {TOTAL};
 const plane = new THREE.PlaneGeometry(1, 1);
 
-// <CAM>  camera v3 lives in ./camera.ts (subject-driven framing solver, real-time clock, shot list in SHOTLIST.md)
-const Rig: React.FC<{c: Cam}> = ({c}) => {
-  const {camera} = useThree(); applyCam(camera as THREE.PerspectiveCamera, c);
+// <CAM>  camera v3 lives in ./camera.ts + continuous living handheld breathing from motion_helpers.ts
+const Rig: React.FC<{c: Cam; f: number}> = ({c, f}) => {
+  const {camera} = useThree();
+  const persp = camera as THREE.PerspectiveCamera;
+  applyCam(persp, c);
+  const off = cameraLivingOffset(f);
+  persp.position.x += off.dx;
+  persp.position.y += off.dy;
+  persp.rotation.z += off.rollRad;
+  persp.fov = Math.max(20, persp.fov * off.fovScale);
+  persp.updateProjectionMatrix();
   return null;
 };
 // </CAM>
@@ -263,7 +272,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: true}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
-        <Rig c={cc} />
+        <Rig c={cc} f={f} />
         <Lights f={f} extra={st.extra} at={cc.anchor} />
         <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
         {st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}

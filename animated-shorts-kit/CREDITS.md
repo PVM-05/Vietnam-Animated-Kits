@@ -59,3 +59,15 @@
 | `tense_survival.wav` | Sinh tồn / Căng thẳng | Orien | Snabisch | https://opengameart.org/content/orien |
 
 *Tải tự động và chuẩn hóa `-16 LUFS` 48kHz stereo qua `code/tools/fetch_cc0_bgm.py` (100% CC0 Public Domain, dùng thương mại YouTube an toàn, không bắt buộc ghi công).*
+
+## Hiệu ứng âm thanh SFX thật CC0 1.0 (`code/public/sfx/`, tải qua `code/tools/fetch_cc0_sfx.py`)
+
+| File cục bộ | Tên bản SFX | Tác giả | Giấy phép | Nguồn gốc |
+|---|---|---|---|---|
+| `sfx/whoosh.wav` | wind whoosh loop | OpenGameArt CC0 Author | CC0 1.0 (Public Domain) | https://opengameart.org/content/wind-whoosh-loop |
+| `sfx/pop.wav` | Click | Jane_s | CC0 1.0 (Public Domain) | https://opengameart.org/content/click |
+| `sfx/ding.wav` | Completion sound. | manwesulimo2004 | CC0 1.0 (Public Domain) | https://opengameart.org/content/completion-sound |
+| `sfx/bell.wav` | Doorbell ring | Flixberry Enter... | CC0 1.0 (Public Domain) | https://opengameart.org/content/doorbell-ring |
+| `sfx/boom.wav` | Muffled Distant Explosion | Cokabear | CC0 1.0 (Public Domain) | https://opengameart.org/content/muffled-distant-explosion |
+| `sfx/shock.wav` | Storm & Siren | FacadeGaikan | CC0 1.0 (Public Domain) | https://opengameart.org/content/storm-siren |
+| `sfx/ship_horn.wav` | Their Coming (generic horn sound) | OpenGameArt CC0 Author | CC0 1.0 (Public Domain) | https://opengameart.org/content/their-coming-generic-horn-sound |

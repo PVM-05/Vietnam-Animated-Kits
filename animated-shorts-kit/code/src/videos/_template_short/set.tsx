@@ -11,6 +11,7 @@ import {
   WallACUnit, CityBackdropVN, BookshelfVN, makeInteriorWallTex,
 } from '../../engine/kits/vn_props';
 import {SkyWeather3D} from '../../engine/fx/SkyWeather3D';
+import {AmbientLife3D} from '../../engine/fx/AmbientLife3D';
 import type {StoryHudSpec} from '../../engine/fx/StoryHUD';
 import type {TransitionCue} from '../../engine/fx/Transitions';
 import type {Stage} from './stage';
@@ -45,6 +46,7 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
         <RoadMarkingsVN zCenter={-0.3} curbZ={-2.05} />
         <OverheadWiresVN y={4.6} z={-2.8} span={24} />
         <SkyWeather3D f={f} weather="sunny" z={-22} yBase={10.5} seed={11} />
+        <AmbientLife3D f={f} preset="day" birds seed={11} />
         <CityBackdropVN z={-14.5} night={false} context="pho_co" />
         <StreetRowVN context="pho_co" seed={42} z={-6.2} startX={-16} endX={16} night={false} powerOn />
         <ElectricPoleVN position={[-3.2, 0.12, -2.8]} height={5.2} />

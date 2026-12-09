@@ -12,6 +12,7 @@ import {
   makeBrickPlasterTex, makeInteriorWallTex,
 } from '../../engine/kits/vn_props';
 import {SkyWeather3D} from '../../engine/fx/SkyWeather3D';
+import {AmbientLife3D} from '../../engine/fx/AmbientLife3D';
 import type {StoryHudSpec} from '../../engine/fx/StoryHUD';
 import type {TransitionCue} from '../../engine/fx/Transitions';
 import type {Stage} from './stage';
@@ -50,6 +51,7 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
         <RoadMarkingsVN zCenter={-0.6} curbZ={1.3} length={46} />
         <OverheadWiresVN y={4.8} z={-3.8} span={38} />
         <SkyWeather3D f={f} weather="sunny" z={-24} yBase={11.0} seed={31} />
+        <AmbientLife3D f={f} preset="day" birds seed={31} />
         <CityBackdropVN z={-14.5} night={false} context="khu_dan_cu" />
         <StreetRowVN context="khu_dan_cu" seed={107} z={-6.8} startX={-22} endX={22} night={false} powerOn />
         <PolyModel file="traffic-light-b217a2.glb" position={[3.2, 0.16, -3.4]} height={4.2} />
