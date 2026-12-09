@@ -83,7 +83,7 @@
     {
       "id": "b05_crowd_loot",
       "chapter": "c1",
-      "type": "quantity",
+      "type": "event",
       "line": "Chỉ vài giờ sau, hàng chục người đi đường ăn mặc lịch sự đua nhau đập phá, tháo lốp biến chiếc xe thành đống sắt vụn!",
       "start_word": "Chỉ",
       "end_word": "vụn!",
@@ -91,14 +91,13 @@
       "time": "1969 Day 8 +24h",
       "must_show": [
         {"tag": "car", "min_count": 1, "state": "wrecked"},
-        {"tag": "crowd", "min_count": 8},
-        {"tag": "crowd_stat", "min_count": 1, "state": "rising"}
+        {"tag": "crowd", "min_count": 8}
       ],
-      "action": "Đám đông vây quanh chiếc xe hỗn loạn kèm lưới thống kê CrowdStat3D sáng đỏ tỷ lệ hùa theo",
+      "action": "Đám đông cầm gậy búa đập phá chiếc xe bốc khói, tháo lốp lăn ra đường và ôm lốp chạy đi",
       "shot": "WS",
-      "camera": "WS lùi nhẹ lộ rõ đám đông vây quanh xe và bảng thống kê 3D",
-      "forbidden": ["trash_pile"],
-      "muted_meaning": "Hàng chục người ăn mặc lịch sự lao vào phá xe, biểu đồ người hùa theo tăng vọt"
+      "camera": "MS/WS rõ toàn bộ đám đông đập phá và tháo lốp trên phố Palo Alto 1969",
+      "forbidden": ["trash_pile", "floating_board"],
+      "muted_meaning": "Hàng chục người ăn mặc lịch sự lao vào đập phá xe bốc khói và tháo lốp chạy đi"
     },
     {
       "id": "b06a_domino",

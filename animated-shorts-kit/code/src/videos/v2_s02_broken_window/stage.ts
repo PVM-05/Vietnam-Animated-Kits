@@ -121,7 +121,6 @@ export const stage = (f: number): Stage => {
     people.push(...crowd.people.map((cp, ci) => ({...cp, act: (ci % 2 === 0 ? 'work' : 'push') as PersonP['act'], expr: 'angry' as PersonP['expr']})));
     tags.push(
       {tag: 'car', state: 'wrecked', p: [0.45, 0.85, -0.35], half: [1.3, 0.85, 0.75], visible: true},
-      {tag: 'crowd_stat', state: 'rising', p: [0, 2.55, -1.6], half: [1.8, 0.9, 0.8], visible: true},
       ...crowd.tags,
     );
     return {people, carts: [], cars: [], meters: [], things: {statT: t}, extra, location: 'palo_alto_chaos', tags};

@@ -26,7 +26,7 @@ import {
 } from '../../engine/kits/vn_props';
 import * as THREE from 'three';
 import {M} from '../../engine/core/motion_helpers';
-import {Newspaper3D, CrowdStat3D, DominoChain3D} from '../../engine/kits/story_cards';
+import {Newspaper3D, DominoChain3D} from '../../engine/kits/story_cards';
 import {SkyWeather3D} from '../../engine/fx/SkyWeather3D';
 import {AmbientLife3D} from '../../engine/fx/AmbientLife3D';
 import {BrandMark3D} from '../../engine/fx/BrandMark3D';
@@ -544,18 +544,6 @@ export const SetBefore: React.FC<{d: any; f: number; st: Stage; cam: any; vel: a
         <CarVandalismChaos3D f={f} t={t} carPos={[0.45, 0, -0.35]} />
       )}
       {name === 'b02_experiment' && <MovingTrafficVN f={f} context="trung_tam" zNear={2.0} zFar={3.8} density="low" />}
-      {name === 'b05_crowd_loot' && (
-        <CrowdStat3D
-          position={[0, 2.25, -1.6]}
-          rows={3}
-          cols={10}
-          highlightRatio={0.83}
-          header="24 GIỜ · TAN HOANG"
-          sublabel="NGƯỜI QUA ĐƯỜNG HÙA THEO"
-          progress={t}
-          scale={0.78}
-        />
-      )}
     </group>
   );
 };

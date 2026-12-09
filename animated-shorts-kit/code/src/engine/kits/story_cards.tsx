@@ -855,6 +855,7 @@ export const CrowdStat3D: React.FC<{
   highlightColor?: string;
   progress: number;
   scale?: number;
+  backdrop?: boolean;
 }> = ({
   position = [0, 0, 0],
   rows = 3,
@@ -865,6 +866,7 @@ export const CrowdStat3D: React.FC<{
   highlightColor = '#ff922b',
   progress,
   scale = 1,
+  backdrop = true,
 }) => {
   const headerTex = useMemo(() => makeStatHeaderTex(header, sublabel), [header, sublabel]);
   const total = rows * cols;
@@ -872,15 +874,24 @@ export const CrowdStat3D: React.FC<{
   const activeHighlighted = Math.round(easeOutCubic(cl(progress / 0.85)) * targetHighlighted);
   const spacingX = 0.34;
   const spacingZ = 0.38;
+  const boardW = cols * spacingX + 0.55;
+  const boardD = rows * spacingZ + 0.5;
 
   return (
     <group position={position} scale={[scale, scale, scale]}>
       {/* Base plinth */}
       <mesh position={[0, 0.05, 0]} receiveShadow>
-        <boxGeometry args={[cols * spacingX + 0.5, 0.1, rows * spacingZ + 0.5]} />
-        <meshToonMaterial color="#3a4254" />
+        <boxGeometry args={[boardW, 0.1, boardD]} />
+        <meshToonMaterial color="#2b3242" />
       </mesh>
-      {/* Grid of miniature PVM stickmen */}
+      {/* Optional clean dark backing panel so background signs never bleed through the figures */}
+      {backdrop && (
+        <mesh position={[0, 0.78, -boardD / 2 - 0.04]}>
+          <boxGeometry args={[boardW + 0.08, 1.56, 0.06]} />
+          <meshToonMaterial color="#1f2533" />
+        </mesh>
+      )}
+      {/* Grid of miniature PVM stickmen — feet ALWAYS 100% planted at y=0.10 on plinth (never floating!) */}
       {Array.from({length: total}, (_, idx) => {
         const r = Math.floor(idx / cols);
         const c = idx % cols;
@@ -889,15 +900,15 @@ export const CrowdStat3D: React.FC<{
         const isLit = idx < activeHighlighted;
         const bodyCol = isLit ? highlightColor : '#6e7688';
         const headCol = isLit ? '#fdf9f6' : '#aeb6c4';
-        const popY = isLit ? 0.06 : 0;
+        const figScale = isLit ? 1.08 : 0.96;
         return (
-          <group key={idx} position={[x, 0.1 + popY, z]}>
+          <group key={idx} position={[x, 0.1, z]} scale={[figScale, figScale, figScale]}>
             {/* Torso */}
             <mesh position={[0, 0.24, 0]} castShadow>
               <cylinderGeometry args={[0.055, 0.07, 0.26, 8]} />
               <meshToonMaterial color={bodyCol} />
             </mesh>
-            {/* Legs */}
+            {/* Legs firmly planted at y = 0 (flush on plinth top!) */}
             <mesh position={[-0.03, 0.06, 0]}><cylinderGeometry args={[0.018, 0.018, 0.12, 6]} /><meshToonMaterial color="#241726" /></mesh>
             <mesh position={[0.03, 0.06, 0]}><cylinderGeometry args={[0.018, 0.018, 0.12, 6]} /><meshToonMaterial color="#241726" /></mesh>
             {/* Classic white PVM round head */}
@@ -908,9 +919,9 @@ export const CrowdStat3D: React.FC<{
           </group>
         );
       })}
-      {/* Floating stat header plaque */}
+      {/* Floating stat header plaque cleanly inside top of backing board */}
       {headerTex && (
-        <mesh position={[0, 1.15, -rows * spacingZ * 0.5 - 0.1]}>
+        <mesh position={[0, 1.18, -boardD / 2 + 0.02]}>
           <planeGeometry args={[2.6, 0.65]} />
           <meshBasicMaterial map={headerTex} />
         </mesh>
