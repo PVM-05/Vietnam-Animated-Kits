@@ -30,3 +30,8 @@
 - **Thứ tự sửa ảnh test xấu (`G11 Triage`):** Luôn sửa theo đúng thứ tự **1. Bố cục & góc máy → 2. Vật chính → 3. Ánh sáng (Key + Rim + Fill, không để cảnh tối đen bệt) → 4. Chi tiết/Texture**. Không mất thời gian chỉnh đèn hay texture khi bố cục chưa đạt.
 - **Nhịp chuyển động 30fps (`G10`):** Pop-in `8–12 frame` có overshoot `5–10%`, hiện lệch nhóm `3–6 frame`, tối đa **4 vật chuyển động cùng lúc**, luôn chừa 1 nhịp tĩnh ngắn cuối cảnh để dễ cắt dựng.
 - **Chuyển thể trọn bộ 10 component kể chuyện điện ảnh vào `kits/story_cards.tsx`:** `Newspaper3D`, `CaseFileDesk3D`, `WarRoomTable3D`, `PhotoParallax3D`, `RetroTV3D`, `PhoneScreen3D`, `CrowdStat3D`, `CalloutLabel3D`, `DominoChain3D`, `LineGraph3D`.
+
+### Bài học rút từ `ricksclips-style` (19 video Ricks Clips thật ~33.000 frame)
+- **Cổng đo chuyển động `code/tools/qa_motion.py`:** Chạy trực tiếp trên `.mp4` (tự nhận diện `9:16` Short / `16:9` Long, che vùng phụ đề PVM) để đảm bảo video không có đoạn chết/đứng im quá `0.7s` (Short) hoặc `1.2s` (Long).
+- **Cắt khoảng lặng an toàn `-58 dB` đệm `90ms` (`tighten_voice_silence` trong `pvm_voice.py`):** Tuyệt đối không dùng `atempo 1.1x` làm nhòe giọng và không cắt ở ngưỡng `-45 dB` vì sẽ cụt đuôi phụ âm/hơi thở.
+- **Triple Hook + Frame 0 đang hành động ngay + xếp chồng `>= 4/7` lớp chuyển động + `~8 SFX / 10s`.**

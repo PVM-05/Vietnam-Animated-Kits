@@ -14,18 +14,19 @@ description: Quy trình sản xuất 8 bước, cổng kiểm S1-S9, quy tắc L
 
 ## 2. Quy trình sản xuất bắt buộc (Short & Long-form)
 1. **Kiểm chứng nguồn (`sources.md`):** Bắt buộc với chủ đề lịch sử, nhân vật có thật, khoa học, tin tức.
-2. **Đề xuất 3–5 câu mở đầu (Hook) + Kịch bản có dấu ngắt cụm `|`:** Trình chủ kênh duyệt trước khi thu giọng.
+2. **Đề xuất 3–5 câu mở đầu (Triple Hook) + Kịch bản có dấu ngắt cụm `|`:** Mỗi câu mở đầu 3 giây đầu phải đủ 3 bước **(1) Bối cảnh ngay lập tức → (2) Nghiêng người tò mò → (3) Bẻ lái nghịch lý (*snapback*)**; **Frame 0 đang hành động ngay** (không mở cảnh toàn tĩnh) và đến giây `2.5` phải có nhịp hình ảnh thứ 2. Trình chủ kênh duyệt trước khi thu giọng.
 3. **Lập bảng phân cảnh bắt buộc (`beats.json`):** Viết trước `stage.ts`. Mỗi beat ghi đủ `type` (`event`, `place`, `quantity`, `abstract`, `dialogue`, `reaction`), `location`, `time`, `must_show`, `action`, `shot`, `camera`, `forbidden`, `muted_meaning`. **Trình chủ kênh duyệt `beats.json` rồi mới dựng 3D.**
 4. **Quy tắc "Kể gì chiếu nấy":**
    - Chỉ `dialogue` và `reaction` mới mặc định dùng cận mặt (`MCU`/`CU`) hoặc hai người đứng nói.
    - `event` chiếu sự việc đang diễn ra; `place` chiếu toàn cảnh nhận ra nơi chốn; `quantity` chiếu vật đếm được/cột tăng giảm (`GrowingStack3D`, `CompareScale3D`); `abstract` chiếu phép so sánh/sơ đồ 3D (`MapRoute3D`, `CutawayBox3D`).
    - Đổi `location` hoặc `time` trong lời kể thì hình ảnh phải đổi tương ứng.
    - Đám đông/quy mô lớn dùng `Crowd.tsx` (10–100 người có seed), không chỉ đặt 2–3 người.
-5. **Tạo giọng đọc & timeline (`pvm_voice.py`):** Giữ ngữ điệu `mood` động, nhạc nền `code/public/bgm/` + SFX `code/public/sfx/`.
-6. **Dựng cảnh + Chạy cổng kiểm `gates.ts` (`PVM_STRICT_STORY=1`):**
+5. **Tạo giọng đọc & timeline (`pvm_voice.py`):** Tách câu ngắn 8–16 từ, cắt khoảng lặng chết an toàn `-58 dB` (đệm `90ms` không cụt từ), giữ ngữ điệu `mood` động, nhạc nền `code/public/bgm/` (`~-20 dB`) + mật độ SFX sống động (**~8 SFX / 10 giây** ở `~-12 dB`: whoosh xoay máy quay, chime lộ diện, foley hành động).
+6. **Dựng cảnh (xếp chồng `>= 4/7` lớp chuyển động) + Chạy cổng kiểm `gates.ts` (`PVM_STRICT_STORY=1`):**
+   - Mỗi cảnh kết hợp tối thiểu **4/7 lớp chuyển động**: hành động chính theo từng từ, đổi biểu cảm `0.3–0.8s`, cử động thân, người xung quanh phản ứng, đạo cụ/FX 3D, môi trường sống (`SkyWeather3D`/xe cộ), tiền cảnh parallax.
    - Bắt buộc `hard=0` cho cả cổng hình học (`LOGIC`, `FLOOR`, `CAMIN`, `CAMFACE`, `CROP`, `OCCL`, `FGBLOCK`) và **9 cổng câu chuyện (`S1_MISSING` → `S9_TWINS`)**.
    - **CẤM gian lận cổng:** Không hạ ngưỡng trong `story_thresholds.ts`, không xóa beat, không bỏ bớt `must_show` hay `forbidden` để ép qua cổng. Ngoại lệ (`GATE_WAIVERS`) phải ghi rõ lý do bằng văn bản và được chủ kênh duyệt.
-7. **Kiểm tắt tiếng (Blind Muted Check):** Đưa bản nháp không tiếng cho một agent khác (không đọc kịch bản) tóm tắt lại nội dung chỉ từ hình ảnh; đối chiếu với `muted_meaning` trong `beats.json`, sửa trước khi render Full.
+7. **Kiểm tắt tiếng (Blind Muted Check) & Cổng chuyển động (`qa_motion.py`):** Đưa bản nháp không tiếng cho một agent khác (không đọc kịch bản) tóm tắt lại nội dung chỉ từ hình ảnh; chạy `python code/tools/qa_motion.py <video.mp4>` xác nhận không có đoạn đứng im chết (`Short`: `>= 95%` chuyển động / `<= 0.7s` đứng im; `Long`: `>= 88%` chuyển động / `<= 1.2s` đứng im).
 8. **Render Full light (`REMOTION_LOOK=full`)** + xuất Thumbnail `1280×720` sạch không phụ đề bằng `code/tools/make_thumbnail.py`.
 
 ## 3. Quy tắc riêng cho Long-form (`1920×1080`, `PVM_FORMAT=long`)

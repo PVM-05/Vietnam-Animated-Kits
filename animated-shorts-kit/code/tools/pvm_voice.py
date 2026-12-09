@@ -159,8 +159,8 @@ def _synth_single_clause(model, prompt, clause: str, speed: float, tag: str, max
 
 def generate_verified_line(model, prompt, tts_txt: str, speed: float, shot: str, max_retries: int = 3) -> np.ndarray:
     """
-    Sanitize text, always split long lines into short 8-16 word clauses, and verify every clause
-    against natural Vietnamese speech rate (2.5..6.2 words/s) so OmniVoice never distorts/squashes voice.
+    Sanitize text, always split long lines into short 8-16 word clauses, tighten dead internal silence
+    safely (-58 dB with 90ms word-tail guard), and verify natural Vietnamese speech rate (2.5..6.2 words/s).
     """
     clean_txt = sanitize_tts_text(tts_txt)
     clauses = split_short_clauses(clean_txt, max_words=16)
@@ -168,13 +168,63 @@ def generate_verified_line(model, prompt, tts_txt: str, speed: float, shot: str,
     for ci, (cl, pause_s) in enumerate(clauses):
         tag = f"{shot}[{ci + 1}/{len(clauses)}]" if len(clauses) > 1 else shot
         aud = _synth_single_clause(model, prompt, cl, speed, tag, max_retries=max_retries)
+        aud = tighten_voice_silence(aud, sr=SR, thr_db=-58.0, guard_s=0.09, keep_s=0.12)
         parts.append(aud)
         if pause_s > 0:
             parts.append(np.zeros(int(round(pause_s * SR)), dtype=np.float32))
     return np.concatenate(parts) if len(parts) > 1 else parts[0]
 
 
-def trim_silence(wav: np.ndarray, thresh: float = 0.008, pad: int = 1000) -> np.ndarray:
+def tighten_voice_silence(
+    wav: np.ndarray,
+    sr: int = SR,
+    thr_db: float = -58.0,
+    guard_s: float = 0.09,
+    keep_s: float = 0.12,
+) -> np.ndarray:
+    """
+    Safe silence-only tightener adapted from ricksclips-style (`tighten_voice.py`):
+    - Cuts only true silence below -58 dB so word tails & breaths (-58..-45 dB) are NEVER clipped.
+    - Leaves a 90 ms guard on both sides of every voiced word and keeps >= 0.12 s for natural pauses.
+    """
+    win_n = max(1, int(0.01 * sr))
+    n_frames = len(wav) // win_n
+    if n_frames < 8:
+        return wav
+    rms = np.sqrt(np.mean(wav[: n_frames * win_n].reshape(n_frames, win_n).astype(np.float64) ** 2, axis=1) + 1e-12)
+    loud = (20.0 * np.log10(rms)) > thr_db
+    if not np.any(loud):
+        return wav
+    g = max(1, int(round(guard_s / 0.01)))
+    keep_mask = np.convolve(loud.astype(np.int32), np.ones(2 * g + 1, dtype=np.int32), "same") > 0
+
+    out = []
+    i = 0
+    keep_samples = int(round(keep_s * sr))
+    while i < n_frames:
+        j = i
+        while j < n_frames and keep_mask[j] == keep_mask[i]:
+            j += 1
+        seg = wav[i * win_n : j * win_n]
+        if not keep_mask[i] and i > 0 and j < n_frames:
+            k = min(len(seg), keep_samples)
+            h = k // 2
+            seg = np.concatenate([seg[:h], seg[len(seg) - (k - h) :]]) if k > 0 else seg[:0]
+        elif not keep_mask[i] and (i == 0 or j == n_frames):
+            # Trim outer leading/trailing dead air down to a clean 30ms pad
+            pad_n = min(len(seg), int(0.03 * sr))
+            seg = seg[-pad_n:] if i == 0 else seg[:pad_n]
+        if len(seg) > 0:
+            out.append(seg)
+        i = j
+    rem = wav[n_frames * win_n :]
+    if len(rem) > 0 and keep_mask[-1]:
+        out.append(rem)
+    return np.concatenate(out) if out else wav
+
+
+def trim_silence(wav: np.ndarray, thresh: float = 0.002, pad: int = 2160) -> np.ndarray:
+    """Trim outer dead air at ~-54 dB with 90ms guard (2160 samples @ 24kHz) so word tails never clip."""
     idx = np.where(np.abs(wav) > thresh)[0]
     if len(idx) == 0:
         return wav

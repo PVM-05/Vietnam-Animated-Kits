@@ -7,7 +7,8 @@ description: Quy tắc phong cách người que 3D, phụ đề tiếng Việt, 
 
 ## 1. Phong cách mỹ thuật cốt lõi (Bắt buộc giữ 100%)
 - **Nhân vật người que PVM:**
-  - Đầu tròn trắng `#fdf9f6`, mắt chấm + miệng nét đơn, tay chân que mảnh tối màu + bàn tay tròn, viền mực `#241726` / `#2b2920` dày hơn ở cạnh dưới, tỷ lệ thân `1.5–2` đầu, nhận diện rõ qua trang phục và phụ kiện.
+  - Đầu tròn trắng `#fdf9f6` (**luôn giữ mặt trắng sáng nổi bật**, không bị ánh sáng tối của cảnh làm xám xịt), mắt chấm + miệng nét đơn, tay chân que mảnh tối màu + bàn tay tròn, viền mực `#241726` / `#2b2920` dày hơn ở cạnh dưới, tỷ lệ thân `1.5–2` đầu, nhận diện rõ qua trang phục và phụ kiện.
+  - **Cấm khung hình chỉ thấy chân/thân không thấy mặt:** Mọi khung hình phải thấy rõ mặt nhân vật hoặc một đồ vật câu chuyện đang hoạt động có bối cảnh xung quanh (chỉ ngoại lệ cận đồ vật có tên đang diễn ra hành động).
   - **Tạo hình sát đời thực:** Với nhân vật có thật, danh nhân, doanh nhân, nhân vật lịch sử hoặc ngành nghề đặc thù, **bắt buộc tra cứu và mô phỏng đúng đặc điểm nhận diện ngoài đời thật** (kiểu tóc, kính, râu/ria mép, mũ/nón, trang phục, phụ kiện) trong khuôn khổ người que của kênh.
   - **Khác biệt hình khối (`S9_TWINS`):** Mọi cặp nhân vật chính cùng xuất hiện phải khác nhau tối thiểu **2 đặc điểm hình khối** (mũ, kiểu tóc, dáng `scale`/`wide`, trang phục, kính/ria mép) — không chỉ đổi màu áo.
 - **Bối cảnh 3D & Ánh sáng:**
