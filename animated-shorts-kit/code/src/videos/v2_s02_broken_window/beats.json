@@ -1,0 +1,181 @@
+{
+  "format": "short",
+  "approved": true,
+  "video_id": "v2_s02_broken_window",
+  "title": "Chỉ 1 ô kính xe bị đập vỡ đã biến cả khu phố nhà giàu thành ổ cướp thế nào?",
+  "beats": [
+    {
+      "id": "b01_hook",
+      "chapter": "c1",
+      "type": "event",
+      "line": "Một chiếc ô tô đậu ở khu phố giàu suốt cả tuần không ai dám đụng. Nhưng chỉ sau một nhát búa đập kính, chính người mặc vest lại lao vào tháo sạch nó!",
+      "start_word": "Một",
+      "end_word": "nó!",
+      "location": "palo_alto_street",
+      "time": "1969 Day",
+      "must_show": [
+        {"tag": "car", "min_count": 1, "state": "broken_window"},
+        {"tag": "professor", "min_count": 1},
+        {"tag": "crowd", "min_count": 5}
+      ],
+      "action": "Frame 0 giáo sư vung búa đập vỡ kính xe ngay trên phố giàu, đám đông mặc vest sững sờ quay nhìn",
+      "shot": "MS",
+      "camera": "MS đẩy nhanh vào chiếc xe và giáo sư đang vung búa",
+      "forbidden": ["trash_pile", "domino_chain"],
+      "muted_meaning": "Một người đập vỡ kính ô tô ở khu phố giàu khiến đám đông xung quanh đổ dồn chú ý"
+    },
+    {
+      "id": "b02_experiment",
+      "chapter": "c1",
+      "type": "place",
+      "line": "Năm 1969, giáo sư Philip Zimbardo đặt hai chiếc xe không biển số ở khu phức tạp Bronx và khu nhà giàu Palo Alto.",
+      "start_word": "Năm",
+      "end_word": "Alto.",
+      "location": "palo_alto_avenue",
+      "time": "1969",
+      "must_show": [
+        {"tag": "car", "min_count": 1, "state": "pristine"},
+        {"tag": "street_row", "min_count": 1}
+      ],
+      "action": "Giáo sư Zimbardo giới thiệu chiếc ô tô thí nghiệm đỗ bên lề đại lộ sạch đẹp",
+      "shot": "WS",
+      "camera": "WS toàn cảnh dãy phố và chiếc xe thí nghiệm",
+      "forbidden": ["trash_pile", "domino_chain"],
+      "muted_meaning": "Giáo sư đặt chiếc ô tô thí nghiệm trên một đại lộ hiện đại sạch sẽ"
+    },
+    {
+      "id": "b03_newspaper",
+      "chapter": "c1",
+      "type": "abstract",
+      "line": "Chiếc xe ở Bronx bị tháo sạch chỉ sau 24 giờ. Còn chiếc ở khu giàu đứng nguyên vẹn suốt 7 ngày không một vết xước.",
+      "start_word": "Chiếc",
+      "end_word": "xước.",
+      "location": "archive_desk",
+      "time": "1969",
+      "must_show": [
+        {"tag": "newspaper", "min_count": 1, "state": "circled"}
+      ],
+      "action": "Tờ báo cổ Newspaper3D rơi xuống chồng báo với tít 7 NGÀY NGUYÊN VẸN và vòng bút sáp đỏ tự khoanh tròn",
+      "shot": "MS",
+      "camera": "MS đẩy chậm vào tờ báo 3D",
+      "forbidden": ["trash_pile", "domino_chain"],
+      "muted_meaning": "Tờ báo tư liệu nổi bật dòng tin chiếc xe ở khu giàu còn nguyên vẹn suốt 7 ngày"
+    },
+    {
+      "id": "b04_smash_turn",
+      "chapter": "c1",
+      "type": "event",
+      "line": "Thế là giáo sư Zimbardo cầm búa tự tay đập vỡ đúng một ô kính xe. Và cú lật đáng sợ bắt đầu!",
+      "start_word": "Thế",
+      "end_word": "đầu!",
+      "location": "palo_alto_street",
+      "time": "1969 Day 8",
+      "must_show": [
+        {"tag": "car", "min_count": 1, "state": "smashed"},
+        {"tag": "professor", "min_count": 1}
+      ],
+      "action": "Giáo sư Zimbardo vung búa đập mạnh vào kính chiếc xe sạch đẹp",
+      "shot": "MCU",
+      "camera": "MCU cận cảnh giáo sư đập kính bên cạnh chiếc xe",
+      "forbidden": ["trash_pile"],
+      "muted_meaning": "Chính vị giáo sư tự tay đập vỡ ô kính chiếc xe đang nguyên vẹn"
+    },
+    {
+      "id": "b05_crowd_loot",
+      "chapter": "c1",
+      "type": "quantity",
+      "line": "Chỉ vài giờ sau, hàng chục người đi đường ăn mặc lịch sự đua nhau đập phá, tháo lốp biến chiếc xe thành đống sắt vụn!",
+      "start_word": "Chỉ",
+      "end_word": "vụn!",
+      "location": "palo_alto_chaos",
+      "time": "1969 Day 8 +24h",
+      "must_show": [
+        {"tag": "car", "min_count": 1, "state": "wrecked"},
+        {"tag": "crowd", "min_count": 8},
+        {"tag": "crowd_stat", "min_count": 1, "state": "rising"}
+      ],
+      "action": "Đám đông vây quanh chiếc xe hỗn loạn kèm lưới thống kê CrowdStat3D sáng đỏ tỷ lệ hùa theo",
+      "shot": "WS",
+      "camera": "WS lùi nhẹ lộ rõ đám đông vây quanh xe và bảng thống kê 3D",
+      "forbidden": ["trash_pile"],
+      "muted_meaning": "Hàng chục người ăn mặc lịch sự lao vào phá xe, biểu đồ người hùa theo tăng vọt"
+    },
+    {
+      "id": "b06a_domino",
+      "chapter": "c1",
+      "type": "abstract",
+      "line": "Các nhà tâm lý gọi đó là Hiệu ứng Cửa sổ vỡ.",
+      "start_word": "Các",
+      "end_word": "vỡ.",
+      "location": "psychology_studio",
+      "time": "1982",
+      "must_show": [
+        {"tag": "domino_chain", "min_count": 1, "state": "falling"},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Hàng quân DominoChain3D bắt đầu đổ dây chuyền cạnh pvm_host chỉ tay giới thiệu",
+      "shot": "MS",
+      "camera": "MS lia nhẹ theo hàng domino đang đổ dây chuyền",
+      "forbidden": ["trash_pile"],
+      "muted_meaning": "Một quân domino đổ bắt đầu phản ứng dây chuyền"
+    },
+    {
+      "id": "b06b_domino",
+      "chapter": "c1",
+      "type": "abstract",
+      "line": "Một vết nứt nhỏ bị bỏ mặc sẽ gửi tín hiệu rằng chẳng ai quan tâm.",
+      "start_word": "Một",
+      "end_word": "tâm.",
+      "location": "psychology_studio",
+      "time": "1982",
+      "must_show": [
+        {"tag": "domino_chain", "min_count": 1, "state": "falling"},
+        {"tag": "pvm_host", "min_count": 1}
+      ],
+      "action": "Toàn bộ hàng quân DominoChain3D đổ rạp nối tiếp nhau cạnh pvm_host",
+      "shot": "MS",
+      "camera": "MS lia nhẹ theo hàng domino đang đổ dây chuyền",
+      "forbidden": ["trash_pile"],
+      "muted_meaning": "Cả hàng domino đổ rạp minh họa phản ứng dây chuyền tâm lý"
+    },
+    {
+      "id": "b07_vn_alley",
+      "chapter": "c1",
+      "type": "place",
+      "line": "Ngay tại con ngõ sạch đẹp ở Việt Nam, chỉ cần một túi rác vứt bừa buổi sáng, đến tối sẽ mọc lên cả một bãi rác khổng lồ.",
+      "start_word": "Ngay",
+      "end_word": "lồ.",
+      "location": "vn_alley_dirty",
+      "time": "2026 Chiều",
+      "must_show": [
+        {"tag": "vn_alley", "min_count": 1, "state": "littered"},
+        {"tag": "trash_pile", "min_count": 1, "state": "growing"},
+        {"tag": "crowd", "min_count": 4}
+      ],
+      "action": "Trước cổng NGÕ 42 Việt Nam, từ một túi rác nhỏ mọc lên cả đống túi rác chất cao khiến hàng xóm nhăn mặt chỉ trỏ",
+      "shot": "WS",
+      "camera": "WS toàn cảnh con ngõ Việt Nam có biển NGÕ 42 và đống túi rác",
+      "forbidden": ["domino_chain"],
+      "muted_meaning": "Một con ngõ Việt Nam sạch sẽ bị biến thành bãi rác lớn chỉ vì túi rác vứt bừa đầu ngõ"
+    },
+    {
+      "id": "b08_outro",
+      "chapter": "c1",
+      "type": "reaction",
+      "line": "Ở khu bạn sống đã từng có ô kính vỡ nào như thế chưa? Kể cho tôi và mọi người nghe ở bình luận nhé!",
+      "start_word": "Ở",
+      "end_word": "nhé!",
+      "location": "vn_alley_clean",
+      "time": "2026 Sáng",
+      "must_show": [
+        {"tag": "pvm_host", "min_count": 1},
+        {"tag": "vn_alley", "min_count": 1, "state": "clean"}
+      ],
+      "action": "pvm_host đứng trước con ngõ NGÕ 42 sạch tinh tươm, vẫy tay mỉm cười chào khán giả",
+      "shot": "MCU",
+      "camera": "MCU gần pvm_host trên nền con ngõ sạch đẹp",
+      "forbidden": ["trash_pile"],
+      "muted_meaning": "Người dẫn chuyện mỉm cười chào khán giả trước con ngõ Việt Nam đã sạch bóng rác"
+    }
+  ]
+}

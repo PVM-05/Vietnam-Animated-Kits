@@ -1,0 +1,65 @@
+{
+  "id": "v2_s02_broken_window",
+  "title": "Chỉ 1 ô kính xe bị đập vỡ đã biến cả khu phố nhà giàu thành ổ cướp thế nào?",
+  "bgm": "deep_psych",
+  "sfx": [
+    {"at_shot": "b01_hook", "offset": 0.15, "sfx": "boom", "vol": 0.65},
+    {"at_shot": "b01_hook", "offset": 1.6, "sfx": "shock", "vol": 0.50},
+    {"at_shot": "b02_experiment", "offset": 0.1, "sfx": "whoosh", "vol": 0.45},
+    {"at_shot": "b02_experiment", "offset": 2.4, "sfx": "pop", "vol": 0.50},
+    {"at_shot": "b03_newspaper", "offset": 0.15, "sfx": "whoosh", "vol": 0.45},
+    {"at_shot": "b03_newspaper", "offset": 1.8, "sfx": "ding", "vol": 0.55},
+    {"at_shot": "b04_smash_turn", "offset": 0.1, "sfx": "whoosh", "vol": 0.45},
+    {"at_shot": "b04_smash_turn", "offset": 1.1, "sfx": "boom", "vol": 0.70},
+    {"at_shot": "b05_crowd_loot", "offset": 0.15, "sfx": "shock", "vol": 0.55},
+    {"at_shot": "b05_crowd_loot", "offset": 2.3, "sfx": "pop", "vol": 0.50},
+    {"at_shot": "b06_domino", "offset": 0.1, "sfx": "whoosh", "vol": 0.45},
+    {"at_shot": "b06_domino", "offset": 1.5, "sfx": "ding", "vol": 0.55},
+    {"at_shot": "b07_vn_alley", "offset": 0.1, "sfx": "whoosh", "vol": 0.45},
+    {"at_shot": "b07_vn_alley", "offset": 2.0, "sfx": "pop", "vol": 0.50},
+    {"at_shot": "b08_outro", "offset": 0.1, "sfx": "whoosh", "vol": 0.45},
+    {"at_shot": "b08_outro", "offset": 1.8, "sfx": "bell", "vol": 0.50}
+  ],
+  "lines": [
+    {
+      "shot": "b01_hook",
+      "mood": "hook",
+      "caption": "Một chiếc ô tô đậu ở khu phố giàu | suốt cả tuần không ai dám đụng. | Nhưng chỉ sau một nhát búa đập kính, | chính người mặc vest lại lao vào tháo sạch nó!"
+    },
+    {
+      "shot": "b02_experiment",
+      "mood": "normal",
+      "caption": "Năm <<1969>>, giáo sư [[Philip Zimbardo]] | đặt hai chiếc xe không biển số | ở khu phức tạp {{Bronx}} | và khu nhà giàu {{Palo Alto}}."
+    },
+    {
+      "shot": "b03_newspaper",
+      "mood": "suspense",
+      "caption": "Chiếc xe ở {{Bronx}} bị tháo sạch | chỉ sau <<24 giờ>>. | Còn chiếc ở khu giàu | đứng nguyên vẹn suốt <<7 ngày>> không một vết xước."
+    },
+    {
+      "shot": "b04_smash_turn",
+      "mood": "tense",
+      "caption": "Thế là giáo sư [[Zimbardo]] | cầm búa tự tay đập vỡ | đúng một ô kính xe. | Và cú lật đáng sợ bắt đầu!"
+    },
+    {
+      "shot": "b05_crowd_loot",
+      "mood": "hook",
+      "caption": "Chỉ vài giờ sau, | hàng chục người đi đường ăn mặc lịch sự | đua nhau đập phá, tháo lốp | biến chiếc xe thành đống sắt vụn!"
+    },
+    {
+      "shot": "b06_domino",
+      "mood": "calm",
+      "caption": "Các nhà tâm lý gọi đó là | <<Hiệu ứng Cửa sổ vỡ>>. | Một vết nứt nhỏ bị bỏ mặc | sẽ gửi tín hiệu rằng chẳng ai quan tâm."
+    },
+    {
+      "shot": "b07_vn_alley",
+      "mood": "suspense",
+      "caption": "Ngay tại con ngõ sạch đẹp ở {{Việt Nam}}, | chỉ cần một túi rác vứt bừa buổi sáng, | đến tối sẽ mọc lên | cả một bãi rác khổng lồ."
+    },
+    {
+      "shot": "b08_outro",
+      "mood": "punchline",
+      "caption": "Ở khu bạn sống đã từng có | ô kính vỡ nào như thế chưa? | Kể cho tôi và mọi người nghe | ở bình luận nhé!"
+    }
+  ]
+}
