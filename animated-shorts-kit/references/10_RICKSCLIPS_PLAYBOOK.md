@@ -119,22 +119,33 @@
    - **Tạo tương phản hình khối tức thì** giữa các nhân vật cùng khung (gầy – béo – đô con – đội mũ khác nghề) + trang phục/đạo cụ đặc trưng thời đại.
    - **Ưu tiên tư thế rõ ràng, đọc hiểu trong 0,5 giây** (đứng chỉ tay, ngồi nghiêng `side-profile` trên ghế nhìn ống nhòm, ngồi xổm bịt tai né đạn, hai người kéo cưa nhún nhịp) và **cắt cảnh thông minh** thay vì cố diễn các động tác rối mắt.
    - **Che khuất chiều sâu 3D thật (Spatial Occlusion):** Nhân vật 2D ngồi hẳn bên trong ghế/khung cửa xe 3D, đứng sau bao cát/bàn/lan can 3D.
-3. **Nhịp Dựng, 6 Chiêu Camera Ricks Clips & Khung Kể Chuyện 6 Nhịp:**
-   - **Khung Kể Chuyện 6 Nhịp Bắt Buộc (Tiểu phẩm 60s — CẤM đọc tài liệu trình tự năm!):**
-     1. `0–3s` **In Media Res Hook:** Ném thẳng vào hành động phi lý/kỳ quặc nhất — KHÔNG mở bằng *"Năm 19XX..."*.
-     2. `3–6s` **Cầu nối `"Chuyện là..."` (`You see...`):** Cắt sang bối cảnh 3D khác để tua ngược bối cảnh.
-     3. `6–25s` **Thoại cà khịa Ping-Pong (2–3 câu 4–10 từ):** Nhân vật phản diện/sếp chế giễu kiểu deadpan + nhân vật chính đáp tỉnh bơ, cắt **Shot/Reverse-Shot 0-frame** (`shot_reverse_shot`).
-     4. `25–35s` **Cảnh Ẩn dụ Đời thường 5 giây:** Cắt sang 1 bối cảnh 3D sáng, tối giản riêng biệt giải thích cơ chế vật lý/mánh lừa trong 1 câu dễ hiểu tức thì.
-     5. `35–55s` **3 Nhịp Leo Thang + Cú Lật Kèo:** Đẩy mâu thuẫn lên đỉnh rồi bẻ lái khiến kẻ chế giễu đứng hình (`whip_zoom_punch` + `shock` + `Speed-Lines` + `apply_trauma_shake`).
-     6. `55–62s` **Hard Punchline Cutoff:** 1 câu chốt mỉa mai/bất ngờ rồi **cắt đen lập tức** (ZERO bài học giáo điều, ZERO CTA sáo rỗng).
-   - **6 Chiêu Camera Chuẩn (có sẵn trong `MultiSceneDirector` ở `code/blender/parts/scene_director.py`):**
-     - `whip_zoom_punch()` — Giật zoom `28mm → 62mm` trong 4–6 frame có overshoot + Dutch tilt + trauma shake cho cú twist/punchline.
-     - `orbit_arc()` — Quay vòng cung 3D thật `20°–45°` tạo parallax tiền cảnh mạnh.
-     - `low_hero_push()` — Góc thấp sát đất (`z=0.35m`, `22mm`) lao nhanh tới chủ thể.
-     - `shot_reverse_shot()` — Cắt Ping-Pong 0-frame `46mm` giữa 2 nhân vật đang cà khịa nhau.
-     - `cutaway_dive()` — Lao ống kính xuyên vào vật thể/mặt cắt 3D.
-     - `apply_trauma_shake()` — Rung chấn tắt dần theo hàm mũ cho va chạm/nổ/hét.
-   - **Nhịp cắt gắt:** **18–24 shot / 60 giây** (trung bình **1,8–3,2 giây/shot**), KHÔNG giữ 1 góc máy quá 3,5 giây; mỗi cú cắt có SFX *whoosh / pop / foley hit* đồng bộ đúng frame.
+3. **Nhịp Dựng, Ngữ Pháp Camera Đo Thật (`03_CAMERA_GRAMMAR.md`) & 2 Chế Độ Kể Chuyện:**
+   - **Ngữ pháp dựng & camera thống nhất (Đo trực tiếp trên 3 siêu hit 17M–36M của Ricks Clips — áp dụng cho cả 2 chế độ):**
+     - **Độ dài shot trung bình ~4,2 giây (`14–16 shot / 60s`), CHỈ ~1–2 cú cắt cứng (`hard cut`) đắt giá cả video!**
+     - **Chuyển cảnh mặc định là `cross-dissolve` 3–6 frame (`0,10–0,20s`)** khi đổi bối cảnh/thời gian (qua `encode_shots_with_dissolve()` trong `scene_director.py`), tuyệt đối không cắt cứng giật cục mỗi 1,5 giây!
+     - **Camera bay liên tục 77% thời lượng (trôi nhẹ 97% thời lượng):** Trong mỗi shot 4,2s, **1 camera duy nhất lướt từ chủ thể này sang chủ thể khác mỗi ~2,2s** (`53%` push-in, `22%` pull-back reveal, `13%` tilt, `12%` arc/pan) — dùng đường cong tốc độ **đỉnh vận tốc ở 40% (`ricks_ease_40`)**, khởi động mềm ~0,3s, đáp êm đúng danh từ/động từ quan trọng + bật `Motion Blur` thật khi whip nhanh.
+     - **Khóa 1 nhánh duy nhất:** Dồn 100% lực vào **Blender 5.3.1 EEVEE** (`scene_director.py`, `ricks_vfx.py`, `stickman_rig.mjs`).
+   - **Chế độ 1 — `WITTY_RICKS` (Khoa học, Nghịch lý kỹ thuật, Lỗ hổng luật pháp, Chuyện kỳ lạ có thật):**
+     - **6 nhịp tiểu phẩm (56–66s · 14–16 shot ~4,0s/shot, đổi chủ thể mỗi ~2,2s bằng camera bay liên tục):**
+       1. `0–3s` **In Media Res Hook:** Ném thẳng vào hành động phi lý/kỳ quặc nhất — KHÔNG mở bằng *"Năm 19XX..."*.
+       2. `3–6s` **Cầu nối `"Chuyện là..."` (`You see...`):** Cross-dissolve 4 frame sang bối cảnh 3D khác để tua ngược bối cảnh.
+       3. `6–25s` **Thoại cà khịa (2–3 câu 4–10 từ):** Nhân vật phản diện/sếp chế giễu kiểu deadpan + nhân vật chính đáp tỉnh bơ — dùng **1 cú máy bay liên tục (`travel_subject_to_subject`: pull-back → arc → push-in)** lướt giữa 2 nhân vật thay vì cắt cứng liên hồi.
+       4. `25–35s` **Cảnh Ẩn dụ Đời thường 5 giây:** Cross-dissolve 4 frame sang 1 bối cảnh 3D sáng, tối giản riêng biệt giải thích cơ chế vật lý/mánh lừa trong 1 câu dễ hiểu tức thì.
+       5. `35–55s` **3 Nhịp Leo Thang + Cú Lật Kèo:** Đẩy mâu thuẫn lên đỉnh rồi bẻ lái khiến kẻ chế giễu đứng hình (`whip_zoom_punch` hoặc **1 cú hard cut đắt giá duy nhất** + `shock` + `apply_trauma_shake`).
+       6. `55–62s` **Hard Punchline Cutoff:** 1 câu chốt mỉa mai/bất ngờ rồi **cắt đen lập tức** (ZERO bài học giáo điều, ZERO CTA sáo rỗng).
+   - **Chế độ 2 — `CINEMATIC_HISTORY` (Lịch sử Bi tráng, Anh hùng dân tộc, Chiến tranh, Sự kiện trang nghiêm):**
+     - **CẤM tuyệt đối** thoại cà khịa, meme, `Speed-Lines` anime hài hay cắt cụt kiểu tấu hài! Giữ trọn đồ họa 3D PBR + 2D Look Toon + ngữ pháp camera liền mạch (`12–15 shot/60s · ~4,0–4,8s/shot`, chuyển cảnh `cross-dissolve 5–6 frame`):
+       1. `0–4s` **Hook Không khí & Khốc liệt (In Media Res trang nghiêm):** Vào thẳng đêm mưa/chiến trường bằng `low_hero_push` + âm thanh hiện trường thực (tiếng mưa, xích sắt, pháo xa) — không đọc tiểu sử khô khan.
+       2. `4–12s` **Nghịch cảnh & Chiều sâu 3D:** `orbit_arc` chậm rãi cho thấy địa hình hiểm trở (vách núi, vực sâu, quy mô thật).
+       3. `12–28s` **Khẩu lệnh / Lời thề Lịch sử thật:** `travel_subject_to_subject` trang nghiêm cho lời hô/quyết định thật của nhân vật + ánh mắt quyết tâm (`strain`/`sacrifice`).
+       4. `28–38s` **Biến cố Dồn dập:** Tăng tốc độ bay camera + `apply_trauma_shake` + góc nghiêng Dutch tilt ở khoảnh khắc hiểm nguy (đứt dây, pháo sáng, máy bay địch).
+       5. `38–52s` **Cao trào Hy sinh (Slow-Push tĩnh lặng):** Camera tiến chậm êm (`ricks_ease_40`), nhạc lắng xuống dây/kèn trầm, đặc tả gương mặt kiên định (`sacrifice`) và đồng đội tiếc thương (`grief`).
+       6. `52–60s` **Dư âm Lịch sử (Hold 1,5–2s + Fade chậm):** Câu kết lắng đọng (trích thơ/dấu mốc lịch sử) giữ khung hình đủ lâu để người xem xúc động, tuyệt đối không cắt giật cục.
+   - **Bộ hàm Camera & Chuyển cảnh Chuẩn (`code/blender/parts/scene_director.py`):**
+     - `ricks_ease_40(u)` — Đường cong tốc độ đo thật (khởi động mềm ~0,3s → đỉnh tốc độ tại 40% → đáp êm, không tuyến tính, không phanh gấp).
+     - `travel_subject_to_subject()` — 1 camera bay cong liên tục từ chủ thể A sang chủ thể B (push-in / pull-back reveal / arc) KHÔNG cần cắt cứng.
+     - `encode_shots_with_dissolve()` — Ghép FFmpeg tự động chèn `cross-dissolve` 4 frame (`0,133s`) giữa các shot đổi cảnh và giữ `hard cut` chỉ ở 1–2 điểm chốt.
+     - `whip_zoom_punch()`, `orbit_arc()`, `low_hero_push()`, `cutaway_dive()`, `apply_trauma_shake()` + `enable_ricks_motion_blur()`.
    - **Phụ đề 1–3 từ (`code/tools/gen_ricks_captions.py`):** Chữ trắng `Be Vietnam Pro Black` + viền đen dày, không hộp nền, bật đồng bộ chính xác từng từ (không chồng timing), đặt 1/3 dưới màn hình (`MarginV=420`), nhiều nhịp chốt chỉ hiện đúng **1 từ đắt giá**.
    - **Thumbnail tự nhiên:** Chọn đúng 1 frame 9:16 đẹp nhất có **1–2 từ phụ đề** + **1 đạo cụ 3D gây tò mò ngay tâm điểm**.
-   - **Âm thanh đa lớp (`-14 LUFS`):** Giọng OmniVoice biến hoá sắc thái (`hook`, `mocking`, `whisper`, `amazed`, `climactic`, `punchline`) + Foley SFX CC0 thật khớp từng hành động (tự động tìm qua `code/tools/fetch_cc0_sfx.py`) + BGM đẩy dần ở cao trào.
+   - **Âm thanh đa lớp (`-14 LUFS`):** **DUY NHẤT 1 giọng kể deadpan đồng nhất từ đầu đến cuối** (chỉ biến hoá sắc thái/nhịp `hook`, `mocking`, `whisper`, `amazed`, `climactic`, `punchline` — KHÔNG đổi sang giọng AI thứ 2 cho lời thoại nhân vật, đúng chuẩn 100% Rick's Clips!) + Foley SFX CC0 thật khớp từng hành động (tự động tìm qua `code/tools/fetch_cc0_sfx.py`) + 1 nền BGM trầm đẩy nhẹ ở cao trào.

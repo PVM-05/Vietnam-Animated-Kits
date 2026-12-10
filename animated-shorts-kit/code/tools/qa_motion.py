@@ -165,7 +165,7 @@ def analyze_motion(path: str, mode: str = "auto") -> dict:
             ("dead_frames_pct", "<=", 4.5),
             ("longest_dead_s", "<=", 0.7),
             ("avg_moving_area_pct", ">=", 30.0),
-            ("comp_change_every_s", "<=", 2.8),
+            ("comp_change_every_s", "<=", 4.5),  # aligned to 03_CAMERA_GRAMMAR.md (~4.2s shot + continuous camera moves)
         ]
 
     checks = []

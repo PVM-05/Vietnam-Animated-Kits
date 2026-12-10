@@ -63,35 +63,38 @@ function solve2BoneIK(rx, ry, tx, ty, L1, L2, bendDir) {
   return { jx, jy, ex: rx + dx, ey: ry + dy };
 }
 
-// Arm target presets relative to torso center (cx, cy) — anatomically natural outward/downward elbow bend!
+// Arm target presets relative to torso center (cx, cy) — relaxed natural Rick's Clips proportions!
+// Note: in Canvas (+Y down): for hanging arms (baseAng ~ +pi/2), bend=+1 bows LEFT (-X), bend=-1 bows RIGHT (+X).
+// For right-reaching arms (baseAng ~ 0), bend=+1 drops elbow DOWN (+Y, gravity!).
+// For left-reaching arms (baseAng ~ pi), bend=-1 drops elbow DOWN (+Y, gravity!).
 const ARM_TARGETS = {
-  side_L:       { x: -165, y:  245, bend:  1 },
-  side_R:       { x:  165, y:  245, bend: -1 },
-  hip_L:        { x: -125, y:  145, bend:  1 },
-  hip_R:        { x:  125, y:  145, bend: -1 },
-  point_L:      { x: -380, y:  -65, bend: -1 },
-  point_R:      { x:  380, y:  -65, bend:  1 },
-  raise_L:      { x: -245, y: -210, bend: -1 },
-  raise_R:      { x:  245, y: -210, bend:  1 },
-  binoculars_L: { x:  -58, y: -335, bend: -1 },
-  binoculars_R: { x:   58, y: -335, bend:  1 },
-  gesture_L:    { x: -265, y:   45, bend: -1 },
-  gesture_R:    { x:  265, y:   45, bend:  1 },
-  cane_L:       { x: -190, y:  175, bend:  1 },
-  cane_R:       { x:  190, y:  175, bend: -1 },
-  panic_L:      { x: -235, y: -225, bend: -1 },
-  panic_R:      { x:  235, y: -225, bend:  1 },
-  pull_L:       { x: -245, y:   10, bend: -1 },
-  pull_R:       { x:  195, y:   65, bend:  1 },
-  steer_L:      { x: -260, y:   85, bend:  1 },
-  steer_R:      { x:  260, y:   85, bend: -1 },
-  salute_R:     { x:  135, y: -395, bend:  1 },
-  flail_L:      { x: -340, y: -220, bend: -1 },
-  flail_R:      { x:  350, y: -180, bend:  1 },
-  hug_L:        { x: -290, y: -120, bend: -1 },
-  hug_R:        { x:  290, y: -120, bend:  1 },
-  duck_L:       { x: -165, y: -265, bend: -1 },
-  duck_R:       { x:  165, y: -265, bend:  1 },
+  side_L:       { x: -165, y:  215, bend:  1, soft: 0.42 },
+  side_R:       { x:  165, y:  215, bend: -1, soft: 0.42 },
+  hip_L:        { x: -158, y:  195, bend:  1, soft: 0.55 },
+  hip_R:        { x:  158, y:  195, bend: -1, soft: 0.55 },
+  point_L:      { x: -325, y:  -25, bend: -1, soft: 0.65 },
+  point_R:      { x:  325, y:  -25, bend:  1, soft: 0.65 },
+  raise_L:      { x: -235, y: -165, bend: -1, soft: 0.68 },
+  raise_R:      { x:  235, y: -165, bend:  1, soft: 0.68 },
+  binoculars_L: { x:  -58, y: -335, bend: -1, soft: 0.72 },
+  binoculars_R: { x:   58, y: -335, bend:  1, soft: 0.72 },
+  gesture_L:    { x: -245, y:   75, bend:  1, soft: 0.55 },
+  gesture_R:    { x:  245, y:   75, bend: -1, soft: 0.55 },
+  cane_L:       { x: -188, y:  185, bend:  1, soft: 0.48 },
+  cane_R:       { x:  188, y:  185, bend: -1, soft: 0.48 },
+  panic_L:      { x: -225, y: -205, bend: -1, soft: 0.72 },
+  panic_R:      { x:  225, y: -205, bend:  1, soft: 0.72 },
+  pull_L:       { x: -235, y:   25, bend: -1, soft: 0.65 },
+  pull_R:       { x:  195, y:   65, bend:  1, soft: 0.65 },
+  steer_L:      { x: -245, y:   85, bend:  1, soft: 0.60 },
+  steer_R:      { x:  245, y:   85, bend: -1, soft: 0.60 },
+  salute_R:     { x:  135, y: -375, bend:  1, soft: 0.75 },
+  flail_L:      { x: -310, y: -190, bend: -1, soft: 0.70 },
+  flail_R:      { x:  320, y: -160, bend:  1, soft: 0.70 },
+  hug_L:        { x: -270, y: -100, bend: -1, soft: 0.65 },
+  hug_R:        { x:  270, y: -100, bend:  1, soft: 0.65 },
+  duck_L:       { x: -165, y: -255, bend: -1, soft: 0.72 },
+  duck_R:       { x:  165, y: -255, bend:  1, soft: 0.72 },
 };
 
 function sampleArm(keyframes, t, side) {
@@ -107,7 +110,7 @@ function sampleArm(keyframes, t, side) {
       const pB = ARM_TARGETS[b.pose + '_' + side] || ARM_TARGETS[defKey];
       const transDur = Math.min(b.dur || 0.24, b.t - a.t);
       const u = easeOutBack((t - (b.t - transDur)) / Math.max(0.001, transDur));
-      return { x: lerp(pA.x, pB.x, u), y: lerp(pA.y, pB.y, u), bend: pB.bend };
+      return { x: lerp(pA.x, pB.x, u), y: lerp(pA.y, pB.y, u), bend: pB.bend, soft: lerp(pA.soft || 0.6, pB.soft || 0.6, u) };
     }
   }
   return ARM_TARGETS[defKey];
@@ -200,9 +203,10 @@ function drawBinoculars(cx, cy) {
   ctx.restore();
 }
 
-function drawTorso(cx, cy, costume) {
+function drawTorso(cx, cy, costume, bw=1.0) {
   ctx.save();
   ctx.translate(cx, cy);
+  ctx.scale(bw, 1.0);
   const tp = new Path2D();
   tp.moveTo(-112, -165);
   tp.bezierCurveTo(-162, -55, -172, 145, -110, 195);
@@ -211,7 +215,29 @@ function drawTorso(cx, cy, costume) {
   tp.closePath();
 
   ctx.save(); ctx.clip(tp);
-  if (costume === 'ww1_soldier') {
+  if (costume === 'ww1_german') {
+    // WWI German Feldgrau tunic + black belt + steel buckle + double ammo pouches (matches uvpU0esVoKc!)
+    const g = ctx.createLinearGradient(-150, -160, 150, 210);
+    g.addColorStop(0, '#787e74'); g.addColorStop(0.55, '#596056'); g.addColorStop(1, '#3b4039');
+    ctx.fillStyle = g; ctx.fill(tp);
+    ctx.strokeStyle = '#2d312b'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(0, -160); ctx.lineTo(0, 195); ctx.stroke();
+    // Collar + brass buttons
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = '#a8a696'; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, -105 + i * 48, 8, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+    // Lower skirt pockets
+    ctx.fillStyle = '#4f554c'; ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(-108, 132, 68, 46, 5); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(  40, 132, 68, 46, 5); ctx.fill(); ctx.stroke();
+    // Black leather waist belt + triple ammo pouches + square silver buckle
+    ctx.fillStyle = '#222024'; ctx.fillRect(-175, 86, 350, 34);
+    ctx.fillStyle = '#332f34'; ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    ctx.fillRect(-115, 76, 62, 46); ctx.strokeRect(-115, 76, 62, 46);
+    ctx.fillRect(  53, 76, 62, 46); ctx.strokeRect(  53, 76, 62, 46);
+    ctx.fillStyle = '#b4b8bc'; ctx.fillRect(-24, 82, 48, 40); ctx.strokeRect(-24, 82, 48, 40);
+  } else if (costume === 'ww1_soldier') {
     // Khaki olive-drab WWI trench wool tunic + Sam Browne leather belt & pockets
     const g = ctx.createLinearGradient(-150, -160, 150, 210);
     g.addColorStop(0, '#7d7552'); g.addColorStop(0.55, '#625b3e'); g.addColorStop(1, '#443f29');
@@ -274,7 +300,7 @@ function drawTorso(cx, cy, costume) {
     ctx.fillStyle = g; ctx.fill(tp);
   }
   ctx.restore();
-  ctx.strokeStyle = INK; ctx.lineWidth = 20; ctx.stroke(tp);
+  ctx.strokeStyle = INK; ctx.lineWidth = 20 / Math.sqrt(Math.max(0.5, bw)); ctx.stroke(tp);
   ctx.restore();
 }
 
@@ -283,11 +309,14 @@ function drawHead(cx, cy, tilt, expr, mouth, blink, costume, headShade='#e7e1ef'
   ctx.translate(cx, cy);
   ctx.rotate(tilt);
 
-  const rx = 182, ry = 168;
+  // Soft rounded Rick's Clips egg/potato oval (H/W ~ 0.93, smooth rounded chin - ZERO sharp V-point!)
+  const rx = 186, ry = 172;
   const hp = new Path2D();
   hp.moveTo(0, -ry);
-  hp.bezierCurveTo(rx*1.06, -ry, rx*1.05, ry*0.66, 0, ry);
-  hp.bezierCurveTo(-rx*1.05, ry*0.66, -rx*1.06, -ry, 0, -ry);
+  hp.bezierCurveTo( rx * 0.64, -ry,  rx * 1.02, -ry * 0.56,  rx * 1.00,  0);
+  hp.bezierCurveTo( rx * 0.98,  ry * 0.60,  rx * 0.58,  ry * 1.00,  0,  ry);
+  hp.bezierCurveTo(-rx * 0.58,  ry * 1.00, -rx * 0.98,  ry * 0.60, -rx * 1.00,  0);
+  hp.bezierCurveTo(-rx * 1.02, -ry * 0.56, -rx * 0.64, -ry,  0, -ry);
   hp.closePath();
 
   ctx.save(); ctx.clip(hp);
@@ -446,8 +475,27 @@ function drawHead(cx, cy, tilt, expr, mouth, blink, costume, headShade='#e7e1ef'
     ctx.beginPath(); ctx.moveTo(-26, my + 4); ctx.quadraticCurveTo(0, my - 4, 26, my + 4); ctx.stroke();
   }
 
-  // WWI Brodie Doughboy Steel Helmet (iconic wide brim!)
-  if (costume === 'ww1_soldier') {
+  // WWI Helmets
+  if (costume === 'ww1_german') {
+    // Iconic WWI German Stahlhelm w/ sloping ear-flaps & side lug rivet (matches uvpU0esVoKc!)
+    const h = new Path2D();
+    h.moveTo(-208, -22);
+    h.bezierCurveTo(-194, -108, -178, -242, 0, -242);
+    h.bezierCurveTo( 178, -242,  194, -108, 212, -16);
+    h.lineTo(174, -4);
+    h.bezierCurveTo( 152, -52,  125, -92, 0, -96);
+    h.bezierCurveTo(-125, -92, -152, -52, -174, -4);
+    h.closePath();
+    const hg = ctx.createLinearGradient(-170, -240, 170, -20);
+    hg.addColorStop(0, '#858a82'); hg.addColorStop(0.55, '#5b6058'); hg.addColorStop(1, '#393d37');
+    ctx.fillStyle = hg; ctx.fill(h);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath(); ctx.ellipse(-58, -172, 54, 18, -0.3, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 14; ctx.stroke(h);
+    // Side ventilation lug rivet
+    ctx.fillStyle = '#484d46'; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(146, -98, 12, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  } else if (costume === 'ww1_soldier') {
     const dome = new Path2D();
     dome.moveTo(-175, -95);
     dome.bezierCurveTo(-168, -240, 168, -240, 175, -95);
@@ -604,8 +652,9 @@ window.renderRigFrame = (frameIdx, fps, spec) => {
   ctx.translate(-600, -1080);
 
   const cx = 600 + bodyShiftX, cy = 775 + bobY;
-  const hipLX = cx - 54, hipLY = cy + 195;
-  const hipRX = cx + 54, hipRY = cy + 195;
+  const bw = spec.bodyWidth || 1.0;
+  const hipLX = cx - 54 * bw, hipLY = cy + 195;
+  const hipRX = cx + 54 * bw, hipRY = cy + 195;
   const costume = spec.costume || 'ww1_soldier';
 
   // 1. Solve & Draw 2-Bone IK Legs (+ puttees & rubber sandals for 1954 VN soldier!)
@@ -622,26 +671,36 @@ window.renderRigFrame = (frameIdx, fps, spec) => {
   drawShoe(legL.ex, legL.ey, footLAng, costume);
   drawShoe(legR.ex, legR.ey, footRAng, costume);
 
-  // 2. Compute Smoothly Interpolated 2-Bone Arm Targets (+ rhythmic heave pull stroke!)
-  const shLX = cx - 118, shLY = cy - 112;
-  const shRX = cx + 118, shRY = cy - 112;
+  // 2. Compute Smoothly Interpolated 2-Bone Arm Targets (natural upper-shoulder drape, scaled cleanly with bodyWidth!)
+  const shLX = cx - 108 * bw, shLY = cy - 132;
+  const shRX = cx + 108 * bw, shRY = cy - 132;
   let tgtL = sampleArm(spec.leftArm, t, 'L');
   let tgtR = sampleArm(spec.rightArm, t, 'R');
+  // Keep resting/hanging arms outside the torso width even on chunky barrel bodies!
+  const outShiftL = tgtL.x < -100 ? (bw - 1.0) * -45 : 0;
+  const outShiftR = tgtR.x >  100 ? (bw - 1.0) *  45 : 0;
+  tgtL = { x: tgtL.x + outShiftL, y: tgtL.y, bend: tgtL.bend, soft: tgtL.soft || 0.6 };
+  tgtR = { x: tgtR.x + outShiftR, y: tgtR.y, bend: tgtR.bend, soft: tgtR.soft || 0.6 };
   if (action === 'walk') {
     const sw = Math.sin(t * 7.5) * 65;
-    tgtL = { x: tgtL.x + sw, y: tgtL.y - Math.abs(sw) * 0.2, bend: tgtL.bend };
-    tgtR = { x: tgtR.x - sw, y: tgtR.y - Math.abs(sw) * 0.2, bend: tgtR.bend };
+    tgtL = { x: tgtL.x + sw, y: tgtL.y - Math.abs(sw) * 0.2, bend: tgtL.bend, soft: tgtL.soft };
+    tgtR = { x: tgtR.x - sw, y: tgtR.y - Math.abs(sw) * 0.2, bend: tgtR.bend, soft: tgtR.soft };
   } else if (action === 'pull' || action === 'pull_heavy') {
     // Arms reach forward to grab rope then yank back to chest rhythmically!
     const tug = Math.sin(t * 3.8);
-    tgtL = { x: 165 - tug * 125, y: -30 + tug * 45, bend: 1 };
-    tgtR = { x: 255 - tug * 125, y:  15 + tug * 40, bend: 1 };
+    tgtL = { x: 165 - tug * 125, y: -30 + tug * 45, bend: 1, soft: 0.7 };
+    tgtR = { x: 255 - tug * 125, y:  15 + tug * 40, bend: 1, soft: 0.7 };
   }
-  const armL = solve2BoneIK(shLX, shLY, cx + tgtL.x, cy + tgtL.y, 205, 195, tgtL.bend);
-  const armR = solve2BoneIK(shRX, shRY, cx + tgtR.x, cy + tgtR.y, 205, 195, tgtR.bend);
+  const armL = solve2BoneIK(shLX, shLY, cx + tgtL.x, cy + tgtL.y, 182, 174, tgtL.bend);
+  const armR = solve2BoneIK(shRX, shRY, cx + tgtR.x, cy + tgtR.y, 182, 174, tgtR.bend);
+  // Soften elbow bend cleanly toward midpoint so arms hang naturally like Rick's Clips (never over-curled!)
+  const midLX = (shLX + armL.ex) * 0.5, midLY = (shLY + armL.ey) * 0.5;
+  const midRX = (shRX + armR.ex) * 0.5, midRY = (shRY + armR.ey) * 0.5;
+  armL.jx = lerp(midLX, armL.jx, tgtL.soft); armL.jy = lerp(midLY, armL.jy, tgtL.soft);
+  armR.jx = lerp(midRX, armR.jx, tgtR.soft); armR.jy = lerp(midRY, armR.jy, tgtR.soft);
 
   // 3. Draw Torso & Head
-  drawTorso(cx, cy, costume);
+  drawTorso(cx, cy, costume, bw);
   const blink = (expr !== 'sacrifice') && ((frameIdx % 96) >= 93);
   const mouth = (spec.mouths && spec.mouths[frameIdx]) ? spec.mouths[frameIdx] : 'closed';
   const hShade = sampleState(spec.headShades, t, spec.headShade || '#e7e1ef');

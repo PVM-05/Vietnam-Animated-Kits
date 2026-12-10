@@ -1,0 +1,74 @@
+{
+  "id": "s06_fake_tree",
+  "title": "Cái cây kỳ lạ nhất Thế chiến thứ nhất",
+  "bgm": "mystery",
+  "sfx": [
+    { "at_shot": "s1_hook_trench", "offset": 0.15, "sfx": "whoosh", "vol": 0.35 },
+    { "at_shot": "s2_mock_officer", "offset": 0.10, "sfx": "pop", "vol": 0.32 },
+    { "at_shot": "s4_cutaway_steel", "offset": 0.25, "sfx": "ding", "vol": 0.38 },
+    { "at_shot": "s5_night_swap", "offset": 0.20, "sfx": "whoosh", "vol": 0.35 },
+    { "at_shot": "s7_sunset_payoff", "offset": 0.20, "sfx": "shock", "vol": 0.45 }
+  ],
+  "lines": [
+    {
+      "shot": "s1_hook_trench",
+      "mood": "hook",
+      "caption": "Anh ta bò ra giữa bãi chiến trường | chỉ để đo kích thước | một gốc cây cụt chết khô."
+    },
+    {
+      "shot": "s2_mock_officer",
+      "mood": "mocking",
+      "caption": "Cậu bị điên à? | Đang đánh nhau chứ có phải đi làm mộc đâu!"
+    },
+    {
+      "shot": "s2_mock_officer",
+      "mood": "normal",
+      "caption": "Nhưng viên chỉ huy không hề biết, | cái cây khô đó sắp nhìn thấu | toàn bộ phòng tuyến quân địch."
+    },
+    {
+      "shot": "s3_workshop",
+      "mood": "normal",
+      "caption": "Chuyện là, | ngoài mặt trận phẳng lì không có chỗ nấp, | cứ thò đầu lên khỏi chiến hào là ăn đạn ngay."
+    },
+    {
+      "shot": "s3_workshop",
+      "mood": "whisper",
+      "caption": "Thế là một họa sĩ quân đội | nảy ra ý tưởng điên rồ, | tự đúc một cái cây giả giống hệt từng vết nứt."
+    },
+    {
+      "shot": "s4_cutaway_steel",
+      "mood": "amazed",
+      "caption": "Bên ngoài là vỏ sắt sơn màu vỏ cây, | còn bên trong rỗng ruột | nhét vừa nguyên một ống thép chống đạn."
+    },
+    {
+      "shot": "s4_cutaway_steel",
+      "mood": "normal",
+      "caption": "Tưởng tượng như bạn đứng sau | một chiếc gương hai chiều, | nhìn rõ từng bước chân đối phương mà họ chẳng thấy gì."
+    },
+    {
+      "shot": "s5_night_swap",
+      "mood": "suspense",
+      "caption": "Đêm xuống, | dưới tiếng pháo nổ ầm ầm để át tiếng cưa, | cả đội bí mật đốn hạ cái cây thật."
+    },
+    {
+      "shot": "s5_night_swap",
+      "mood": "tense",
+      "caption": "Rồi dựng cái cây bằng sắt | vào đúng vị trí cũ | trước khi trời kịp hửng sáng."
+    },
+    {
+      "shot": "s6_enemy_blind",
+      "mood": "mocking",
+      "caption": "Sáng hôm sau, | lính gác bên kia nhìn qua ống nhòm, | vẫn cái gốc cây chết khô hôm qua thôi mà."
+    },
+    {
+      "shot": "s7_sunset_payoff",
+      "mood": "climactic",
+      "caption": "Họ đâu ngờ một trinh sát | đang ngồi chễm chệ ngay trong thân cây, | đếm từng khẩu pháo qua khe vỏ nứt."
+    },
+    {
+      "shot": "s7_sunset_payoff",
+      "mood": "punchline",
+      "caption": "Và suốt nhiều tháng trời, | quân địch vẫn không hiểu | vì sao cái cây khô lại biết gọi pháo."
+    }
+  ]
+}
