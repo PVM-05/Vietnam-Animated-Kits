@@ -71,7 +71,16 @@
 
 ---
 
-## 3. Tiêu chuẩn Đồ hoạ "Hybrid Look Toon + Light PBR 3D" (Blender 5.3.1 EEVEE)
+## 3. Tiêu chuẩn Đồ hoạ — THẾ GIỚI TOON VẼ TAY (CHỐT 10/12/2026, THAY THẾ MỌI NỘI DUNG "PBR" BÊN DƯỚI)
+
+> [!IMPORTANT]
+> **Đã sửa sai hướng.** Đo trong `reference/kit-reports/` (textures.md, outlines.md, lighting.md, grade.md): Ricks Clips **KHÔNG dùng PBR ảnh chụp**. Mọi bề mặt là vài mảng màu phẳng + đường vẽ mỏng 3–5 px, không grain, không normal/displacement. 74% cạnh hình học có viền mực `#0b0a0c` ~3 px; nhân vật KHÔNG bị viền thế giới đè. Ánh sáng chia 2–3 tông (bóng tím-xanh), trời gradient 4 stop + mây 3 tông phẳng (bụng lavender).
+> - Dùng `code/blender/parts/toon_world.py` (EEVEE): `setup_ricks_toon_eevee`, `toonify_objects` (đổi texture ảnh → mảng màu phẳng + viền mực inverted-hull), `toon_wood_mat` / `toon_ground_mat` / `add_flat_puddle`, `set_toon_sky`, `set_toon_tint` (đêm xanh / hoàng hôn ấm / nội thất nâu).
+> - **CẤM** cho video mới: texture PBR 2K, HDRI ảnh, displacement, vũng nước phản chiếu ray-trace, sương thể tích Cycles. Model Poly Haven chỉ dùng làm hình khối rồi `toonify_objects`.
+> - Camera: theo `motion.md` đo lại — glide ease-in-out đối xứng ~23 f, push-in nền ~0,14%/f (xem mục 5), không phải burst.
+> - Các đoạn "Light PBR / Cycles OptiX / HDRI / Puddle Mirror" phía dưới là lịch sử sai hướng, chỉ giữ để tham khảo.
+
+## 3-OLD. (Đã thay thế) Hybrid Look Toon + Light PBR 3D
 
 > **Tỷ lệ vàng Ricks Clips:** Pha trộn **Look Toon (NPR) cho nhân vật 2D** (đầu to, mặt tối giản, viền đen dày–mảnh vẽ tay, bóng lưỡi liềm mềm trên mặt tối) với **Light PBR 3D cho bối cảnh** (mô hình 3D thật có `Roughness`, vân bề mặt gỗ/gạch/đất đá và ánh sáng 3D thực tế: đổ bóng dài, sương mù, bloom — tiết chế Normal/Bump ở mức nhẹ `0.55–0.70` để bối cảnh hòa quyện với nhân vật thay vì gồ ghề như ảnh chụp). **CẤM** dựng vật chính bằng hộp trơn và **CẤM** gắn viền đen hoạt hình `SOLIDIFY`/Freestyle lên thế giới 3D!
 

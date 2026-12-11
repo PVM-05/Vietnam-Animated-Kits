@@ -1,4 +1,4 @@
-"""
+﻿"""
 PVM Studio — s06_fake_tree (60s Cycles OptiX Cinema Benchmark modeled on uvpU0esVoKc)
 5 Distinct 3D Sets + Split-HDRI + 2K PBR Grounds + Lit 2D Rigs + Shadow-Only Twins +
 Copy-Rotation Camera Lock + Optical 7-Blade DOF + Volume Haze + 4-Frame Cross-Dissolves!
@@ -131,17 +131,18 @@ def run_blender(storyboard_only=True, preview_mode=False):
     from mathutils import Vector, Euler
     sys.path.insert(0, os.path.join(ROOT, "blender", "parts"))
     from scene_director import (
-        setup_ricks_cycles_optix, load_hdri_world_split, make_pbr_ground_mat,
-        import_real_model, MultiSceneDirector, add_ricks_character,
-        load_hand_anchors, attach_3d_prop_to_hand, enable_cinema_dof,
-        add_volume_haze, hexc
+        load_hdri_world_split, import_real_model, MultiSceneDirector, add_ricks_character,
+        load_hand_anchors, attach_3d_prop_to_hand, enable_cinema_dof, hexc
     )
-    from ricks_vfx import add_puddle_mirror, add_diegetic_glow_trail
+    from ricks_vfx import add_diegetic_glow_trail
+    from toon_world import (
+        setup_ricks_toon_eevee, set_toon_sky, make_toon_mat, toon_wood_mat, toon_ground_mat,
+        toonify_objects, add_ink, add_flat_puddle, hex_lin, set_toon_tint
+    )
 
     words, shots, end_t = parse_timeline()
     total_f = int(math.ceil(end_t * FPS))
-    mode = "preview" if preview_mode else "cinema"
-    scene = setup_ricks_cycles_optix(mode=mode, fps=FPS, exposure=0.05)
+    scene = setup_ricks_toon_eevee(samples=24, fps=FPS)
 
     director = MultiSceneDirector(scene)
     anc_hero = load_hand_anchors(RIG_HERO)
@@ -156,7 +157,15 @@ def run_blender(storyboard_only=True, preview_mode=False):
     def put_model(slug, loc, target_h, rot_deg=(0, 0, 0), col=None):
         o = import_real_model(slug, loc=loc, target_height=target_h, rot_deg=rot_deg)
         if col: link_only(o, col)
+        # Hand-painted flat toon world: flatten photo textures into painted colour fields + ink line
+        toonify_objects([o] + list(o.children_recursive), ink=0.014)
         return o
+
+    GROUND_STYLES = {
+        "brown_mud_rocks_01":   ("#d2a468", "#c18f55", "#f3e2b4"),
+        "cobblestone_floor_04": ("#b7a58a", "#a8957a", "#e6dcc4"),
+        "forest_leaves_02":     ("#9cc15f", "#86b04e", "#f2e29a"),
+    }
 
     def make_terrain(name, mat_slug, col, hills=True, uv_scale=8.0, sat=1.18, val=0.82):
         bpy.ops.mesh.primitive_grid_add(x_subdivisions=44, y_subdivisions=44, size=52.0, location=(0, 6.0, 0.0))
@@ -168,14 +177,13 @@ def run_blender(storyboard_only=True, preview_mode=False):
             elif d > 3.0:
                 v.co.z = math.sin(v.co.x * 0.85) * math.cos(v.co.y * 0.85) * 0.09
         bpy.ops.object.shade_smooth()
-        g.data.materials.append(make_pbr_ground_mat(mat_slug, uv_scale=uv_scale, sat=sat, val=val))
+        a, b, dab = GROUND_STYLES.get(mat_slug, GROUND_STYLES["brown_mud_rocks_01"])
+        g.data.materials.append(toon_ground_mat(name, a, b, dab))
         return link_only(g, col)
 
     def make_bark_mat(name="BarkMat", col_hex="#55402e"):
-        """Real 2K Poly Haven bark_brown_02 PBR material (Diffuse + Roughness + Normal GL)."""
-        m = make_pbr_ground_mat("bark_brown_02", uv_scale=2.6, sat=1.12, val=0.92, nor_strength=1.15)
-        m.name = name
-        return m
+        """Flat painted wood: warm light colour field + thin dark painted grain lines (no photo texture)."""
+        return toon_wood_mat(name, base="#c58b52", line="#3f2415", stripes=22.0)
 
     def _get_bark_disp_tex():
         t = bpy.data.textures.get("BarkDispTex")
@@ -189,16 +197,8 @@ def run_blender(storyboard_only=True, preview_mode=False):
 
     def build_ww1_trench_parapet(col, y_pos=1.65):
         """Detailed WWI sandbag parapet + corrugated timber trench wall + wooden ladder (matches uvpU0esVoKc!)."""
-        m_bag = bpy.data.materials.new("SandbagCloth"); m_bag.use_nodes = True
-        b = m_bag.node_tree.nodes["Principled BSDF"]
-        b.inputs["Base Color"].default_value = hexc("#c8bfa4")
-        b.inputs["Roughness"].default_value = 0.92
-        ns = m_bag.node_tree.nodes.new("ShaderNodeTexNoise"); ns.inputs["Scale"].default_value = 28.0
-        bp = m_bag.node_tree.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.25
-        m_bag.node_tree.links.new(ns.outputs["Fac"], bp.inputs["Height"])
-        m_bag.node_tree.links.new(bp.outputs["Normal"], b.inputs["Normal"])
-
-        m_wood = make_pbr_ground_mat("bark_brown_02", uv_scale=3.0, sat=0.72, val=0.58, nor_strength=0.4)
+        m_bag = make_toon_mat("Toon_Sandbag", rgb=hex_lin("#e8d9b0"))
+        m_wood = toon_wood_mat("TrenchWood", base="#b9824d", line="#3f2415", stripes=30.0)
         # Corrugated timber trench backing wall
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, y_pos + 0.35, 0.55))
         tw = bpy.context.active_object; tw.scale = (9.5, 0.16, 1.15)
@@ -229,12 +229,8 @@ def run_blender(storyboard_only=True, preview_mode=False):
             rung.data.materials.append(m_wood); link_only(rung, col)
 
     def make_steel_mat(name="RivetedSteel", col_hex="#56606a"):
-        m = bpy.data.materials.new(name); m.use_nodes = True
-        b = m.node_tree.nodes["Principled BSDF"]
-        b.inputs["Base Color"].default_value = hexc(col_hex)
-        b.inputs["Metallic"].default_value = 0.86
-        b.inputs["Roughness"].default_value = 0.34
-        return m
+        # Flat painted steel: never black (reference L* >= 19), cool blue-grey field
+        return make_toon_mat("Toon_" + name, rgb=hex_lin("#97a2bb" if "Brass" not in name else "#f0c455"))
 
     def build_hollow_dead_tree(col, loc=(0, 1.6, 0), exploded=False):
         """Detailed sculpted WW1 shattered hollow tree trunk with riveted steel armor core!"""
@@ -276,9 +272,6 @@ def run_blender(storyboard_only=True, preview_mode=False):
             o.rotation_euler = Euler((0, 0, math.radians(rot_z_deg)), 'XYZ')
             # Real 3D Subsurf + Poly Haven 2K Bark Displacement Modifier (deep tactile bark relief!)
             sub = o.modifiers.new("Sub", 'SUBSURF'); sub.levels = 1; sub.render_levels = 2
-            disp = o.modifiers.new("BarkDisp", 'DISPLACE')
-            disp.texture = _get_bark_disp_tex(); disp.texture_coords = 'UV'
-            disp.strength = 0.095; disp.mid_level = 0.5
             mod = o.modifiers.new("Thick", 'SOLIDIFY'); mod.thickness = 0.075
             o.data.materials.append(m_bark)
             bpy.context.scene.collection.objects.link(o)
@@ -320,7 +313,7 @@ def run_blender(storyboard_only=True, preview_mode=False):
     # =========================================================================
     col_s1 = director.create_set("set1_day_trench")
     make_terrain("Gnd_S1", "brown_mud_rocks_01", col_s1, hills=True, uv_scale=10.0, sat=1.15, val=0.80)
-    add_puddle_mirror(loc=(-0.15, -1.65, 0.016), size_x=4.2, size_y=3.0, tint="#243850", collection=col_s1)
+    add_flat_puddle(loc=(-0.15, -1.65, 0.016), size_x=1.1, size_y=0.62, collection=col_s1)
     build_ww1_trench_parapet(col_s1, y_pos=1.65)
     build_hollow_dead_tree(col_s1, loc=(0.05, 2.35, 0.0), exploded=False)
     put_model("old_military_crate", (-2.15, 1.05, 0.0), 0.92, (0, 0, 24), col_s1)
@@ -382,7 +375,7 @@ def run_blender(storyboard_only=True, preview_mode=False):
     # =========================================================================
     col_s4 = director.create_set("set4_night_swap")
     make_terrain("Gnd_S4", "brown_mud_rocks_01", col_s4, hills=True, uv_scale=10.0, sat=1.10, val=0.65)
-    add_puddle_mirror(loc=(0.0, -1.55, 0.016), size_x=4.4, size_y=3.2, tint="#142238", collection=col_s4)
+    add_flat_puddle(loc=(0.0, -1.55, 0.016), size_x=1.1, size_y=0.62, collection=col_s4, top='#2d3f86', low='#5a6fb8')
     build_hollow_dead_tree(col_s4, loc=(0.25, 1.85, 0.0), exploded=False)
     # Felled real tree log lying right next to it on the mud!
     put_model("dead_tree_trunk_02", (-1.85, 2.35, 0.0), 0.82, (0, 0, 28), col_s4)
@@ -405,7 +398,7 @@ def run_blender(storyboard_only=True, preview_mode=False):
     # =========================================================================
     col_s5 = director.create_set("set5_sunset_payoff")
     make_terrain("Gnd_S5", "brown_mud_rocks_01", col_s5, hills=True, uv_scale=10.0, sat=1.22, val=0.78)
-    add_puddle_mirror(loc=(0.0, -1.65, 0.016), size_x=4.6, size_y=3.2, tint="#283548", collection=col_s5)
+    add_flat_puddle(loc=(0.0, -1.65, 0.016), size_x=1.2, size_y=0.66, collection=col_s5, top='#8a6fb0', low='#ffcf9e')
     build_hollow_dead_tree(col_s5, loc=(-0.75, 1.55, 0.0), exploded=False)
     put_model("old_military_crate", (1.65, 1.85, 0.0), 0.92, (0, 0, -24), col_s5)
     put_model("ammo_box", (-2.1, 1.2, 0.0), 0.54, (0, 0, 20), col_s5)
@@ -419,50 +412,40 @@ def run_blender(storyboard_only=True, preview_mode=False):
                                   loc=(1.05, 0.55, 0.0), height=2.14, flip=True, sun_azimuth_deg=-42,
                                   lit_by_scene=True, lock_cam=director.cam, true_shadow_twin=True, collection=col_s5)
 
-    # Subtle Cycles volume haze shared across exterior sets
-    haze = add_volume_haze(density=0.00045, color="#e0cab8", size=65.0)
+    # World ink on every non-photo object built in code (tree shells, steel tube, sandbags, ladder...)
+    for _c in (col_s1, col_s2, col_s3, col_s4, col_s5):
+        toonify_objects(list(_c.all_objects), ink=0.016)
+
+    class _NoHaze:
+        hide_render = False
+    haze = _NoHaze()
 
     cur_world = [None]
     def set_lighting(mood):
         if cur_world[0] == mood:
             return
         cur_world[0] = mood
-        if mood == "day":
-            load_hdri_world_split("kloofendal_48d_partly_cloudy_puresky", cam_strength=1.22, cam_sat=1.32, light_strength=0.65, rot_z_deg=15)
-            sd.energy = 7.2; sd.color = (1.0, 0.94, 0.84); sd.angle = math.radians(2.2)
-            sun.rotation_euler = Euler((math.radians(52), 0, math.radians(-38)), 'XYZ')
-            fd.energy = 0.65; fd.color = (0.72, 0.84, 1.0); fd.angle = math.radians(55)
-            fill.rotation_euler = Euler((math.radians(50), 0, math.radians(140)), 'XYZ')
-            scene.view_settings.exposure = 0.0
-            haze.hide_render = False
+        if mood in ("day", "cutaway"):
+            set_toon_sky('day', cloud_amt=0.46, rot_z_deg=15 if mood == "day" else 55)
+            sd.energy = 6.5; sd.color = (1.0, 0.95, 0.85); sd.angle = math.radians(2.5)
+            sun.rotation_euler = Euler((math.radians(42), 0, math.radians(-75)), 'XYZ')
+            fd.energy = 0.0; fd.color = (0.72, 0.84, 1.0)
+            set_toon_tint((1.0, 1.0, 1.0))
         elif mood == "workshop":
-            load_hdri_world_split("dikhololo_night", cam_strength=0.45, cam_sat=1.15, light_strength=0.25, rot_z_deg=0)
-            sd.energy = 1.6; sd.color = (1.0, 0.82, 0.62); sd.angle = math.radians(8.0)
+            set_toon_sky('interior'); set_toon_tint((0.78, 0.62, 0.50))
+            sd.energy = 3.2; sd.color = (1.0, 0.82, 0.62); sd.angle = math.radians(8.0)
             sun.rotation_euler = Euler((math.radians(48), 0, math.radians(25)), 'XYZ')
-            fd.energy = 0.35; fd.color = (0.55, 0.68, 0.95)
-            scene.view_settings.exposure = 0.35
-            haze.hide_render = True
-        elif mood == "cutaway":
-            load_hdri_world_split("kloofendal_48d_partly_cloudy_puresky", cam_strength=1.15, cam_sat=1.35, light_strength=0.62, rot_z_deg=55)
-            sd.energy = 6.8; sd.color = (1.0, 0.91, 0.76); sd.angle = math.radians(2.0)
-            sun.rotation_euler = Euler((math.radians(56), 0, math.radians(-35)), 'XYZ')
-            fd.energy = 0.72; fd.color = (0.70, 0.84, 1.0)
-            scene.view_settings.exposure = 0.05
-            haze.hide_render = False
+            fd.energy = 0.0
         elif mood == "night":
-            load_hdri_world_split("dikhololo_night", cam_strength=0.45, cam_sat=1.35, light_strength=0.22, rot_z_deg=40)
-            sd.energy = 1.6; sd.color = (0.42, 0.64, 1.0); sd.angle = math.radians(0.8)
-            sun.rotation_euler = Euler((math.radians(54), 0, math.radians(-40)), 'XYZ')
-            fd.energy = 0.25; fd.color = (0.32, 0.48, 0.88)
-            scene.view_settings.exposure = 0.10
-            haze.hide_render = False
+            set_toon_sky('night', cloud_amt=0.40); set_toon_tint((0.46, 0.55, 0.92))
+            sd.energy = 3.4; sd.color = (0.50, 0.66, 1.0); sd.angle = math.radians(0.6)
+            sun.rotation_euler = Euler((math.radians(50), 0, math.radians(-40)), 'XYZ')
+            fd.energy = 0.0
         elif mood == "sunset":
-            load_hdri_world_split("belfast_sunset_puresky", cam_strength=1.28, cam_sat=1.40, light_strength=0.62, rot_z_deg=25)
-            sd.energy = 6.5; sd.color = (1.0, 0.70, 0.40); sd.angle = math.radians(2.2)
-            sun.rotation_euler = Euler((math.radians(68), 0, math.radians(-42)), 'XYZ')
-            fd.energy = 0.58; fd.color = (0.62, 0.76, 1.0)
-            scene.view_settings.exposure = 0.05
-            haze.hide_render = False
+            set_toon_sky('golden', cloud_amt=0.50); set_toon_tint((1.0, 0.80, 0.70))
+            sd.energy = 5.5; sd.color = (1.0, 0.70, 0.42); sd.angle = math.radians(2.5)
+            sun.rotation_euler = Euler((math.radians(83), 0, math.radians(-100)), 'XYZ')
+            fd.energy = 0.0
 
     def setup_frame(f):
         t = f / float(FPS)
@@ -592,10 +575,6 @@ def run_blender(storyboard_only=True, preview_mode=False):
         # Render key full-res 1080x1920 Cycles OptiX Cinema QA frames
         sb_frames = [
             ("sb1_day_trench",   int(2.2 * FPS)),
-            ("sb3_cutaway_tree", int(28.5 * FPS)),
-            ("sb4_night_swap",   int(39.0 * FPS)),
-        ] if "--fast-sb" in sys.argv else [
-            ("sb1_day_trench",   int(2.2 * FPS)),
             ("sb2_workshop",     int(17.5 * FPS)),
             ("sb3_cutaway_tree", int(28.5 * FPS)),
             ("sb4_night_swap",   int(39.0 * FPS)),
@@ -687,3 +666,6 @@ else:
     subprocess.run([blender_exe, "--background", "--python", __file__, "--"] + extra, check=True)
     if "--full" in sys.argv:
         build_captions_and_encode(words, shots, end_t)
+
+
+

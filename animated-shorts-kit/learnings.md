@@ -81,3 +81,9 @@
 1. **100% Model High-Poly CC0 thật cho vật chính (CẤM ghép khối hộp/trụ `mk_cube`):** Dùng `import_real_model()` trong `code/blender/parts/scene_director.py` (đã nạp sẵn kho Poly Haven CC0: `cannon_01`, `ammo_box`, `vintage_radio_transceiver`, `metal_jerrycan_green`, `Lantern_01`, `wooden_table_02`, `Barrel_01`, `covered_car`, `ship_pinnace`, `modular_wooden_pier`, `old_military_crate`, `dead_tree_trunk_02`, `rock_moss_set_02`, `fern_02`, `island_tree_01` + 3 HDRI 2K `kloofendal_48d_partly_cloudy_puresky`, `belfast_sunset_puresky`, `dikhololo_night`).
 2. **Đa bối cảnh bắt buộc (`MultiSceneDirector` — 5–7 set tách biệt mỗi Short):** Cấm giữ nguyên 1 địa điểm suốt 54 giây; mỗi Short bắt buộc chia 5–7 Collection/Set thoáng sạch, đổi cảnh mỗi `3–5s` và giữ tối đa **1–2 nhân vật trọng tâm** chiếm `50–65%` chiều cao khung.
 3. **Camera 3D mượt 30fps thật + Chuyển dáng `easeOutBack` dứt khoát:** Dùng `setup_ricks_eevee_30fps()` (tốc độ ~0.45s/frame, không khựng 15fps) và bộ rig `stickman_rig.mjs` đã nâng cấp lên đường cong `easeOutBack` (`0.24s` bật dáng + overshoot nhẹ rồi giữ chắc, bỏ nhún `sin()` máy móc).
+
+## 2026-12-10 � S?a h�?ng: th? gi?i toon v? tay, KH�NG PBR
+- �o reference/kit-reports: b? m?t = m?ng m�u ph?ng + ��?ng v? m?ng, 74% c?nh c� vi?n m?c ~3px (#0b0a0c), nh�n v?t kh�ng b? vi?n th? gi?i. PBR ?nh ch?p + HDRI + displacement (l�m ? s06 v?ng 1-3) l� SAI, t?o c?m gi�c '?nh th?t + nh�n v?t ph?ng'.
+- Gi?i ph�p �? ch?ng minh tr�n s06: code/blender/parts/toon_world.py (EEVEE, Shader-to-RGB 3 t�ng, inverted-hull ink, sky gradient + m�y 3 t�ng, set_toon_tint theo c?nh). Frame render ~1-2s thay v? 12-20s Cycles.
+- L?i c?n l?i c?n s?a: v�n g? t�?ng qu� th�/u?n l�?n, ?ng th�p d?t (thi?u v?t highlight v? tay), n�?c nh?n g�c c?nh, n?n ban ��m v?n h�i s�ng.
+- Tay nh�n v?t: IK elbow �? ��?c l�m m?m (soft 0.42-0.75 + bodyWidth) � ki?m tra b?ng frame render, kh�ng �o�n.
