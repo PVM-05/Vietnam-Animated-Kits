@@ -6,7 +6,7 @@ Style verified from @RicksClips3000/shorts:
   - Bold heavy sans-serif (Be Vietnam Pro Black)
   - Pure white text + thick crisp black outline, ZERO background box
   - 1 to 3 words per beat (micro-phrase sync with voice cadence)
-  - Centered in lower-third (MarginV=420 on 1080x1920) above YouTube Shorts UI chrome
+  - Centered in lower-third (MarginV=520 on 1080x1920) above YouTube Shorts UI chrome
   - Supports optional PVM semantic highlight tags:
       [[Character]] -> #FFD43B (Yellow)
       {{Place}}     -> #4DABF7 (Sky Blue)
@@ -67,7 +67,7 @@ def split_micro_phrases(caption: str, max_words: int = 3):
                 chunks.append(' '.join(cur))
     return chunks
 
-def generate_ass(timing_path: str, out_path: str, max_words: int = 3, fontsize: int = 86, margin_v: int = 420):
+def generate_ass(timing_path: str, out_path: str, max_words: int = 3, fontsize: int = 86, margin_v: int = 520):
     data = json.load(open(timing_path, 'r', encoding='utf-8'))
     lines = data if isinstance(data, list) else data.get('lines', data.get('segments', []))
 
@@ -80,7 +80,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Ricks,Be Vietnam Pro Black,{fontsize},&H00FFFFFF,&H000000FF,&H000A0A0C,&H00000000,-1,0,0,0,100,100,0,0,1,9,2,2,60,60,{margin_v},1
+Style: Ricks,Be Vietnam Pro Black,{fontsize},&H00FFFFFF,&H000000FF,&H000A0A0C,&H00000000,-1,0,0,0,100,100,0,0,1,3,2,2,60,60,{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -104,9 +104,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             dt = dur * (w / total_w)
             end_t = t1 if idx == len(chunks) - 1 else cur_t + dt
             styled = apply_pvm_colors(ch)
-            # Subtle pop-in scale animation (96% -> 100% over 70ms) matching Ricks Clips punch!
-            fx = r'{\fscx94\fscy94\t(0,70,\fscx100\fscy100)}' + styled
-            events.append(f"Dialogue: 0,{fmt_ass_time(cur_t)},{fmt_ass_time(end_t)},Ricks,,0,0,0,,{fx}")
+            events.append(f"Dialogue: 0,{fmt_ass_time(cur_t)},{fmt_ass_time(end_t)},Ricks,,0,0,0,,{styled}")
             cur_t = end_t
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
@@ -120,6 +118,6 @@ if __name__ == '__main__':
     ap.add_argument('--out', required=True, help='Output .ass path')
     ap.add_argument('--max-words', type=int, default=3)
     ap.add_argument('--fontsize', type=int, default=86)
-    ap.add_argument('--margin-v', type=int, default=420)
+    ap.add_argument('--margin-v', type=int, default=520)
     args = ap.parse_args()
     generate_ass(args.timing, args.out, args.max_words, args.fontsize, args.margin_v)

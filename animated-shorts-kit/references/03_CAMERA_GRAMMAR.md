@@ -1,5 +1,7 @@
 # Ricks Clips camera grammar: measured
 
+> **Ghi chép nghiên cứu và bản dựng parking-meter.** Các ngưỡng và giới hạn của bản dựng cũ bên dưới thuộc phạm vi thử nghiệm đó. Khi dựng video PVM mới, dùng [hồ sơ áp dụng](18_RICKS_REFERENCE_PROFILE.md) cho thời lượng hòa mờ, nhịp chuyển động và cách kiểm chứng.
+
 Study only. The frames in this folder are contact sheets made for analysis. None of them go into the project.
 (1080x1920, 30 fps). Deep study of **01 (Ancient Jar, 64.9 s), 02 (Perfect Railroads, 65.2 s), 04 (Storm Oil, 64.6 s)**.
 For 03, 05 and 06 there are only automatic counts (see the end).
@@ -131,3 +133,8 @@ then the camera keeps creeping in.
 
     Each needs staging continuity work before it can merge, which would bring the ASL to about 4 s.
   - The ticket-to-preacher pan passes behind a meter. The meter is a short soft green foreground wipe at 59.6 s.
+## Quy tắc nhịp dựng đang áp dụng
+
+Với Short PVM, nhắm trung bình khoảng 4 giây mỗi cảnh và 0–2 hard cut. Dành nhịp cắt nhanh cho cao trào. Nối cảnh bằng hòa mờ 3–6 khung ở 30 fps. Dùng họ 15–30 khung khi chuyển thời gian hoặc không gian cần thêm thời gian đọc hình. Đếm hard cut bằng cách xem dải khung quanh điểm nối. Bộ dò có thể vừa bỏ sót vừa đếm dư.
+
+Chọn một điểm nối đặc trưng theo nội dung mỗi video. Có thể nối theo hình dạng của hai vật khác nhau, dùng vật đi sát ống kính che lúc đổi cảnh, hoặc dùng bản đồ hòa mờ qua một thay đổi địa điểm. Dùng `light_sweep` cho một dải sáng quét ngắn khi cảnh có lý do dùng ánh sáng. Duyệt ba khung đầu, giữa, cuối của chuyển cảnh và kiểm điểm nhìn ở cả hai lớp hình.

@@ -1,9 +1,9 @@
 # Blender stage, part 1: @RicksClips3000 Cinematic PBR 3D World + 2D Hand-Drawn Stickman EEVEE Pipeline.
-# Default mode is PBR_MODE=True (AgX - Punchy, zero 3D cartoon outlines, procedural PBR materials + Sky/Clouds/Sun Fog Glow).
-# Pass --toon for legacy 2.5D cel-shaded inverted-hull mode.
+# Default mode uses 2.5D cel shading and inverted-hull ink.
+# Pass --pbr to use the optional photorealistic pipeline.
 # Run (after build.py):
 #   Proxy QA:   blender -b -P scene.py -- --data data --out frames_proxy --frames 0-449 --engine WORKBENCH --scale 0.5
-#   Full PBR:   blender -b -P scene.py -- --data data --out frames --frames 0-449 --engine EEVEE --scale 1.5 --samples 24 --resume
+#   Full PBR:   blender -b -P scene.py -- --pbr --data data --out frames_pbr --frames 0-449 --engine EEVEE --scale 1.5 --samples 24 --resume
 #   Demo stills: blender -b -P scene.py -- --demo --out demo --aspect 9:16
 import bpy, bmesh, json, math, os, sys, random
 from mathutils import Vector, Quaternion, Matrix
@@ -26,7 +26,7 @@ for part in spec.split(','):
     else:
         FR.append(int(part))
 RESUME = '--resume' in argv
-PBR_MODE = '--toon' not in argv  # @RicksClips3000 default: Cinematic PBR 3D World (ZERO 3D cartoon outlines!)
+PBR_MODE = '--pbr' in argv and '--toon' not in argv
 INKX = 0.0 if PBR_MODE else float(arg('--ink', '3.4'))
 USE_CREASE = (not PBR_MODE) and ('--no-crease' not in argv)
 NO_BLUR = '--no-blur' in argv
@@ -75,7 +75,7 @@ else:
     S.render.engine = 'BLENDER_EEVEE'
     ee = S.eevee
     # In PBR_MODE: enable EEVEE Raytracing + Fast GI / AO for deep realistic contact shadows under props/sandbags/crates!
-    # In legacy --toon mode: keep use_gtao=False for flat bright cel shadows.
+    # In toon mode: keep use_gtao=False for flat bright cel shadows.
     for k, v in [
         ('taa_render_samples', SAMPLES),
         ('use_shadows', True),
@@ -84,6 +84,7 @@ else:
         ('shadow_step_count', 8 if PBR_MODE else 6),
         ('shadow_resolution_scale', 1.0),
         ('use_gtao', PBR_MODE),
+        ('use_fast_gi', PBR_MODE),
         ('use_motion_blur', not NO_BLUR and not DEMO),
         ('motion_blur_shutter', 0.22),
     ]:
@@ -630,7 +631,7 @@ def mat_pbr_tex(slug, uv_scale=(2.0, 2.0), normal_s=1.0, bump_s=0.35, use_box=Tr
     return m
 
 def mat_toon(col, rough=0.72, spec=0.08, emit=None, emit_s=0.0, cel=True, shadow_hex=None):
-    """In PBR_MODE (default): builds tactile PBR Principled BSDF. In --toon mode: 2.5D Cel-Shading."""
+    """Build cel shading by default or a Principled material when using --pbr."""
     if PBR_MODE:
         return mat_pbr(col, rough=rough, metallic=0.0, bump_s=0.14 if not emit else 0.0, noise_scale=16.0, emit=emit, emit_s=emit_s)
     key = ('t', col, rough, spec, emit, emit_s, cel, shadow_hex)

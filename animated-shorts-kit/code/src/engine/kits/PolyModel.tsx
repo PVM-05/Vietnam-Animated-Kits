@@ -30,6 +30,20 @@ export const POLY_FILES = [
   'park-bench-3059dc.glb',
 ];
 
+export const EXTRA_GLTF_FILES = [
+  'dead_tree_trunk_02/dead_tree_trunk_02_2k.gltf',
+  'old_military_crate/old_military_crate_2k.gltf',
+  'ammo_box/ammo_box_1k.gltf',
+  'cannon_01/cannon_01_1k.gltf',
+  'Lantern_01/Lantern_01_1k.gltf',
+  'Barrel_01/Barrel_01_1k.gltf',
+  'metal_jerrycan_green/metal_jerrycan_green_1k.gltf',
+  'vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf',
+  'wooden_table_02/wooden_table_02_1k.gltf',
+  'rock_moss_set_02/rock_moss_set_02_1k.gltf',
+];
+
+const ALL_PRELOAD_FILES = [...POLY_FILES, ...EXTRA_GLTF_FILES];
 const SYNC_CACHE = new Map<string, THREE.Group>();
 let preloadPromise: Promise<void> | null = null;
 
@@ -38,7 +52,7 @@ export function preloadPolyModels(): Promise<void> {
   if (!preloadPromise) {
     const loader = new GLTFLoader();
     preloadPromise = Promise.all(
-      POLY_FILES.map(
+      ALL_PRELOAD_FILES.map(
         (file) =>
           new Promise<void>((resolve) => {
             if (SYNC_CACHE.has(file)) return resolve();

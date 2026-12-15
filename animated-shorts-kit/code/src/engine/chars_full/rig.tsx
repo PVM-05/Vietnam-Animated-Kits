@@ -351,11 +351,6 @@ function applyCarry(p: Pose, c: PersonP, view: View, S: number) {
   p.aR = [u, e, 0];
 }
 
-function viseme(f: number, s: number): Vis {
-  const k = Math.floor((f + s * 5) / 3), h = hash(k * 7.13 + s);
-  if (Math.floor((f + s * 11) / 3) % 6 === 5) return 'M';
-  return h < 0.12 ? 'M' : h < 0.55 ? 'A' : h < 0.8 ? 'E' : 'O';
-}
 export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3): Pose {
   const L = LOOKS[c.who], s = c.seed ?? (c.who.length * 1.37 + c.p[0] * 3.1 + c.p[2] * 1.7);
   const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1};
@@ -364,7 +359,7 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
     p = blend(q, p, sm(c.k ?? 1));
   }
-  if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
+  if (c.talk) { p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
   if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
   if (c.basket && !c.hold) applyCarry(p, c, view, L.scale ?? 1);
   if (c.sit) { if (view === 'side') { p.lL = [-1.45, 1.4, 0, 0]; p.lR = [-1.4, 1.35, 0, 0]; } else { p.lL = [0.16, 0, 0, 0.82]; p.lR = [0.16, 0, 0, 0.82]; }

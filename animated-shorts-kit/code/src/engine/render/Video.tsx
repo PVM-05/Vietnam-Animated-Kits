@@ -8,39 +8,36 @@ import {useThree} from '@react-three/fiber';
 import {EffectComposer} from '@react-three/postprocessing';
 import {BlendFunction, BloomEffect, NoiseEffect, SMAAEffect, SMAAPreset, ToneMappingEffect, ToneMappingMode} from 'postprocessing';
 import * as THREE from 'three';
-import {InkPass, GradeEffect, GradeParams, LensBlur} from '../look/ink';
+import {InkPass, GradeEffect, GradeParams, GRADE_DAY, GRADE_GOLDEN, LensBlur} from '../look/ink';
 import {LOOK_LIGHT, LOOK_FOG, LOOK_CHAR_TINT, LOOK_HALO, LOOK_GRADE, LOOK_BLACK, LOOK_BLOOM, LOOK_NOISE, LOOK_DOF, LOOK_BG, LOOK_PREM, LOOK_COLOUR, todAt, X, XV} from '../look/look';
 import {AOPass, PREM, ColourEffect} from '../look/premium';
-import {TOTAL, shotAt, type V3, warp} from '../core/clock';
+import {TOTAL, alignDissolveCues, shotAt, type V3, warp} from '../core/clock';
 import {stage, velocities} from '../core/staging';
-import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
-import {cameraLivingOffset} from '../core/motion_helpers';
+import {camAt, applyCam, applyRenderedCamera, flashAt, outgoingCameraAt, Cam} from '../camera/camera';
 import {Character, setCharTint} from '../chars/rig';
 import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face light (no-op in the lite tier)
 import {WORDS, CAPS} from '@story/timeline';
 import {INTERIOR} from '@story/look';
+import * as StoryLook from '@story/look';
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import * as StorySet from '@story/set';
 import {moodAt} from '../kits/grocery/store';
 import {SpeedLines} from '../fx/Emotes3D';
 import {StoryHUD, type StoryHudSpec} from '../fx/StoryHUD';
-import {Transitions, type TransitionCue} from '../fx/Transitions';
+import {dissolveAt, Transitions, type TransitionCue} from '../fx/Transitions';
 import {preloadPolyModels} from '../kits/PolyModel';
 const safeMood = (f: number) => (typeof moodAt === 'function' ? moodAt(f) : 0);
+const playbackRate = (StoryLook as {PVM_PLAYBACK_RATE?: number}).PVM_PLAYBACK_RATE ?? 1;
 export {TOTAL};
+export const outputFrames = Math.ceil(TOTAL / playbackRate);
 const plane = new THREE.PlaneGeometry(1, 1);
+const ricksLook = (StoryLook as {PVM_RICKS_LOOK?: boolean}).PVM_RICKS_LOOK === true;
+const bloom = ricksLook ? {...LOOK_BLOOM, intensity: 0.5, threshold: 1, radius: 0.6} : LOOK_BLOOM;
 
 // <CAM>  camera v3 lives in ./camera.ts + continuous living handheld breathing from motion_helpers.ts
 const Rig: React.FC<{c: Cam; f: number}> = ({c, f}) => {
   const {camera} = useThree();
-  const persp = camera as THREE.PerspectiveCamera;
-  applyCam(persp, c);
-  const off = cameraLivingOffset(f);
-  persp.position.x += off.dx;
-  persp.position.y += off.dy;
-  persp.rotation.z += off.rollRad;
-  persp.fov = Math.max(20, persp.fov * off.fovScale);
-  persp.updateProjectionMatrix();
+  applyRenderedCamera(camera as THREE.PerspectiveCamera, c, f);
   return null;
 };
 // </CAM>
@@ -119,7 +116,7 @@ const FX: React.FC<{f: number; people: {p: V3}[]; carts: {p: V3}[]; cam: THREE.V
     {carts.map((c, i) => <mesh key={'c' + i} geometry={plane} material={mats.contact} rotation={[-Math.PI / 2, 0, 0]} position={[c.p[0], 0.008, c.p[2]]} scale={[1.0, 0.7, 1]} renderOrder={1} />)}
     {people.map((p, i) => <group key={'p' + i}>
       <mesh geometry={plane} material={mats.contact} rotation={[-Math.PI / 2, 0, 0]} position={[p.p[0], 0.009, p.p[2]]} scale={[0.95, 0.55, 1]} renderOrder={1} />
-      <mesh geometry={plane} material={mats.halo} rotation={[0, ry(p.p), 0]} position={[p.p[0] - Math.sin(ry(p.p)) * 0.12, 0.95, p.p[2] - Math.cos(ry(p.p)) * 0.12]} scale={[1.7, 2.3, 1]} renderOrder={-1} />
+      {!ricksLook && <mesh geometry={plane} material={mats.halo} rotation={[0, ry(p.p), 0]} position={[p.p[0] - Math.sin(ry(p.p)) * 0.12, 0.95, p.p[2] - Math.cos(ry(p.p)) * 0.12]} scale={[1.7, 2.3, 1]} renderOrder={-1} />}
     </group>)}
     {(StorySet as any).SHOW_GROCERY_FX === true && LAMPS.map((l, i) => <mesh key={'l' + i} geometry={plane} material={mats.lamp} position={[l[0], l[1] - 0.12, l[2] + 0.2]} rotation={[0, ry(l), 0]} scale={1.3} />)}
     {(StorySet as any).SHOW_GROCERY_FX === true && [[-0.9, -3], [0.7, -7], [0.2, 0]].map(([x, z], i) => <mesh key={'s' + i} geometry={plane} material={mats.shaft} position={[x, 1.8, z]} rotation={[0, 0.5, 0.28]} scale={[0.9, 4, 1]} />)}
@@ -127,42 +124,46 @@ const FX: React.FC<{f: number; people: {p: V3}[]; carts: {p: V3}[]; cam: THREE.V
 };
 
 // ---------- post ----------
-const GRADE_DAY: GradeParams = {ky: [0.02, 0.11, 0.25, 0.52, 0.8, 0.94, 1], sat: [1.05, 1.16, 1.0], tintS: [0.022, -0.012], tintM: [0.0, 0.006], tintH: [-0.012, 0.014], vig: [0.3, 0.42]};
 const GRADE_NIGHT: GradeParams = {ky: [0.02, 0.1, 0.25, 0.5, 0.78, 0.93, 1], sat: [1.1, 1.0, 0.85], tintS: [0.05, -0.02], tintM: [0.045, -0.02], tintH: [0.015, 0.0], vig: [0.42, 0.36]};
-const GRADE = GRADE_DAY;
 // DOF (v3): LensBlur from src/v3 after the ink pass; focus = view distance to the current camera subject, blur at
 // infinity by shot size (CU 28 px .. WS 7 px @1080), so subjects are sharp and background signs go soft.
 const _sv = new THREE.Vector3();
 const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<typeof todAt>; anchor: THREE.Vector3}> = ({k, focus, cInf, tod, anchor}) => {
   const {camera, scene} = useThree();
   const fx = useMemo(() => {
-    const b = new BloomEffect({blendFunction: BlendFunction.ADD, intensity: LOOK_BLOOM.intensity, luminanceThreshold: LOOK_BLOOM.threshold, luminanceSmoothing: LOOK_BLOOM.smoothing, mipmapBlur: true, levels: 6, radius: LOOK_BLOOM.radius});   // LOOK
-    const g = new GradeEffect(LOOK_GRADE.day, 1); g.black = LOOK_BLACK;
-    const n = new NoiseEffect({blendFunction: BlendFunction.OVERLAY, premultiply: true}); n.blendMode.opacity.value = LOOK_NOISE;
+    const b = new BloomEffect({blendFunction: BlendFunction.ADD, intensity: bloom.intensity, luminanceThreshold: bloom.threshold, luminanceSmoothing: bloom.smoothing, mipmapBlur: true, levels: 6, radius: bloom.radius});
+    const g = new GradeEffect(LOOK_GRADE.day, 1); g.black = ricksLook ? [4 / 255, 4 / 255, 10 / 255] : LOOK_BLACK;
+    const n = new NoiseEffect({blendFunction: BlendFunction.OVERLAY, premultiply: true}); n.blendMode.opacity.value = ricksLook ? 0 : LOOK_NOISE;
     const tm = X('agx') ? ToneMappingMode.AGX : X('aces') ? ToneMappingMode.ACES_FILMIC : X('reinhard') ? ToneMappingMode.REINHARD2 : ToneMappingMode.NEUTRAL;
     const A = LOOK_PREM.ao, ao = new AOPass(camera as THREE.PerspectiveCamera, {radius: XV('aor', A.radius), strength: XV('ao', A.strength), bias: 0.004, color: A.color, scale: A.scale, gain: XV('aog', A.gain)});
-    const cv = LOOK_COLOUR ? new ColourEffect(LOOK_COLOUR.day) : null;   // COLOUR v2 hue-aware vibrance (null = v5)
+    const cv = !ricksLook && LOOK_COLOUR ? new ColourEffect(LOOK_COLOUR.day) : null;   // ricksLook uses fitted GRADE_DAY/GOLDEN directly (avoids double-saturation)
     const smaa = new SMAAEffect({preset: SMAAPreset.HIGH});
     return {ao, ink: new InkPass(scene, camera as THREE.PerspectiveCamera), bloom: b, tone: new ToneMappingEffect({mode: tm}), grade: g, noise: n, lens: new LensBlur({maxCoC: 18, nearScale: 1.1}), cv, smaa};
   }, [camera, scene]);
   fx.lens.focus = Math.max(0.3, focus); fx.lens.cInf = cInf * LOOK_DOF.cInfScale; fx.lens.farDim = 0.08;
-  { const G = LOOK_GRADE[tod]; fx.grade.set({...G, sat: [G.sat[0], G.sat[1], XV('hsat', G.sat[2])]}, GRADE_NIGHT, k); } fx.bloom.intensity = LOOK_BLOOM.intensity + 0.25 * k;   // LOOK
+  {
+    const G0 = ricksLook && tod === 'day' ? GRADE_DAY : ricksLook && tod === 'golden' ? GRADE_GOLDEN : LOOK_GRADE[tod];
+    const G = ricksLook && (tod === 'day' || tod === 'golden')
+      ? {...G0, ky: [0.015, 0.125, 0.305, 0.545, 0.79, 0.93, 1], sat: [G0.sat[0] * 0.82, G0.sat[1] * 0.82, XV('hsat', G0.sat[2] * 0.82)] as [number, number, number]}
+      : {...G0, sat: [G0.sat[0], G0.sat[1], XV('hsat', G0.sat[2])] as [number, number, number]};
+    fx.grade.set(G, GRADE_NIGHT, k);
+  } fx.bloom.intensity = bloom.intensity + 0.25 * k;
   // PREMIUM experiments (values move to look.ts once chosen)
   const P = LOOK_PREM;
   PREM.premCookie.value.x = XV('cookie', P.cookie.strength); PREM.premCookie.value.y = XV('ck', P.cookie.tile); PREM.premMacro.value.x = XV('macro', P.macro); PREM.premMacro.value.w = XV('macroh', P.macroGround); PREM.premGround.value.x = XV('ground', P.ground);
   fx.ao.enabledAO = XV('ao', P.ao.strength) > 0; fx.ao.debug = XV('aodbg', 0);
   { camera.updateMatrixWorld(); _sv.copy(anchor).project(camera); }   // subject light pool follows the camera subject on screen
   fx.ao.set({subj: new THREE.Vector2(_sv.x * 0.5 + 0.5, _sv.y * 0.5 + 0.5), pool: [XV('pool', P.pool.gain), XV('edge', P.pool.edge), XV('poolr', P.pool.radius)], fg: [XV('fg', 0), 0.35, 0.85], focus});
-  fx.bloom.luminanceMaterial.threshold = XV('bt', LOOK_BLOOM.threshold); fx.bloom.intensity *= XV('bi', 1);
+  fx.bloom.luminanceMaterial.threshold = XV('bt', bloom.threshold); fx.bloom.intensity *= XV('bi', 1);
   fx.ink.set(P.ink);
   if (fx.cv && LOOK_COLOUR) fx.cv.set(LOOK_COLOUR[tod]);
   if (X('nograde')) fx.grade.amount = 0; if (X('nolens')) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
-    useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); fx.smaa.dispose(); }, [fx]);
+  useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); fx.smaa.dispose(); }, [fx]);
   return useMemo(() => (
     <EffectComposer multisampling={8}>
-      <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && <primitive object={fx.ink} dispose={null} />}
-      <primitive object={fx.lens.pre} dispose={null} /><primitive object={fx.lens.main} dispose={null} />
-      {!X('notone') && <primitive object={fx.tone} dispose={null} />}{fx.cv && !X('nocolour') && <primitive object={fx.cv} dispose={null} />}<primitive object={fx.grade} dispose={null} /><primitive object={fx.noise} dispose={null} /><primitive object={fx.smaa} dispose={null} />
+      <primitive object={fx.ao} />{!X('noink') && <primitive object={fx.ink} />}
+      <primitive object={fx.lens.pre} /><primitive object={fx.lens.main} /><primitive object={fx.bloom} />
+      {!X('notone') && <primitive object={fx.tone} />}{fx.cv && !X('nocolour') && <primitive object={fx.cv} />}<primitive object={fx.grade} /><primitive object={fx.noise} /><primitive object={fx.smaa} />
     </EffectComposer>), [fx]);
 };
 
@@ -184,7 +185,7 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: height * (isWide ? 0.855 : 0.703), transform: 'translateY(-50%)', textAlign: 'center',
       fontFamily: isVi ? '"Be Vietnam Pro", sans-serif' : '"Archivo Black", Impact, sans-serif', fontWeight: isVi ? 900 : 400, fontSize: (isVi ? (isWide ? 58 : 66) : 74) * k, lineHeight: 1.15, color: '#fff', letterSpacing: 0.5 * k,
-      WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${(isWide ? 140 : 50) * k}px`}}>
+      WebkitTextStroke: `${5 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${(isWide ? 140 : 50) * k}px`}}>
       {parts.map((p, i) => {
         if (p.startsWith('[[') && p.endsWith(']]')) return <span key={i} style={{color: '#FFD43B'}}>{p.slice(2, -2)}</span>; // Character name: gold
         if (p.startsWith('{{') && p.endsWith('}}')) return <span key={i} style={{color: '#4DABF7'}}>{p.slice(2, -2)}</span>; // Place name: sky blue
@@ -255,19 +256,29 @@ export const Video: React.FC = () => {
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => { fontsReady.then(() => { setReady(true); continueRender(h); }); }, [h]);
   if (!ready) return null;
-  return <Inner f={warp(f / 30) * 30} rt={f / 30} width={width} height={height} />;
+  const rt = f * playbackRate / 30;
+  return <Inner f={warp(rt) * 30} rt={rt} width={width} height={height} />;
 };
-const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = ({f, rt, width, height}) => {
-  const d = useSetData(), st = stage(f), cc = camAt(rt), cam = cc.p, k = safeMood(f), fl = flashAt(rt), vel = velocities(f, st);
+type FrameProps = {f: number; rt: number; width: number; height: number};
+const {stageForDissolve, TRANSITIONS} = StorySet as {
+  stageForDissolve?: (lastFrame: number, elapsedFrames: number) => ReturnType<typeof stage>;
+  TRANSITIONS?: readonly TransitionCue[];
+};
+const cues = alignDissolveCues(TRANSITIONS ?? []);
+const Picture: React.FC<FrameProps & {cameraTail?: number}> = ({f, rt, width, height, cameraTail = 0}) => {
+  const d = useSetData();
+  const outgoingStage = cameraTail > 0 ? stageForDissolve : undefined;
+  const elapsedFrames = outgoingStage ? warp(rt + cameraTail) * 30 - f : 0;
+  const animationFrame = f + elapsedFrames;
+  const st = outgoingStage ? outgoingStage(f, elapsedFrames) : stage(f);
+  const next = outgoingStage?.(f, elapsedFrames + 1);
+  const cc = cameraTail ? outgoingCameraAt(rt, cameraTail) : camAt(rt), cam = cc.p, k = safeMood(f), fl = flashAt(rt), vel = velocities(f, st, next);
   const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
   { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
   const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), fogC = new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
-  const voice = (getInputProps() as any).voice !== false;
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
-      {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
-      {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
       <div style={{position: 'absolute', inset: 0, filter: cc.blur > 0.5 ? `blur(${cc.blur}px)` : undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: true}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
@@ -275,16 +286,31 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
         <Rig c={cc} f={f} />
         <Lights f={f} extra={st.extra} at={cc.anchor} />
         <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
-        {st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
+        {st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={animationFrame} cam={cam} vel={vel[i]} />)}
         <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
-        <FX f={f} people={st.people} carts={st.carts} cam={cam} />
+        <FX f={animationFrame} people={st.people} carts={st.carts} cam={cam} />
         <Post k={k} focus={cc.focus} cInf={cc.cInf} tod={tod} anchor={cc.anchor} />
       </ThreeCanvas>
       </div>
       {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
       <SpeedLines active={st.extra.includes('speedlines')} f={Math.round(f)} />
-      <Transitions cues={(StorySet as any).TRANSITIONS as TransitionCue[] | undefined} rt={rt} />
-      {/* Whitelisted overlays ONLY (S7 OVERLAY): StoryHUD, Watermark, Caption */}
+    </AbsoluteFill>
+  );
+};
+const Inner: React.FC<FrameProps> = ({f, rt, width, height}) => {
+  const cc = camAt(rt);
+  const dissolve = dissolveAt(cues, rt);
+  const voice = (getInputProps() as any).voice !== false;
+  return (
+    <AbsoluteFill style={{backgroundColor: '#000'}}>
+      {voice && AUDIO.voice && <Audio playbackRate={playbackRate} src={staticFile(AUDIO.voice)} />}
+      {AUDIO.bed && <Audio playbackRate={playbackRate} src={staticFile(AUDIO.bed)} />}
+      <Picture f={f} rt={rt} width={width} height={height} />
+      {dissolve && <AbsoluteFill style={{opacity: dissolve.outgoingOpacity}}>
+        <Picture f={warp(dissolve.outgoingTime) * 30} rt={dissolve.outgoingTime} width={width} height={height} cameraTail={dissolve.cameraTail} />
+      </AbsoluteFill>}
+      <Transitions cues={cues} rt={rt} />
+      {/* Shared HUD, watermark and caption stay outside the picture dissolve. */}
       {(getInputProps() as any).hud !== false && (
         <div data-pvm-overlay="StoryHUD"><StoryHUD spec={(StorySet as any).HUD as StoryHudSpec | undefined} rt={rt} dur={TOTAL / 30} width={width} height={height} /></div>
       )}

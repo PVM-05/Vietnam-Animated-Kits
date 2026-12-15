@@ -1,12 +1,13 @@
 ﻿"""
-PVM Studio — s06_fake_tree (60s Cycles OptiX Cinema Benchmark modeled on uvpU0esVoKc)
-5 Distinct 3D Sets + Split-HDRI + 2K PBR Grounds + Lit 2D Rigs + Shadow-Only Twins +
+PVM Studio — s06_fake_tree, a Vietnamese EEVEE toon short based on uvpU0esVoKc.
+Five sets, painted surfaces, 2D rigs and in-world effects.
 Copy-Rotation Camera Lock + Optical 7-Blade DOF + Volume Haze + 4-Frame Cross-Dissolves!
 
 Usage:
-  python render_s06.py --storyboard      # Render 5 full-res 1080x1920 Cycles QA frames (~90s)
-  python render_s06.py --full            # Full 1,429f 24fps Cycles OptiX Cinema Short + ricks-clips-checker
-  python render_s06.py --full --preview  # Fast 50% 12spp preview of full 60s Short
+  python render_s06.py --storyboard      # Write five QA stills.
+  python render_s06.py --full            # Render all frames and assemble an MP4 at 24fps.
+  python render_s06.py --full --preview  # Render and assemble a 360x640 preview.
+  python render_s06.py --encode-only --preview  # Assemble previously rendered preview frames.
 """
 import os, sys, json, math, re, subprocess
 
@@ -18,7 +19,7 @@ OUT  = os.path.join(ROOT, "out", "s06_fake_tree")
 RIG_HERO = os.path.join(OUT, "rig_hero")
 RIG_BOSS = os.path.join(OUT, "rig_boss")
 SB_DIR   = os.path.join(OUT, "storyboard")
-FRAMES   = os.path.join(OUT, "frames")
+FRAMES   = os.path.join(OUT, "frames_preview" if "--preview" in sys.argv else "frames")
 os.makedirs(SB_DIR, exist_ok=True)
 os.makedirs(FRAMES, exist_ok=True)
 
@@ -142,7 +143,10 @@ def run_blender(storyboard_only=True, preview_mode=False):
 
     words, shots, end_t = parse_timeline()
     total_f = int(math.ceil(end_t * FPS))
-    scene = setup_ricks_toon_eevee(samples=24, fps=FPS)
+    scene = setup_ricks_toon_eevee(samples=8 if preview_mode else 24, fps=FPS)
+    if preview_mode:
+        scene.render.resolution_x = 360
+        scene.render.resolution_y = 640
 
     director = MultiSceneDirector(scene)
     anc_hero = load_hand_anchors(RIG_HERO)
@@ -587,7 +591,11 @@ def run_blender(storyboard_only=True, preview_mode=False):
             bpy.ops.render.render(write_still=True)
             print(f"[Storyboard QA] Saved {out_p}")
     else:
-        for f in range(total_f):
+        requested_frames = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--frames=")), None)
+        start, end = map(int, requested_frames.split("-")) if requested_frames else (0, total_f - 1)
+        if not 0 <= start <= end < total_f:
+            raise ValueError(f"Frame range must be within 0–{total_f - 1}: {start}–{end}")
+        for f in range(start, end + 1):
             out_p = os.path.join(FRAMES, f"f_{f:04d}.jpg")
             if os.path.exists(out_p):
                 continue
@@ -598,36 +606,26 @@ def run_blender(storyboard_only=True, preview_mode=False):
                 print(f"[Full Render] Frame {f}/{total_f} ({100.0*f/total_f:.1f}%)")
 
 def build_captions_and_encode(words, shots, end_t):
-    sys.path.insert(0, os.path.join(ROOT, "blender", "parts"))
-    from scene_director import encode_shots_with_dissolve
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from gen_ricks_captions import fmt_ass_time
 
-    # Clean 1-3 word Ricks Clips captions synced to exact WORDS_REAL!
-    ass_path = os.path.join(OUT, "captions.ass")
+    preview = "--preview" in sys.argv
+    ass_name = "captions_preview.ass" if preview else "captions.ass"
+    ass_path = os.path.join(OUT, ass_name)
     lines = [
         "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 2", "",
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-        "Style: Ricks,Arial Black,86,&H00FFFFFF,&H0000FFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,10,0,2,60,60,415,1",
+        "Style: Ricks,Be Vietnam Pro Black,86,&H00FFFFFF,&H0000FFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,2,60,60,520,1",
         "", "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
-    def ts(sec):
-        m = int(sec // 60); s = sec - m * 60
-        return f"0:{m:02d}:{s:05.2f}"
-    i = 0
-    while i < len(words):
-        chunk = words[i:i+3]
-        if len(chunk) == 3 and chunk[0][0].endswith((".", ",", "?", "!")):
-            chunk = words[i:i+1]
-        elif len(chunk) >= 2 and chunk[1][0].endswith((".", ",", "?", "!")):
-            chunk = words[i:i+2]
-        text = " ".join(w[0] for w in chunk)
-        s_t = chunk[0][1]; e_t = chunk[-1][2] + 0.04
-        lines.append(f"Dialogue: 0,{ts(s_t)},{ts(e_t)},Ricks,,0,0,0,,{text}")
-        i += len(chunk)
+    for i, (word, start, end) in enumerate(words):
+        next_start = words[i + 1][1] if i + 1 < len(words) else end_t
+        stop = min(next_start, end + 0.04)
+        lines.append(f"Dialogue: 0,{fmt_ass_time(start)},{fmt_ass_time(stop)},Ricks,,0,0,0,,{word}")
     open(ass_path, "w", encoding="utf-8").write("\n".join(lines))
 
-    # Build shot list with 4-frame cross-dissolves at location/time jumps & 1 hard cut at climax!
     total_f = int(math.ceil(end_t * FPS))
     boundaries = [
         int(shots["s1_hook_trench"] * FPS),
@@ -639,22 +637,51 @@ def build_captions_and_encode(words, shots, end_t):
         int(shots["s7_sunset_payoff"] * FPS),
         total_f,
     ]
-    shot_specs = [
-        {"start": boundaries[0], "end": boundaries[1]},
-        {"start": boundaries[1], "end": boundaries[2], "transition": "dissolve", "frames": 4},
-        {"start": boundaries[2], "end": boundaries[3], "transition": "dissolve", "frames": 5},
-        {"start": boundaries[3], "end": boundaries[4], "transition": "dissolve", "frames": 5},
-        {"start": boundaries[4], "end": boundaries[5], "transition": "dissolve", "frames": 5},
-        {"start": boundaries[5], "end": boundaries[6], "transition": "dissolve", "frames": 4},
-        {"start": boundaries[6], "end": boundaries[7], "transition": "hard",     "frames": 0},
-    ]
-    audio_p = os.path.join(PUB, "bed.wav") if os.path.exists(os.path.join(PUB, "bed.wav")) else os.path.join(PUB, "voice.wav")
-    out_mp4 = os.path.join(OUT, "s06_fake_tree_cycles.mp4")
-    encode_shots_with_dissolve(shot_specs, FRAMES, out_mp4, audio_path=audio_p, ass_path=ass_path, fps=FPS)
+    missing = [f for f in range(total_f) if not os.path.isfile(os.path.join(FRAMES, f"f_{f:04d}.jpg"))]
+    if missing:
+        raise FileNotFoundError(f"{len(missing)} frames missing; first missing frame: {missing[0]}")
+
+    cmd = ["ffmpeg", "-y", "-v", "error", "-filter_complex_threads", "2"]
+    filters = []
+    shots_count = len(boundaries) - 1
+    for i, (start, end) in enumerate(zip(boundaries, boundaries[1:])):
+        cmd += ["-thread_queue_size", "8", "-framerate", str(FPS), "-start_number", str(start),
+                "-i", os.path.join(FRAMES, "f_%04d.jpg")]
+        filters.append(f"[{i}:v]trim=end_frame={end - start},settb=1/{FPS},setpts=N,format=yuv444p[s{i}]")
+
+    current = "s0"
+    # Hold the tail of the outgoing shot during the overlap. The incoming shot
+    # starts at its authored boundary, keeping the words and picture aligned.
+    for i, overlap in enumerate((4, 5, 5, 5, 4, 0), 1):
+        if overlap:
+            filters += [f"[{current}]tpad=stop_mode=clone:stop={overlap}[tail{i}]",
+                        f"[tail{i}][s{i}]xfade=transition=fade:duration={overlap / FPS:.8f}:offset={boundaries[i] / FPS:.8f}[join{i}]"]
+        else:
+            filters.append(f"[{current}][s{i}]concat=n=2:v=1:a=0[join{i}]")
+        current = f"join{i}"
+    filters.append(f"[{current}]ass={ass_name}:fontsdir=../../public/fonts[v]")
+
+    voice_path = os.path.join(PUB, "voice.wav")
+    bed_path = os.path.join(PUB, "bed.wav")
+    cmd += ["-i", voice_path]
+    if os.path.isfile(bed_path):
+        cmd += ["-i", bed_path]
+        audio_filter = f"[{shots_count}:a][{shots_count + 1}:a]amix=inputs=2:duration=first:normalize=0,"
+    else:
+        audio_filter = f"[{shots_count}:a]"
+    filters.append(f"{audio_filter}loudnorm=I=-14:TP=-1.5:LRA=4[a]")
+
+    out_mp4 = os.path.join(OUT, "s06_fake_tree_preview.mp4" if preview else "s06_fake_tree.mp4")
+    cmd += ["-filter_complex", ";".join(filters), "-map", "[v]", "-map", "[a]", "-r", str(FPS),
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "fast",
+            "-c:a", "aac", "-ar", "48000", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4]
+    subprocess.run(cmd, cwd=OUT, check=True)
     print("[DONE] Encoded:", out_mp4)
 
 if "--in-blender" in sys.argv:
     run_blender(storyboard_only="--storyboard" in sys.argv, preview_mode="--preview" in sys.argv)
+elif "--encode-only" in sys.argv:
+    build_captions_and_encode(*parse_timeline())
 else:
     words, shots, end_t = parse_timeline()
     generate_rigs(words, shots, end_t, fast_sb="--fast-sb" in sys.argv)
@@ -663,6 +690,7 @@ else:
     if "--storyboard" in sys.argv: extra.append("--storyboard")
     if "--fast-sb" in sys.argv: extra.append("--fast-sb")
     if "--preview" in sys.argv: extra.append("--preview")
+    extra += [arg for arg in sys.argv if arg.startswith("--frames=")]
     subprocess.run([blender_exe, "--background", "--python", __file__, "--"] + extra, check=True)
     if "--full" in sys.argv:
         build_captions_and_encode(words, shots, end_t)

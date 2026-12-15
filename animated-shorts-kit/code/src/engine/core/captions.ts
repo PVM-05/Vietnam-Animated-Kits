@@ -1,7 +1,7 @@
 // Shared Vietnamese semantic caption validator (used by check_story.ts S6 CAPTION & build tools).
 // Ensures captions NEVER split inside [[...]], {{...}}, <<...>>, number+unit pairs, proper names, or key compound words.
 
-export const ALLOWED_OVERLAYS = ['Caption', 'StoryHUD', 'Watermark'] as const;
+export const ALLOWED_OVERLAYS = ['Caption', 'StoryHUD', 'Watermark', 'Dashcam', 'MapOverlay', 'TunnelVision'] as const;
 
 const VI_UNITS = new Set([
   'giây', 'phút', 'giờ', 'ngày', 'tuần', 'tháng', 'năm', 'thế', 'kỷ',
@@ -77,8 +77,8 @@ export function validateCaptionChunks(words: [string, number, number][], caps: [
     const prevTxt = chunkTxt;
     const nextTxt = words.slice(na, nb + 1).map((w) => w[0]).join(' ');
 
-    // Skip semantic boundary checks if wLast ends a sentence/clause with strong punctuation
-    if (/[.!?;:—]$/.test(stripMarkup(wLast))) continue;
+    // Skip semantic boundary checks if wLast ends a sentence/clause with strong punctuation (including closing quote)
+    if (/[.!?;:—]["'”’]?$/.test(stripMarkup(wLast))) continue;
 
     // 1. Same markup tag split across chunks (e.g. [[Bạch]] [[Thái]] | [[Bưởi]])
     const t1 = tagOf(wLast), t2 = tagOf(wNext);

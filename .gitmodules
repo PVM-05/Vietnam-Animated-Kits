@@ -1,0 +1,6 @@
+[submodule "animated-shorts-kit/code/tools/ricks-clips-checker"]
+	path = animated-shorts-kit/code/tools/ricks-clips-checker
+	url = https://github.com/Beerwerd/ricks-clips-checker.git
+[submodule "animated-shorts-kit/reference/mromidev-repo"]
+	path = animated-shorts-kit/reference/mromidev-repo
+	url = https://github.com/mromidev/claude-animated-shorts.git

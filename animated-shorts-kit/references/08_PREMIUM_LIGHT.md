@@ -1,5 +1,7 @@
 # Premium light — what turned "cheap" into "premium" (Version 6, video 2)
 
+> **Ghi chép thử ánh sáng của video 02.** Chọn độ mờ, ánh sáng và màu theo từng cảnh của video mới. Đối chiếu [hồ sơ áp dụng](18_RICKS_REFERENCE_PROFILE.md) khi số đo hoặc yêu cầu của mẫu cũ khác với video đang dựng.
+
 The characters were close to the reference and the story was fine. The thing that was way off was **light**.
 Everything here is already built into the code: pick **Lite** or **Full** when you render (`render.command`).
 

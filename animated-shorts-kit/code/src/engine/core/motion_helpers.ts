@@ -39,7 +39,7 @@ export interface ImpactKick {
 
 /**
  * Subtle organic handheld breathing & micro push-in drift so camera holds never look frozen.
- * Safe amplitude (<= 1.6 cm sway, <= 0.55 deg roll, <= 2% FOV creep) preserves all framing gates.
+ * Base sway is at most 2 cm and roll is below 0.5 degrees. The lens drift is capped at 3.5%.
  */
 export function cameraLivingOffset(
   f: number,

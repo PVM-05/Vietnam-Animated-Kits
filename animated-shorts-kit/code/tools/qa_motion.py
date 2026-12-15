@@ -39,7 +39,7 @@ def probe_video(path: str) -> tuple[int, int, float]:
     return w, h, fps
 
 
-def analyze_motion(path: str, mode: str = "auto") -> dict:
+def analyze_motion(path: str, mode: str = "auto", style: str = "oct") -> dict:
     vw, vh, fps = probe_video(path)
     is_long = (mode == "long") or (mode == "auto" and vw > vh)
     W, H = (320, 180) if is_long else (180, 320)
@@ -159,6 +159,7 @@ def analyze_motion(path: str, mode: str = "auto") -> dict:
             ("comp_change_every_s", "<=", 6.0),
         ]
     else:
+        max_hard_cuts = 7 if style == "nov" else 2
         targets = [
             ("anything_moving_pct", ">=", 95.0),
             ("local_moving_pct", ">=", 91.0),
@@ -166,6 +167,7 @@ def analyze_motion(path: str, mode: str = "auto") -> dict:
             ("longest_dead_s", "<=", 0.7),
             ("avg_moving_area_pct", ">=", 30.0),
             ("comp_change_every_s", "<=", 4.5),  # aligned to 03_CAMERA_GRAMMAR.md (~4.2s shot + continuous camera moves)
+            ("hard_cuts", "<=", max_hard_cuts),  # C-30: enforce hard cut cap (Oct default <=2, Nov-Dec <=7)
         ]
 
     checks = []
@@ -194,10 +196,11 @@ def main():
     ap = argparse.ArgumentParser(description="PVM Motion & Pacing QA Gate")
     ap.add_argument("video", help="Path to rendered MP4")
     ap.add_argument("--mode", choices=["auto", "short", "long"], default="auto")
+    ap.add_argument("--style", choices=["oct", "nov"], default="oct", help="Short cutting style: oct (<=2 hard cuts, default) or nov (<=7)")
     ap.add_argument("--json", action="store_true", help="Output JSON report")
     args = ap.parse_args()
 
-    report = analyze_motion(args.video, args.mode)
+    report = analyze_motion(args.video, args.mode, args.style)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

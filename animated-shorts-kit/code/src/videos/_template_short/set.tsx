@@ -25,9 +25,9 @@ export const HUD: StoryHudSpec = {
 };
 
 export const TRANSITIONS: TransitionCue[] = [
-  {t: 2.9, dur: 0.3, kind: 'wipe'},
-  {t: 5.9, dur: 0.35, kind: 'time_skip'},
-  {t: 8.7, dur: 0.3, kind: 'wipe'},
+  {t: 3, kind: 'dissolve', preset: 'quick'},
+  {t: 6, kind: 'dissolve', preset: 'quick'},
+  {t: 8.8, kind: 'dissolve', preset: 'long'},
 ];
 
 export const useSetData = () => null;

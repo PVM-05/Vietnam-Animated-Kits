@@ -10,7 +10,7 @@
 //   SIGN   a text sign sharp in the eye zone (or very big)  EDGE  a standing non-subject face half cut by the frame edge
 //   FGBLOCK a non-subject in the foreground covering the subject; OCCL by passing people only counts if it lasts >= 5 frames
 import * as THREE from 'three';
-import {camAt, applyCam, oldF, setupAt, charPts, findPerson, inWhip, ASPECT, Setup, propBox, KICKS} from '../camera/camera';
+import {camAt, applyRenderedCamera, oldF, setupAt, charPts, findPerson, inWhip, ASPECT, Setup, propBox, KICKS, singleHeadWidth, framingSides} from '../camera/camera';
 import {TOTAL, type V3} from '../core/clock';
 import {stage, velocities} from '../core/staging';
 import {SOLIDS} from '@story/solids';
@@ -38,7 +38,6 @@ function segHits(a: THREE.Vector3, b: THREE.Vector3, bx: Box, tail = 0.05) {
 }
 // text signs in the set (Cart.tsx): back-wall ads, aisle-top ads, side-wall ads, HELP WANTED, backbar
 const SIGNS: [V3, string][] = [];
-const SINGLE_HW: Record<string, number> = {ECU: 1.0, CU: 0.8, MCU: 0.6, MS: 0.46};
 
 export type Issue = {f: number; t: number; key: string; kind: string; msg: string};
 export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
@@ -47,7 +46,7 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
     const rt = fr / 30; if (inWhip(rt)) continue;
     const c = camAt(rt);
     if (v2) { const o = camV2(oldF(rt)); c.p = o.p; c.anchor = c.anchor; cam.position.copy(o.p); cam.up.set(0, 1, 0); cam.lookAt(o.l); cam.rotateZ(o.roll); cam.fov = o.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); }
-    else applyCam(cam, c);
+    else applyRenderedCamera(cam, c, oldF(rt));
     const {s, t0, moving} = setupAt(rt) as ReturnType<typeof setupAt> & {moving?: boolean}, lt = rt - t0, settling = lt < (s.settle?.[1] ?? 0.45) && (s.settle?.[0] ?? 0) > 0.15, f = oldF(rt), st = stage(f), vel = velocities(f, st);
     const add = (kind: string, msg: string) => out.push({f: fr, t: +rt.toFixed(2), key: c.key, kind, msg});
     const P = (v: THREE.Vector3) => v.clone().project(cam);
@@ -76,10 +75,12 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
           else if (!s.ecu && n === 'top' && pn.y > 0.95 && pn.z < 1) add('HEADROOM', `${arg} head top touches the frame top (y=${pn.y.toFixed(2)})`); }
         if (k === 'arms') for (const [n, v] of [['handL', q.handL], ['handR', q.handR]] as [string, THREE.Vector3][]) { const pn = P(v); if (v.y < q.hips.y + 0.15) continue; /* hanging hands may leave an MCU */ grow(pn); if (!(pn.z < 1 && Math.abs(pn.x) < 1.15 && Math.abs(pn.y) < 1.05)) /* a fingertip past the edge mid-swing is fine */ add('HANDS', `${arg} ${n} out (${pn.x.toFixed(2)},${pn.y.toFixed(2)})`); }
         if (s.size === 'FS' || s.size === 'WS' || s.size === 'EWS') { const pn = P(q.feet); grow(pn); if (!isIn(pn)) add('FEET', `${arg} feet out (${pn.x.toFixed(2)},${pn.y.toFixed(2)})`); }
-        if (single && SINGLE_HW[s.size]) { const w = Math.abs(P(q.cheekR).x - P(q.cheekL).x) / 2, tgt = SINGLE_HW[s.size] * ((s.push ?? 1.05) > 1 ? 1 : 1);
+        const tgt = single ? singleHeadWidth(s.size) : undefined;
+        if (tgt !== undefined) { const [left, right] = framingSides(q, s.size, single && k === 'char');
+          const w = Math.abs(P(right).x - P(left).x) / 2;
           if (w < tgt * 0.72 && !settling) add('SIZE', `${arg} head ${(w * 100).toFixed(0)}% of width < target ${(tgt * 100).toFixed(0)}%`);
           if (w > tgt * 1.5 && !s.ecu) add('SIZE', `${arg} head ${(w * 100).toFixed(0)}% of width > target ${(tgt * 100).toFixed(0)}%`);
-          const cx = (P(q.cheekR).x + P(q.cheekL).x) / 2; if (Math.abs(cx - (s.sx ?? 0)) > 0.3) add('OFFC', `${arg} head centre x=${cx.toFixed(2)}`); }
+          const cx = (P(right).x + P(left).x) / 2; if (Math.abs(cx - (s.sx ?? 0)) > 0.3) add('OFFC', `${arg} head centre x=${cx.toFixed(2)}`); }
         if (s.size === 'CU' || s.size === 'MCU') for (const [n, v] of [['eyes', q.eyes], ['mouth', q.mouth]] as [string, THREE.Vector3][]) { const y = P(v).y; if (y > -0.47 && y < -0.34) add('CAPT', `${arg} ${n} under caption (y=${y.toFixed(2)})`); }
         // occlusion of the face
         for (const v of [q.eyes, q.head, q.cheekL.clone().lerp(q.head, 0.35), q.cheekR.clone().lerp(q.head, 0.35)]) {   // centre + both sides of the face
@@ -148,7 +149,7 @@ export function jitter(v2 = false) {
   const camA = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 80), camB = camA.clone();
   const set = (cm: THREE.PerspectiveCamera, fr: number) => { const rt = fr / 30, c = camAt(rt);
     if (v2) { const o = camV2(oldF(rt)); cm.position.copy(o.p); cm.up.set(0, 1, 0); cm.lookAt(o.l); cm.rotateZ(o.roll); cm.fov = o.fov; cm.updateProjectionMatrix(); cm.updateMatrixWorld(true); return {key: v2 ? 'v2:' + c.shot + (o as any).key : c.key, focus: c.focus}; }
-    applyCam(cm, c); return {key: c.key, focus: c.focus}; };
+    applyRenderedCamera(cm, c, oldF(rt)); return {key: c.key, focus: c.focus}; };
   const segs = new Map<string, [number, number][]>();
   for (let fr = 0; fr + 1 < TOTAL; fr++) {
     const rt = fr / 30; if (inWhip(rt) || inWhip(rt + 1 / 30) || KICKS.some((k) => rt > k.t - 0.05 && rt < k.t + 0.4)) continue;

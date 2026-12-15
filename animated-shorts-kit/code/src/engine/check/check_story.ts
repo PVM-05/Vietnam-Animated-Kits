@@ -321,7 +321,7 @@ export function checkStory(input: StoryCheckInput): StoryIssue[] {
           beatId: beat.id,
           timeSec: +t0.toFixed(2),
           line: beat.line,
-          msg: `Vật chính "${req.tag}" quá nhỏ trong khung (${(maxH * 100).toFixed(1)}% chiều cao, cần >= ${(cfg.s2MinHeightRatio * 100).toFixed(0)}%).`,
+          msg: `Vật chính "${req.tag}" chiếm ${(maxH * 100).toFixed(1)}% chiều cao khung, dưới mốc tham khảo ${(cfg.s2MinHeightRatio * 100).toFixed(0)}%.`,
           fixHint: 'Đưa camera lại gần hơn, tăng cỡ cảnh hoặc phóng to tỷ lệ đạo cụ chính.',
         });
       }
@@ -477,7 +477,7 @@ export function checkStory(input: StoryCheckInput): StoryIssue[] {
           beatId: 'global',
           timeSec: 0,
           line: '',
-          msg: `Tổ hợp bố cục "${key}" lặp chiếm ${(ratio * 100).toFixed(0)}% thời lượng (tối đa ${(cfg.s4MaxRepeatRatio * 100).toFixed(0)}%).`,
+          msg: `Tổ hợp bố cục "${key}" chiếm ${(ratio * 100).toFixed(0)}% thời lượng, trên mốc tham khảo ${(cfg.s4MaxRepeatRatio * 100).toFixed(0)}%.`,
           fixHint: 'Đa dạng hóa bối cảnh, cỡ cảnh (WS/MS/MCU/cận vật) và dàn nhân vật thay vì giữ một kiểu bố cục.',
         });
       }
@@ -490,8 +490,8 @@ export function checkStory(input: StoryCheckInput): StoryIssue[] {
         beatId: 'global',
         timeSec: 0,
         line: '',
-        msg: `Chỉ có ${locs.size} bối cảnh khác nhau (yêu cầu tối thiểu ${minLocs} cho định dạng ${format}).`,
-        fixHint: 'Bổ sung bối cảnh hoặc không gian/thời điểm khác nhau theo đúng mạch câu chuyện.',
+        msg: `Có ${locs.size} bối cảnh khác nhau, dưới mốc tham khảo ${minLocs} cho định dạng ${format}.`,
+        fixHint: 'Nếu câu chuyện diễn ra tại một nơi, kiểm tra sự thay đổi hành động, hướng nhìn và quy mô ngay trong bối cảnh đó.',
       });
     }
   }

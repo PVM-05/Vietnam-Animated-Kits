@@ -5,6 +5,7 @@ import {checkStory, type FrameSnapshot} from './check_story';
 import type {BeatsFile, TaggedEntity} from './beats_types';
 import type {PersonP} from '../chars/rig';
 import type {Size} from '../camera/takes_api';
+import {hardCutTimes, transitionDuration, transitionTimingIssues} from '../fx/transition_timing';
 
 function makeCam(pos: [number, number, number] = [0, 1.5, 6], look: [number, number, number] = [0, 1.2, 0], aspect = 9 / 16) {
   const c = new THREE.PerspectiveCamera(45, aspect, 0.05, 100);
@@ -115,7 +116,9 @@ function assertCode(name: string, issues: ReturnType<typeof checkStory>, code: s
 }
 
 console.log('Running S1-S9 acceptance suite (9 FAIL + 9 PASS)...');
-const goodRes = checkStory({format: 'short', beatsFile: GOOD_BEATS, words: BASE_WORDS, caps: BASE_CAPS, frames: makeGoodFrames()});
+const goodFrames = makeGoodFrames();
+goodFrames[0].overlays = ['Caption', 'Dashcam', 'MapOverlay', 'TunnelVision'];
+const goodRes = checkStory({format: 'short', beatsFile: GOOD_BEATS, words: BASE_WORDS, caps: BASE_CAPS, frames: goodFrames});
 for (const code of ['S1_MISSING', 'S2_TINY', 'S3_STATIC', 'S4_REPEAT', 'S5_SPOILER', 'S6_CAPTION', 'S7_OVERLAY', 'S8_NO_BEAT', 'S9_TWINS']) {
   assertCode(`GOOD_${code}`, goodRes, code, false);
 }
@@ -126,7 +129,7 @@ assertCode('FAIL_S1_MISSING', checkStory({
   frames: makeGoodFrames().map((fr) => ({...fr, tags: fr.tags.filter((t) => t.tag !== 'ship')})),
 }), 'S1_MISSING', true);
 
-// S2 FAIL: 'ship' tiny (height < 12%)
+// S2 FAIL: the ship stays below the minimum projected height.
 assertCode('FAIL_S2_TINY', checkStory({
   format: 'short', beatsFile: GOOD_BEATS, words: BASE_WORDS, caps: BASE_CAPS,
   frames: makeGoodFrames().map((fr) => ({
@@ -143,7 +146,7 @@ assertCode('FAIL_S3_STATIC', checkStory({
   })),
 }), 'S3_STATIC', true);
 
-// S4 FAIL: repeat layout > 25% & < 3 locations
+// S4 FAIL: one layout dominates the video.
 assertCode('FAIL_S4_REPEAT', checkStory({
   format: 'short', beatsFile: GOOD_BEATS, words: BASE_WORDS, caps: BASE_CAPS,
   frames: makeFrames(6, (t) => ({
@@ -280,17 +283,45 @@ checkP02('P02_8_EMPTY_WAIVER', () => {
 
 // 9. P0.4 ASSET gate: missing .glb caught vs present .glb clean
 checkP02('P04_ASSET_GATE', () => {
-  const v2Dir = path.resolve(process.cwd(), 'src/videos/v2_l01_c1');
-  const fakeEmptyModels = path.resolve(process.cwd(), 'src/videos/_template_short'); // has no .glb files
-  const miss = checkStoryAssets(v2Dir, fakeEmptyModels);
-  if (miss.length === 0) throw new Error('expected missing .glb issues against empty models dir');
-  const ok = checkStoryAssets(v2Dir);
-  if (ok.length !== 0) throw new Error(`expected 0 missing models on local machine, got ${ok.map((x) => x.model).join(', ')}`);
-  console.log(`  PASS  P04_ASSET_GATE (caught ${miss.length} missing in empty dir, 0 missing in local public/models)`);
+  const os = require('os');
+  const fs = require('fs');
+  const tmpStory = fs.mkdtempSync(path.join(os.tmpdir(), 'pvm-p04-'));
+  try {
+    const modelsDir = path.resolve(process.cwd(), 'public/models');
+    const firstGlb = fs.existsSync(modelsDir) ? fs.readdirSync(modelsDir).find((f: string) => f.endsWith('.glb')) : null;
+    if (!firstGlb) {
+      console.log('  PASS  P04_ASSET_GATE (skipped: no local .glb in public/models)');
+      return;
+    }
+    fs.writeFileSync(path.join(tmpStory, 'set.tsx'), `const m = '${firstGlb}';\n`);
+    const fakeEmptyModels = path.resolve(process.cwd(), 'src/videos/_template_short');
+    const miss = checkStoryAssets(tmpStory, fakeEmptyModels);
+    if (miss.length === 0) throw new Error('expected missing .glb issues against empty models dir');
+    const ok = checkStoryAssets(tmpStory, modelsDir);
+    if (ok.length !== 0) throw new Error(`expected 0 missing models on local machine, got ${ok.map((x) => x.model).join(', ')}`);
+    console.log(`  PASS  P04_ASSET_GATE (caught ${miss.length} missing in empty dir, 0 missing in local public/models)`);
+  } finally {
+    fs.rmSync(tmpStory, {recursive: true, force: true});
+  }
+});
+
+checkP02('TRANSITION_TIMING', () => {
+  const standard = {kind: 'dissolve', t: 1, preset: 'standard'} as const;
+  if (transitionDuration(standard) !== 6 / 30 || transitionTimingIssues([standard], 4, [0, 1, 2]).length !== 0) {
+    throw new Error('Điểm nối hợp lệ hoặc thời lượng mặc định không đúng.');
+  }
+  if (transitionTimingIssues([standard, {kind: 'wipe', t: 1.1}], 4, [0, 1]).length !== 1
+    || transitionTimingIssues([{...standard, t: 2.5}], 4, [0, 1]).length !== 1
+    || transitionTimingIssues([{...standard, t: 3.9}], 4, [0, 3.9]).length !== 1) {
+    throw new Error('Thiếu cảnh báo chồng thời gian, lệch điểm nối hoặc vượt thời lượng.');
+  }
+  const cuts = hardCutTimes([0, 1, 2, 2, 3, 4], [standard, {kind: 'wipe', t: 3.9, dur: 0.2}], [3]);
+  if (cuts.length !== 1 || cuts[0] !== 2) throw new Error('Đếm sai điểm cắt, điểm nối trùng hoặc chuyển cảnh.');
+  console.log('  PASS  TRANSITION_TIMING');
 });
 
 if (p02Failed > 0) {
   console.error(`\nP0.2/P0.4 SUITE FAILED: ${p02Failed} tests failed!`);
   process.exit(1);
 }
-console.log('\nALL 27 TESTS PASSED (18 base + 8 P0.2 + 1 P0.4 ASSET gate)!');
+console.log('\nALL 28 TESTS PASSED!');

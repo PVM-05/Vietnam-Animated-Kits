@@ -2,6 +2,7 @@
 // (generated from the real voice: WORDS, CAPS, SHOT_START, OLD_TOTAL, SHOT_REAL, WORDS_REAL, END_REAL, VOICE_END, WARP, warp).
 import * as THREE from 'three';
 import {SHOT_START, OLD_TOTAL, SHOT_REAL, WORDS_REAL, END_REAL, VOICE_END, WARP, warp} from '@story/timeline';
+import type {TransitionCue} from '../fx/transition_timing';
 export const FPS = 30;
 export const TOTAL = Math.ceil(VOICE_END * 30);
 
@@ -34,6 +35,14 @@ export const realOf = (os: number) => {
 let SPAN: Record<string, [number, number]> | null = null;
 export const span = (n: string) => { if (!SPAN) { SPAN = {}; for (let i = 0; i < TOTAL; i++) { const k = shotAt(oldF(i / 30)).name; if (!SPAN[k]) SPAN[k] = [i / 30, i / 30]; SPAN[k][1] = i / 30; } } return SPAN[n]; };
 const SHOTS = Object.entries(SHOT_REAL).sort((a, b) => a[1] - b[1]);
+export const shotStartTimes = () => SHOTS.map(([name, time]) => span(name)?.[0] ?? time);
+export function alignDissolveCues(cues: readonly TransitionCue[]): TransitionCue[] {
+  return cues.map(cue => {
+    if (cue.kind !== 'dissolve') return cue;
+    const shot = SHOTS.find(([, time]) => Math.abs(time - cue.t) < 1e-6);
+    return shot ? {...cue, t: span(shot[0])?.[0] ?? cue.t} : cue;
+  });
+}
 export const shotEndReal = (n: string) => { const i = SHOTS.findIndex((s) => s[0] === n); return i + 1 < SHOTS.length ? SHOTS[i + 1][1] : END_REAL; };
 /** real start time of the n-th occurrence of `word` inside shot `shot` */
 export const T = (shot: string, word: string, n = 1) => {

@@ -13,17 +13,19 @@ const D2R = Math.PI / 180;
 import {shotAt, cl, type V3, TOTAL, oldF, realOf, span, shotEndReal, T, SHOT_REAL, END_REAL} from '../core/clock';
 import {stage, velocities} from '../core/staging';
 import {computePose, PersonP} from '../chars/rig';
-import {SK, LOOKS, CART_K} from '../chars/charparts';
+import {SK, LOOKS, CART_K, headPts} from '../chars/charparts';
 import {TAKES, PROPS, KICKS, WHIPS, FLASHES} from '@story/takes';
+import * as StoryLook from '@story/look';
+import {cameraLivingOffset} from '../core/motion_helpers';
 import type {Size, Setup, Move, Take} from './takes_api';
 export type {Size, Setup, Move, Take};
 export {TAKES, PROPS, KICKS, WHIPS, FLASHES, oldF, realOf, span, shotEndReal, T};
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const UPW = V(0, 1, 0);
 
-const HAT_TOP: Record<string, number> = {fedora: 0.34, boater: 0.3, cloche: 0.33, cap: 0.29};
-const HAT_W: Record<string, number> = {fedora: 1.4, boater: 1.32, cloche: 1.2, cap: 1.15};
-export type CharPts = {head: THREE.Vector3; top: THREE.Vector3; chin: THREE.Vector3; cheekL: THREE.Vector3; cheekR: THREE.Vector3; eyes: THREE.Vector3; mouth: THREE.Vector3;
+const HAT_TOP: Record<string, number> = {fedora: 0.34, boater: 0.3, cloche: 0.33, cap: 0.29, helmet: 0.31};
+const HAT_W: Record<string, number> = {fedora: 1.4, boater: 1.32, cloche: 1.2, cap: 1.15, helmet: 1.28};
+export type CharPts = {head: THREE.Vector3; top: THREE.Vector3; chin: THREE.Vector3; cheekL: THREE.Vector3; cheekR: THREE.Vector3; faceL: THREE.Vector3; faceR: THREE.Vector3; eyes: THREE.Vector3; mouth: THREE.Vector3;
   shoulders: THREE.Vector3; hips: THREE.Vector3; feet: THREE.Vector3; footL: THREE.Vector3; footR: THREE.Vector3; handL: THREE.Vector3; handR: THREE.Vector3; basket?: THREE.Vector3; rx: number};
 /** same view / facing logic as Character in rig.tsx */
 export function viewOf(c: PersonP, cam: THREE.Vector3, vel?: THREE.Vector3 | null) {
@@ -38,6 +40,23 @@ export function viewOf(c: PersonP, cam: THREE.Vector3, vel?: THREE.Vector3 | nul
   if (view !== 'side' && c.dir === undefined) dir = 1;
   return {yaw, view, dir};
 }
+type FaceSides = [[number, number], [number, number]];
+const faceSidesCache = new Map<string, FaceSides>();
+function faceSides(who: PersonP['who'], view: ReturnType<typeof viewOf>['view'], rx: number, ry: number): FaceSides {
+  const key = `${who}:${view}`;
+  const cached = faceSidesCache.get(key);
+  if (cached) return cached;
+  const outline = headPts(who, view, rx, ry);
+  let left = outline[0], right = outline[0];
+  for (const point of outline) {
+    if (point[0] < left[0]) left = point;
+    if (point[0] > right[0]) right = point;
+  }
+  const sides: FaceSides = [left, right];
+  faceSidesCache.set(key, sides);
+  return sides;
+}
+
 export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.Vector3 | null): CharPts {
   const L = LOOKS[c.who], S = L.scale ?? 1, hk = L.headK ?? 1;
   const {yaw, view, dir} = viewOf(c, cam, vel);
@@ -63,8 +82,10 @@ export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.V
   const hR = arm(p.aR, 1, shx[1], p.stR), hL = arm(p.aL, sg, shx[0], p.stL);
   const right = V(Math.cos(yaw), 0, -Math.sin(yaw)), sx = dir * S / Math.sqrt(p.sq), sy = S * p.sq;
   const W = (q: [number, number]) => V(c.p[0], c.p[1], c.p[2]).addScaledVector(right, q[0] * sx).add(V(0, q[1] * sy, 0));
+  const [faceL, faceR] = faceSides(c.who, view, rx, ry);
   return {
     head: W(head), top: W(hp(0, topL)), chin: W(hp(0, -ry - 0.01)), cheekL: W(hp(-wHalf, 0)), cheekR: W(hp(wHalf, 0)),
+    faceL: W(hp(faceL[0], -faceL[1])), faceR: W(hp(faceR[0], -faceR[1])),
     eyes: W(hp(turn * 0.12 * hk, 0.01)), mouth: W(hp(turn * 0.12 * hk, -0.105 * hk)),
     shoulders: W(add(to, rot(0, SK.SY, tr))), hips: W(to), feet: V(c.p[0], 0, c.p[2]),
     footL: W([-0.1, 0]), footR: W([0.1, 0]), handL: W(hL), handR: W(hR), basket: c.basket ? W([hR[0], hR[1] - 0.34]) : undefined, rx: wHalf * S,
@@ -94,7 +115,9 @@ function sampleAt(sub: string[], size: Size, f: number, cam: THREE.Vector3): Sam
       if (k === 'hand') { pts.push(q.handR.clone().add(V(0, 0.08, 0)), q.handR.clone().add(V(0, -0.06, 0))); if (q.basket) pts.push(q.basket.clone().add(V(0.17, 0, 0)), q.basket.clone().add(V(-0.17, -0.02, 0)));
         const c = q.basket ? q.handR.clone().lerp(q.basket, 0.5) : q.handR; anchor.add(c); na++; continue; }
       nChar++; if (!head) head = q;
-      pts.push(q.top, q.chin, q.cheekL, q.cheekR);
+      let [left, right] = framingSides(q, size, sub.length === 1 && k === 'char');
+      if (right.clone().sub(left).dot(q.head.clone().sub(cam).cross(UPW)) < 0) [left, right] = [right, left];
+      pts.push(q.top, q.chin, left, right);
       if (k === 'arms') { const S = LOOKS[st.people[i].who].scale ?? 1, r = q.cheekR.clone().sub(q.cheekL).setY(0).normalize();   // gesture box: fixed padding, does not chase waving hands
         pts.push(q.top.clone().addScaledVector(r, 0.55 * S).add(V(0, 0.2 * S, 0)), q.top.clone().addScaledVector(r, -0.55 * S).add(V(0, 0.2 * S, 0)), q.hips.clone().addScaledVector(r, 0.46 * S), q.hips.clone().addScaledVector(r, -0.46 * S)); }
       if (mid && sub.length > 1) pts.push(q.hips);
@@ -118,7 +141,16 @@ function sampleAt(sub: string[], size: Size, f: number, cam: THREE.Vector3): Sam
 
 // ---------------- the framing solver ----------------
 type Rect = [number, number, number, number]; // NDC x0, x1, y0, y1 (y up)
-const SINGLE: Partial<Record<Size, [number, number]>> = {ECU: [1.0, 0.95], CU: [0.8, 0.85], MCU: [0.6, 0.8], MS: [0.46, 0.76]};   // head width (frac of frame width), head-box TOP (incl. hat) y = fixed headroom
+const ricksLook = (StoryLook as {PVM_RICKS_LOOK?: boolean}).PVM_RICKS_LOOK === true;
+// The reference profile fits the face but retains hat height for top alignment.
+const SINGLE: Partial<Record<Size, [number, number]>> = ricksLook
+  ? {ECU: [0.68, 0.87], CU: [0.43, 0.72], MCU: [0.25, 0.60], MS: [0.20, 0.49]}
+  : {ECU: [1.0, 0.95], CU: [0.8, 0.85], MCU: [0.6, 0.8], MS: [0.46, 0.76]};
+export const singleHeadWidth = (size: Size) => SINGLE[size]?.[0];
+export function framingSides(points: CharPts, size: Size, single: boolean) {
+  return ricksLook && single && SINGLE[size]
+    ? [points.faceL, points.faceR] : [points.cheekL, points.cheekR];
+}
 const RECT_SINGLE_BIG: Partial<Record<Size, Rect>> = {FS: [-0.8, 0.8, -0.8, 0.7], WS: [-0.5, 0.5, -0.62, 0.1], EWS: [-0.3, 0.3, -0.5, -0.1]};
 const RECT_GROUP: Record<Size, Rect> = {ECU: [-0.95, 0.95, -0.45, 0.85], CU: [-0.86, 0.86, -0.5, 0.8], MCU: [-0.76, 0.76, -0.45, 0.78], MS: [-0.66, 0.66, -0.6, 0.74],
   FS: [-0.8, 0.8, -0.82, 0.72], WS: [-0.48, 0.48, -0.6, 0.3], EWS: [-0.3, 0.3, -0.45, 0.15]};
@@ -162,7 +194,15 @@ export function solveFit(pts: THREE.Vector3[], anchor: THREE.Vector3, B: Basis, 
 }
 
 // ---------------- setups ----------------
-export const CREEP = 2.5, ARC_DRIFT = 5;
+export type CameraMode = 'Classic' | 'Dynamic' | 'Action';
+const cameraModes: Record<CameraMode, {creep: number; arc: number}> = {
+  Classic: {creep: 2.5, arc: 5},
+  Dynamic: {creep: 3, arc: 8},
+  Action: {creep: 3.5, arc: 11},
+};
+const authoredMode = (StoryLook as {PVM_CAMERA_MODE?: CameraMode}).PVM_CAMERA_MODE;
+const cameraMode = authoredMode ? cameraModes[authoredMode] ?? cameraModes.Classic : cameraModes.Classic;
+export const CREEP = cameraMode.creep, ARC_DRIFT = cameraMode.arc;
 const WH = 3 / 30;
 const whipAmt = (rt: number) => { for (const w of WHIPS) { const d = rt - w.t;
   if (d >= -WH && d < 0) { const u = (d + WH + 1 / 30) / WH; return {ang: w.s * 0.6 * u * u, blur: 10 * u * u}; }
@@ -171,7 +211,9 @@ export const inWhip = (rt: number) => WHIPS.some((w) => rt >= w.t - WH - 1e-6 &&
 export const flashAt = (rt: number) => { for (const x of FLASHES) { const d = Math.floor((rt - x.t) * 30 + 1e-6); if (d >= 0 && d < 4) return x.a * [1, 0.55, 0.25, 0.08][d]; } return 0; };
 
 // ---------------- evaluation ----------------
-const DOF: Record<Size, number> = {ECU: 30, CU: 28, MCU: 22, MS: 17, FS: 12, WS: 7, EWS: 3};
+const DOF: Record<Size, number> = ricksLook
+  ? {ECU: 30, CU: 28, MCU: 22, MS: 0, FS: 0, WS: 0, EWS: 0}
+  : {ECU: 30, CU: 28, MCU: 22, MS: 17, FS: 12, WS: 7, EWS: 3};
 const easeF = (k: Setup['ease'] | 'ref', u: number) => { u = cl(u); if (k === 'ref') u = Math.pow(u, 0.8); return k === 'lin' ? u : k === 'out' ? 1 - (1 - u) * (1 - u) : k === 'in' ? u * u : u * u * (3 - 2 * u); };   // 'ref': velocity peak at ~42 % of the move (reference median 40 %)
 export type Cam = {p: THREE.Vector3; l: THREE.Vector3; fov: number; roll: number; yaw: number; pitch: number; blur: number; key: string; focus: number; cInf: number; setup: Setup; shot: string; anchor: THREE.Vector3};
 // ---- take timeline ----
@@ -278,21 +320,64 @@ export function camAt(rt: number): Cam {
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
   const roll = ((s.roll ?? 0) + ((s.roll1 ?? s.roll ?? 0) - (s.roll ?? 0)) * easeF(s.ease, moving ? 0 : 1)) * D2R;
-  // micro drift (reference: no handheld jitter), kicks on hits only
-  let yaw = 0.0009 * Math.sin(rt * 2 * Math.PI / 5.3), pitch = 0.0007 * Math.sin(rt * 2 * Math.PI / 6.1 + 1), fz = 1;
+  // micro drift (reference: no handheld float in ricksLook), kicks on hits only (flip-sign decaying over 7f in ricksLook)
+  let yaw = ricksLook ? 0 : 0.0009 * Math.sin(rt * 2 * Math.PI / 5.3), pitch = ricksLook ? 0 : 0.0007 * Math.sin(rt * 2 * Math.PI / 6.1 + 1), fz = 1;
   const Tt = Math.tan(F.fov * D2R / 2);
-  for (const q of KICKS) { const d = (rt - q.t) * 30; if (d < 0 || d > 9) continue; const dec = Math.exp(-d / 2.6);
-    pitch += Math.sin(d * 2.3) * q.a * (8 / 960) * Tt * dec; yaw += Math.sin(d * 1.9 + 1) * q.a * (4 / 960) * Tt * dec; fz *= 1 - q.z * dec; }
+  for (const q of KICKS) {
+    const d = (rt - q.t) * 30;
+    if (ricksLook) {
+      if (d < 0 || d > 7) continue;
+      const flip = Math.floor(d) % 2 === 0 ? 1 : -1;
+      const dec = Math.exp(-d / 2.2);
+      pitch += flip * q.a * (8 / 960) * Tt * dec;
+      yaw += -flip * q.a * (4 / 960) * Tt * dec;
+      fz *= 1 - q.z * dec;
+    } else {
+      if (d < 0 || d > 9) continue;
+      const dec = Math.exp(-d / 2.6);
+      pitch += Math.sin(d * 2.3) * q.a * (8 / 960) * Tt * dec;
+      yaw += Math.sin(d * 1.9 + 1) * q.a * (4 / 960) * Tt * dec;
+      fz *= 1 - q.z * dec;
+    }
+  }
   const w = whipAmt(rt); yaw += w.ang;
   const mb = moving && s.move === 'whip' ? (s.blur ?? 9) * Math.sin(Math.PI * u) ** 2 : 0;   // in-take whip pan: motion blur
   const focus = Math.max(0.3, F.anchor.clone().sub(p).dot(fwd));
   const prev = tk.ks[Math.max(0, j - 1)].s, cInf = moving ? (prev.dof ?? DOF[prev.size]) + ((s.dof ?? DOF[s.size]) - (prev.dof ?? DOF[prev.size])) * easeF('ref', u) : (s.dof ?? DOF[s.size]);
   return {p, l, fov: F.fov * fz, roll, yaw, pitch, blur: Math.max(w.blur, mb), key: tk.name + j + (moving ? '~' : ''), focus, cInf, setup: s, shot: tk.name, anchor: F.anchor};
 }
+/** Continue the outgoing camera without advancing staging into the incoming shot. */
+export function outgoingCameraAt(lastTime: number, elapsed: number): Cam {
+  const last = camAt(lastTime);
+  const previousTime = Math.max(0, lastTime - 3 / 30);
+  if (elapsed <= 0 || previousTime === lastTime) return last;
+  const previous = camAt(previousTime);
+  if (previous.shot !== last.shot) return last;
+  const steps = elapsed / (lastTime - previousTime);
+  const p = last.p.clone().addScaledVector(last.p.clone().sub(previous.p), steps);
+  const l = last.l.clone().addScaledVector(last.l.clone().sub(previous.l), steps);
+  return {
+    ...last, p, l,
+    fov: cl(last.fov + (last.fov - previous.fov) * steps, 20, 90),
+    focus: Math.max(0.3, last.anchor.clone().sub(p).dot(l.clone().sub(p).normalize())),
+  };
+}
+
 /** apply to a three camera (used by the Rig and by the framing checker, so both see the same image) */
 export function applyCam(camera: THREE.PerspectiveCamera, c: Cam) {
   camera.position.copy(c.p); camera.up.set(0, 1, 0); camera.lookAt(c.l); camera.rotateZ(c.roll); camera.rotateY(c.yaw); camera.rotateX(c.pitch);
   camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+}
+export function applyRenderedCamera(camera: THREE.PerspectiveCamera, c: Cam, frame: number) {
+  applyCam(camera, c);
+  if (ricksLook) return;   // mromidev/motion.md: no handheld float; keeps solver == rendered framing 1:1
+  const offset = cameraLivingOffset(frame);
+  camera.position.x += offset.dx;
+  camera.position.y += offset.dy;
+  camera.rotation.z += offset.rollRad;
+  camera.fov = Math.max(20, camera.fov * offset.fovScale);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
 }
 export {TOTAL};
 /** legacy view (tools): take name -> keys */

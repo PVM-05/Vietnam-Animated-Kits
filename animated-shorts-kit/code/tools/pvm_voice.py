@@ -15,7 +15,7 @@ Features:
 4. Broadcast Master Voice Chain (FFmpeg):
    - highpass=80Hz + warm low-mid (+2dB @180Hz) + vocal presence (+2dB @3kHz) + gentle compression + -14 LUFS loudnorm.
 5. Smart Caption Chunker:
-   - Never leaves 1-word micro-flashes at end of sentence (merges short tails into previous chunk).
+   - Starts with one token and joins atomic phrases or flashes under 120 ms.
 6. Automatic BGM Sidechain Ducking (-15 dB base, ducked smoothly under voice) + SFX mixing into `public/<id>/bed.wav`.
 
 Usage:
@@ -385,7 +385,7 @@ def align_words_to_audio(aud: np.ndarray, sr: int, tokens: list[str], cur_t: flo
 
 
 def enforce_min_caption_duration(words: list, caps: list[list[int]], min_dur: float = 0.40) -> list[list[int]]:
-    """A3: Merge any caption chunk shorter than `min_dur` (0.40s) with its shorter neighbor."""
+    """Merge any caption chunk shorter than `min_dur` with its shorter neighbor."""
     if len(caps) <= 1:
         return caps
     merged = [list(c) for c in caps]
@@ -415,13 +415,13 @@ def enforce_min_caption_duration(words: list, caps: list[list[int]], min_dur: fl
     return merged
 
 
-def smart_caption_chunks(words_with_shot, explicit_groups=None, min_dur: float = 0.40):
+def smart_caption_chunks(words_with_shot, explicit_groups=None, min_dur: float = 0.12):
     """
     Groups words into semantic caption chunks:
     - If `explicit_groups` (from `|` delimiters) is provided, honors exact author phrase boundaries.
-    - Otherwise groups into 2-4 word chunks while NEVER splitting inside [[ ]], {{ }}, << >>,
-      number+unit pairs, proper names, or Vietnamese compound words.
-    - Enforces minimum chunk display duration >= min_dur (0.40s, A3).
+    - Otherwise uses a single token by default and keeps marked spans, numbers with units,
+      proper names and common compounds together.
+    - Merges flashes shorter than the minimum duration.
     """
     if explicit_groups:
         caps = []
@@ -436,20 +436,9 @@ def smart_caption_chunks(words_with_shot, explicit_groups=None, min_dur: float =
     i = 0
     n = len(words_with_shot)
     while i < n:
-        end = min(i + 2, n - 1)
-        # Check strong punctuation inside initial window
-        for j in range(i, min(i + 4, n)):
-            if re.search(r"[.!?—:;]$", _strip_markup(words_with_shot[j][0])) and j >= i + 1:
-                end = j
-                break
-        # Extend end if breaking between end and end+1 would split an atomic semantic phrase
+        end = i
         while end + 1 < n and _cannot_split_between(words_with_shot[end][0], words_with_shot[end + 1][0]):
             end += 1
-        # Avoid leaving a 1-word orphan at the end of a sentence or clip
-        if end == n - 2 and (end - i + 1) <= 4:
-            end = n - 1
-        elif end + 1 < n and re.search(r"[.!?]$", _strip_markup(words_with_shot[end + 1][0])) and (end - i + 1) <= 3:
-            end = end + 1
         caps.append([i, end])
         i = end + 1
     return enforce_min_caption_duration(words_with_shot, caps, min_dur)

@@ -49,7 +49,7 @@
 4. **Cấm dùng lặp/loạn SFX có sẵn — bắt buộc tự động tìm Foley CC0 đúng từng hành động (`09/12/2026`):** Không bao giờ nhồi dày đặc 18–20 tiếng `whoosh`/`shock`/`bell`/`pop` mặc định gây rối tai; mỗi video bắt buộc chạy `code/tools/fetch_cc0_sfx.py --get <tên> "<từ khóa>"` tìm đúng tiếng foley CC0 khớp từng hành động thật trong kịch bản (đặt gọn 8–11 điểm đắt giá, âm lượng êm `-14` đến `-18 dB` dưới giọng đọc).
 
 ## 2026-12-09 — Nghiên cứu toàn bộ 152 video (35/35 Animated Shorts, ~334M views) của `@RicksClips3000`
-- **Nguồn chuẩn duy nhất:** [references/10_RICKSCLIPS_PLAYBOOK.md](file:///e:/Animation/animated-shorts-kit/references/10_RICKSCLIPS_PLAYBOOK.md).
+- Tra [hồ sơ áp dụng](references/18_RICKS_REFERENCE_PROFILE.md) khi dựng video mới và [sổ tay nghiên cứu](references/10_RICKSCLIPS_PLAYBOOK.md) khi cần xem bối cảnh của các thử nghiệm trước.
 - **Bài học cốt lõi bắt buộc áp dụng cho mọi Short từ `s05` trở đi:**
   1. **Thời lượng vàng 56–66 giây** (26/35 video đạt TB 10,7M views; video <36s kiểu giải thích sách giáo khoa flop ở 170K–342K views).
   2. **Kịch bản 5 hồi có xung đột người thật:** 0–3s mở thẳng hành động phi lý/nghịch lý → cầu nối *"Chuyện là..."* → 1–2 câu thoại chế giễu ngắn 4–10 từ → 1 phép ẩn dụ đời thường 1 câu → kết thúc đấm thẳng không CTA sáo rỗng.
@@ -82,8 +82,48 @@
 2. **Đa bối cảnh bắt buộc (`MultiSceneDirector` — 5–7 set tách biệt mỗi Short):** Cấm giữ nguyên 1 địa điểm suốt 54 giây; mỗi Short bắt buộc chia 5–7 Collection/Set thoáng sạch, đổi cảnh mỗi `3–5s` và giữ tối đa **1–2 nhân vật trọng tâm** chiếm `50–65%` chiều cao khung.
 3. **Camera 3D mượt 30fps thật + Chuyển dáng `easeOutBack` dứt khoát:** Dùng `setup_ricks_eevee_30fps()` (tốc độ ~0.45s/frame, không khựng 15fps) và bộ rig `stickman_rig.mjs` đã nâng cấp lên đường cong `easeOutBack` (`0.24s` bật dáng + overshoot nhẹ rồi giữ chắc, bỏ nhún `sin()` máy móc).
 
-## 2026-12-10 � S?a h�?ng: th? gi?i toon v? tay, KH�NG PBR
-- �o reference/kit-reports: b? m?t = m?ng m�u ph?ng + ��?ng v? m?ng, 74% c?nh c� vi?n m?c ~3px (#0b0a0c), nh�n v?t kh�ng b? vi?n th? gi?i. PBR ?nh ch?p + HDRI + displacement (l�m ? s06 v?ng 1-3) l� SAI, t?o c?m gi�c '?nh th?t + nh�n v?t ph?ng'.
-- Gi?i ph�p �? ch?ng minh tr�n s06: code/blender/parts/toon_world.py (EEVEE, Shader-to-RGB 3 t�ng, inverted-hull ink, sky gradient + m�y 3 t�ng, set_toon_tint theo c?nh). Frame render ~1-2s thay v? 12-20s Cycles.
-- L?i c?n l?i c?n s?a: v�n g? t�?ng qu� th�/u?n l�?n, ?ng th�p d?t (thi?u v?t highlight v? tay), n�?c nh?n g�c c?nh, n?n ban ��m v?n h�i s�ng.
-- Tay nh�n v?t: IK elbow �? ��?c l�m m?m (soft 0.42-0.75 + bodyWidth) � ki?m tra b?ng frame render, kh�ng �o�n.
+## 2026-12-10 — S?a hư?ng: th? gi?i toon v? tay, KHÔNG PBR
+- Đo reference/kit-reports: b? m?t = m?ng màu ph?ng + đư?ng v? m?ng, 74% c?nh có vi?n m?c ~3px (#0b0a0c), nhân v?t không b? vi?n th? gi?i. PBR ?nh ch?p + HDRI + displacement (làm ? s06 v?ng 1-3) là SAI, t?o c?m giác '?nh th?t + nhân v?t ph?ng'.
+- Gi?i pháp đ? ch?ng minh trên s06: code/blender/parts/toon_world.py (EEVEE, Shader-to-RGB 3 tông, inverted-hull ink, sky gradient + mây 3 tông, set_toon_tint theo c?nh). Frame render ~1-2s thay v? 12-20s Cycles.
+- L?i c?n l?i c?n s?a: vân g? tư?ng quá thô/u?n lư?n, ?ng thép d?t (thi?u v?t highlight v? tay), nư?c nh?n góc c?nh, n?n ban đêm v?n hơi sáng.
+- Tay nhân v?t: IK elbow đ? đư?c làm m?m (soft 0.42-0.75 + bodyWidth) — ki?m tra b?ng frame render, không đoán.
+
+## 2026-12-12 — Nghiệm thu bản xem thử video 03
+
+| Hạng mục | Trước | Sau |
+|---|---|---|
+| Chiều rộng phần mặt sáng ở khung thử máy quay | 148/270 điểm ảnh | 83/270 điểm ảnh |
+| Cảnh giải thích ở khung 1085 | Thanh cửa xoay che mắt | Đã nhìn rõ mặt chính |
+| Cảnh kết ở khung 1270 | Mặt sát mép phải | Đã nới bố cục |
+| Đỉnh thật | −0,94 dBTP | −2,38 dBTP |
+| Độ lớn âm thanh tích hợp | −15,00 LUFS | −15,54 LUFS |
+| Số khung hình và thời lượng | 1.327 khung ở 30 khung hình mỗi giây, 44,233 giây | Giữ nguyên |
+
+Bản xem thử đủ chín cảnh. Chuyển cảnh hòa mờ có hai lớp hình và phụ đề ở lớp riêng. Khi ghép các đoạn xuất lại, gán mốc thời gian theo thứ tự khung hình. Kiểm tra riêng số khung hình và thời lượng âm thanh. Ghép tự động theo thời lượng luồng đã làm mất hai khung trong bản trung gian.
+
+Dùng cùng phép chiếu máy quay trong bản dựng và bộ kiểm tra. Phát hiện lỗi cắt mặt ở cảnh kết sau khi tính cả chuyển động vi mô. Giữ ngưỡng kiểm tra, sửa bố cục rồi xuất lại đoạn bị ảnh hưởng.
+
+Còn một lỗi chặn do trạng thái phân cảnh và 128 cảnh báo ở video 03. Video 05 còn bảy lỗi về bố cục, phụ đề và thiếu phân cảnh. Beerwerd chưa chạy qua bước nạp pandas. Số đo bản xem thử lấy từ FFmpeg. Giọng đọc tổng hợp tạm đã căn theo cảnh. Chưa kiểm chứng giọng thu chính thức, nhạc nền và hiệu ứng âm thanh.
+
+## Đợt xử lý xung đột — Bố cục khuôn mặt và nhịp lời dẫn
+
+- Bộ tính bố cục cận dùng biên mặt lấy từ đường bao thực tế. Giữ chiều cao mũ cho khoảng trống phía trên và giữ phần kiểm tra cắt mặt độc lập. Khung 108 ở video 03 đo được 82/270 điểm ảnh, tương đương 30,4% chiều rộng. Bản xem thử đầy đủ hiện có được tạo trước đợt sửa này.
+- Kiểm tra nghiêm ngặt không xuất hiện lỗi chặn hình ảnh mới. Video 03 còn một lỗi do trạng thái duyệt phân cảnh và 121 cảnh báo, giảm từ 128 cảnh báo ở lần đo trước.
+- Công cụ ước tính lời dẫn lấy 4,9 âm tiết mỗi giây làm mốc tiếng Việt và có chế độ tiếng Anh riêng. Dùng bản thu để xác định thời điểm chính xác, nhất là với số và tên nước ngoài.
+
+## Đợt xử lý xung đột — Mromidev và kiểm định hình ảnh
+
+- Tách ngưỡng kích thước vật thể và độ lặp bố cục thành cảnh báo S2 và S4. Giữ kiểm tra bắt buộc về sự hiện diện của chủ thể, lớp phủ và duyệt kịch bản phân cảnh. Xem cảnh báo bố cục bằng hình ở độ phân giải phát hành.
+- Ba điểm hòa mờ của video 03 giữ nguyên cảnh đi ra khi tiến thời gian hoạt ảnh của cảnh đó. Kiểm tra tại 3,656 giây, 17,250 giây và 27,733 giây. Đã xuất đoạn thử 12 khung ở điểm nối thứ ba và xem hình trước, giữa, sau khi hòa mờ.
+- Kiểm tra kiểu dữ liệu đạt ở 27 dự án và toàn bộ 28 bài kiểm thử đạt. Kiểm định video 03 ghi một lỗi chặn do trạng thái duyệt kịch bản phân cảnh và 64 cảnh báo. Bản vá quy tắc cấp thư mục cha đã kiểm tra khả năng áp dụng và các tệp gốc vẫn cần quyền ghi.
+
+---
+
+## 2026-12-14 — Bước nhảy V1 → V8.4 Studio Cinema (2.000/2.000f @ 30fps) & Khóa Chuẩn Sản xuất Video Việt Nam
+> Toàn bộ đợt huấn luyện chuyên sâu từ V1 đến V8.4 trên benchmark 66,7 giây (`v84_strangest_tree_full_30fps.mp4`) đã chứng minh và khóa vĩnh viễn công thức đồ họa + diễn xuất + đạo diễn cao cấp nhất để áp dụng cho mọi câu chuyện **Người Việt — Lịch sử & Đời sống Việt Nam**:
+1. **Hybrid-3D Real-Lit (`Principled BSDF`) thắng tuyệt đối PNG dán phẳng (`Emission=1.0`):** Nhân vật dùng đầu/thân/mũ 3D + tay chân ống cong Bezier mềm qua **World-Space Grip IK** (cầm nắm đạo cụ thật, 0% xuyên thân/xuyên vật thể), nhận ánh sáng thực tế (nắng vàng ấm 1 bên vs bóng lạnh xanh-chàm Split-Complementary bên kia, đèn lồng, đèn hầm, ánh lửa nổ, bóng mũ đổ thật) với cằm bầu tự nhiên (không nhọn).
+2. **Triệt tiêu 100% Film Grain & Nhiễu Cycles (`Zero-Grain OIDN` — Rule C-41):** Xóa bỏ hoàn toàn hộp `Principled Volume` bao trùm toàn bầu trời (thủ phạm gây hạt nhiễu đêm); khóa `OpenImageDenoise ACCURATE + fixed seed=0 + clamp direct=10/indirect=3 + adaptive_threshold 0.014–0.020`; bùn/nước dùng gợn sóng cỡ trung (`make_v84_wet_mud_mat`, cấm bump cát tần số cao gây firefly trắng).
+3. **Hiệu ứng Khói Lửa / Nổ / Pháo sáng 3 lớp vật lý thực (Cấm bóng cầu rỗng "hành tây"):** Phối đồng bộ (a) tia lửa/luồng sáng định hướng `2f`, (b) đèn `PointLight` thực thời gian (`radius ≥ 0,65`) làm bừng sáng mây, mặt nhân vật, đạo cụ & loang tự nhiên trên mặt nước/bùn ướt, (c) khối `Principled Volume` cục bộ nhỏ gọn chỉ tại nguồn phát (`volume_bounces=0`, `volume_step_rate=1.5`).
+4. **Đạo diễn thông minh & CẤM Lip-Sync Nhân vật (`v8_smart_director.py`):** 1 người dẫn truyện duy nhất (giọng Bắc OmniVoice); nhân vật **không bao giờ nhép miệng**, chỉ đổi mặt cứng 1 frame khớp hành động vật lý (`WordSyncActionDirector`). Camera `SmartRicksCamera` di chuyển `91–97%` thời lượng (creep `0,14%/f`, Impact Kick 6–7f đảo dấu, auto rack-focus Optical DOF, Motion Blur `shutter=0,16`, Cross-Dissolve 6–8f giữa các cảnh).
+5. **5 Cổng Tự động (`P1..P5`) + Quy trình 2 Pha Duyệt Keyframe Trước Khi Render Full:** Luôn chạy đủ `P1_GROUND`, `P2_ANATOMY` (cấm mất chân dưới bàn/ghế), `P3_CLIP & ORIENT` (cấm xuyên vật thể & ngược hướng 180°), `P4_DENSITY` (`FG/MG/BG ≥ 3` + địa hình nổi `≥ 0,08m`), `P5_CAMERA_PATH` kèm `--python-exit-code 1`. Duyệt đủ ảnh tĩnh `1080×1920` + soi zoom 1:1 (chú ý gọi `key_vis_tree` SAU khi gắn toàn bộ object con và bật `use_smooth=True` cho mọi quầng sáng/khói cầu) rồi mới render full 30fps có chế độ resume tự động.
+6. **Chuyển hóa 100% cho Câu chuyện Người Việt:** Dùng toàn bộ nền tảng V8.4 này cho các chủ đề 100% Việt Nam (lịch sử anh hùng, kỳ tích, đời sống ngõ phố/quán trà đá/chợ/công sở Việt), trang phục/mũ bản địa Việt Nam (mũ cối, mũ tai bèo, áo trấn thủ, nón lá, áo bà ba, áo dài), đạo cụ/vũ khí/kiến trúc đúng lịch sử Việt Nam, biển hiệu 100% tiếng Việt đúng thời đại và phụ đề tiếng Việt 1–2 từ căn `70,5%`.

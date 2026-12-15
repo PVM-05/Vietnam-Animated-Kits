@@ -20,18 +20,19 @@ export const LEG_DROP = 0.23;
 export const CART_K = 0.65;
 /** FACES: every head is an unlit near-white ball (RC #fcf7f4, luma 0.97-1.0); Look.skin is kept for big bare arms only */
 export const FACE = '#fdf9f6';
-const OUT = 0.0135;                     // main outline width (m) ~2.8% of head width (reference 2.5-3.2%)
+const OUT = 0.011;                      // main character outline width in metres
 const INK_DX = 0.005, INK_DY = 0.007;   // SHAPE: brush weight - ink is heavier on the lower/back edge (offset ink under the fill)
 const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks + ball hands)
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
   | 'nurse' | 'teacher' | 'banker' | 'oldman' | 'paperboy' | 'mechanic' | 'baker' | 'mary' | 'sonha' | 'phap' | 'tho_vn'
-  | 'bac_tu' | 'co_lan' | 'ba_nam' | 'ong_bay' | 'teo' | 'bi' | 'mai' | 'hung' | 'lan_anh' | 'sep' | 'shipper' | 'co_giao' | 'chu_bv' | 'tho_xe' | 'buoi' | 'pvm_host';
+  | 'bac_tu' | 'co_lan' | 'ba_nam' | 'ong_bay' | 'teo' | 'bi' | 'mai' | 'hung' | 'lan_anh' | 'sep' | 'shipper' | 'co_giao' | 'chu_bv' | 'tho_xe' | 'buoi' | 'pvm_host'
+  | 'soldier_scout' | 'soldier_officer' | 'soldier_sentry' | 'soldier_sapper';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
-type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater';
-type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid';
+type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'helmet';
+type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid' | 'military';
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
   outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; dots?: string; lace?: boolean;
@@ -45,8 +46,8 @@ export const LOOKS: Record<Who, Look> = {
   grandma: {skin: '#f8e9dc', hair: '#dedbe4', hairStyle: 'bun', outfit: 'dress', main: '#8f6aa8', second: '#f7f0e2', accent: '#f2b234', lace: true, glasses: true, scale: 0.95, shoe: '#2a1d1a'},
   youngman: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'slick', hat: 'boater', hatCol: '#e8c878', hatBand: '#d0532f', outfit: 'vest', main: '#f2b234', second: '#f4ead6', accent: '#2f6f73', pants: '#384a6b', shoe: '#3a2620'},
   youngwoman: {skin: '#fbeadb', hair: '#e0a040', hairStyle: 'wave', outfit: 'dress', main: '#3f9a8c', second: '#f4ead6', accent: '#2f6f73', dots: '#bfe3d8', scale: 0.97, shoe: '#7a3b22'},
-  shopper: {skin: '#f7e4d2', hair: '#4a2a1e', hairStyle: 'bob', hat: 'cloche', hatCol: '#d0532f', hatBand: '#f2b234', outfit: 'dress', main: '#5b7fb5', second: '#f4ead6', accent: '#2c3449', dots: '#e9dcc0', shoe: '#2a1d1a'},
-  shopper2: {skin: '#dcae8c', hair: '#1e1612', hairStyle: 'part', hat: 'fedora', hatCol: '#4a4a58', hatBand: '#d0532f', outfit: 'suit', main: '#a8443a', second: '#f4ead6', accent: '#2f6f73', pants: '#3a3a48', mustache: true, shoe: '#2a1d1a'},
+  shopper: {skin: '#f7e4d2', hair: '#4a2a1e', hairStyle: 'bob', hat: 'boater', hatCol: '#d0532f', hatBand: '#f2b234', outfit: 'dress', main: '#5b7fb5', second: '#f4ead6', accent: '#2c3449', dots: '#e9dcc0', glasses: true, wide: 1.12, shoe: '#2a1d1a'},
+  shopper2: {skin: '#dcae8c', hair: '#1e1612', hairStyle: 'slick', hat: 'boater', hatCol: '#4a4a58', hatBand: '#d0532f', outfit: 'vest', main: '#a8443a', second: '#f4ead6', accent: '#2f6f73', pants: '#3a3a48', shoe: '#2a1d1a'},
   kid: {skin: '#f8e6d6', hair: '#7a4a2a', hairStyle: 'kid', hat: 'cap', hatCol: '#2f6f73', outfit: 'kid', main: '#f2b234', second: '#4a6a9a', accent: '#7a3b22', scale: 0.64, headK: 1.12, shoe: '#3a2620'},
   magee: {skin: '#f4dcc6', hair: '#b8b4b0', hairStyle: 'part', hat: 'fedora', hatCol: '#8a6a48', hatBand: '#3a2a1e', outfit: 'suit', main: '#6b5440', second: '#f4ead6', accent: '#b2391f', pants: '#4a3a2c', glasses: true, mustache: true, shoe: '#2a1d1a'},
   preacher: {skin: '#f2d4b8', hair: '#2a2024', hairStyle: 'part', hat: 'fedora', hatCol: '#26242c', hatBand: '#4a4650', outfit: 'suit', main: '#2b2a33', second: '#f8f4ea', accent: '#f8f4ea', pants: '#24232a', shoe: '#1a1618'},
@@ -57,14 +58,14 @@ export const LOOKS: Record<Who, Look> = {
   banker: {skin: '#f2d6bd', hair: '#2a2024', hairStyle: 'part', hat: 'fedora', hatCol: '#26242c', hatBand: '#4a4650', outfit: 'suit', main: '#6e7280', second: '#f4ead6', accent: '#c8432a', pants: '#4a4e5a', mustache: true, shoe: '#1a1618'},
   oldman: {skin: '#f4dcc6', hair: '#eceae6', hairStyle: 'part', hat: 'cap', hatCol: '#6b5240', outfit: 'vest', main: '#7a5a3a', second: '#efe4cc', accent: '#2f6f73', pants: '#4a4038', glasses: true, scale: 0.95, shoe: '#2a1d1a'},
   paperboy: {skin: '#f8e6d6', hair: '#5a3a22', hairStyle: 'kid', hat: 'cap', hatCol: '#c8432a', outfit: 'kid', main: '#f4ead6', second: '#6e7280', accent: '#7a3b22', scale: 0.64, headK: 1.12, shoe: '#3a2620'},
-  mechanic: {skin: '#eac8a8', hair: '#2a1f1a', hairStyle: 'part', hat: 'cap', hatCol: '#2a5f9a', outfit: 'overalls', main: '#ece0c6', second: '#2a5f9a', accent: '#f2b234', bigArms: true, wide: 1.1, shoe: '#3a2620'},
+  mechanic: {skin: '#eac8a8', hair: '#2a1f1a', hairStyle: 'slick', hat: 'cap', hatCol: '#2a5f9a', outfit: 'overalls', main: '#ece0c6', second: '#2a5f9a', accent: '#f2b234', bigArms: true, mustache: true, glasses: true, wide: 1.1, shoe: '#3a2620'},
   baker: {skin: '#fbeadb', hair: '#8a4a2a', hairStyle: 'wave', outfit: 'dress', main: '#e88aa0', second: '#f4ead6', accent: '#b2391f', dots: '#fbe3ea', apron: true, shoe: '#4a2418'},
   mary: {skin: '#f8e6d6', hair: '#5a2e1e', hairStyle: 'bun', hat: 'boater', hatCol: '#3a2a3a', hatBand: '#d8a040', outfit: 'dress', main: '#a8382e', second: '#f4ead6', accent: '#3a2a3a', shoe: '#2a1d1a'},
   sonha: {skin: '#f2d8bf', hair: '#1a1514', hairStyle: 'part', outfit: 'suit', main: '#2e5a4a', second: '#f6efe0', accent: '#c8432a', pants: '#233630', apron: true, glasses: true, shoe: '#2a1d1a'},
   phap: {skin: '#f8e6d6', hair: '#5a3a22', hairStyle: 'part', hat: 'fedora', hatCol: '#1f1e26', hatBand: '#e9b64a', outfit: 'suit', main: '#3a3448', second: '#fbf5e6', accent: '#b2391f', pants: '#262230', glasses: true, mustache: true, wide: 1.16, shoe: '#16141a'},
   tho_vn: {skin: '#eac6a4', hair: '#1a1514', hairStyle: 'part', hat: 'cap', hatCol: '#5a4636', outfit: 'overalls', main: '#d8c8a8', second: '#5a3e2b', accent: '#c8432a', bigArms: true, wide: 1.1, shoe: '#3a2620'},
   // 14 Vietnamese stick-figure cast (ported from vietnam-stickman-shorts into 3D Three.js + Remotion)
-  bac_tu: {skin: '#eac6a4', hair: '#2a201c', hairStyle: 'part', hat: 'cap', hatCol: '#f2b234', outfit: 'vest', main: '#e8e2d4', second: '#f4ead6', accent: '#2f6f73', pants: '#3a4252', wide: 1.1, shoe: '#4a3228'},
+  bac_tu: {skin: '#eac6a4', hair: '#2a201c', hairStyle: 'slick', hat: 'boater', hatCol: '#f2b234', outfit: 'vest', main: '#e8e2d4', second: '#f4ead6', accent: '#2f6f73', pants: '#3a4252', mustache: true, wide: 1.1, shoe: '#4a3228'},
   co_lan: {skin: '#f2d8bf', hair: '#1e1612', hairStyle: 'bun', hat: 'boater', hatCol: '#e8c878', hatBand: '#7a3b22', outfit: 'dress', main: '#7a3b22', second: '#f4ead6', accent: '#c8432a', apron: true, shoe: '#3a2620'},
   ba_nam: {skin: '#f4dcc6', hair: '#dedbe4', hairStyle: 'bun', outfit: 'dress', main: '#6b4a6e', second: '#f4ead6', accent: '#241726', lace: true, scale: 0.94, shoe: '#2a1d1a'},
   ong_bay: {skin: '#f0d2b6', hair: '#eceae6', hairStyle: 'part', outfit: 'vest', main: '#f2e8d4', second: '#fbf5e6', accent: '#7a5a3a', pants: '#4a4038', glasses: true, scale: 0.95, shoe: '#2a1d1a'},
@@ -81,6 +82,11 @@ export const LOOKS: Record<Who, Look> = {
   buoi: {skin: '#f2d8bf', hair: '#1a1514', hairStyle: 'part', hat: 'fedora', hatCol: '#f2e8d4', hatBand: '#2a5f9a', outfit: 'suit', main: '#fbf5e6', second: '#f4ead6', accent: '#c8432a', pants: '#2c3c54', glasses: true, mustache: true, shoe: '#2a1d1a'},
   // Signature PVM storyteller host (distinct silhouette: boater cap + slick hair + glasses + teal/coral vest)
   pvm_host: {skin: '#f4dec8', hair: '#1d1620', hairStyle: 'slick', hat: 'boater', hatCol: '#241726', hatBand: '#ff922b', outfit: 'vest', main: '#256c78', second: '#fbf5e6', accent: '#ff6b35', pants: '#1f2938', glasses: true, scale: 1.04, wide: 0.94, shoe: '#1f1820'},
+  // WW1 / Historical military cast (steel helmet + field tunic with ammo pouches & belt)
+  soldier_scout: {skin: '#f2d8bf', hair: '#2a201c', hairStyle: 'slick', hat: 'helmet', hatCol: '#697068', hatBand: '#464d46', outfit: 'military', main: '#697068', second: '#4c524b', accent: '#b8b2a2', pants: '#4d544c', scale: 0.98, wide: 0.94, shoe: '#241c18'},
+  soldier_officer: {skin: '#f0d2b6', hair: '#3a3028', hairStyle: 'part', hat: 'cap', hatCol: '#4f574b', hatBand: '#2a2824', outfit: 'military', main: '#576052', second: '#3e453a', accent: '#d6b45a', pants: '#3f463b', glasses: true, mustache: true, wide: 1.14, shoe: '#1e1816'},
+  soldier_sentry: {skin: '#eac6a4', hair: '#241c18', hairStyle: 'part', hat: 'helmet', hatCol: '#596166', hatBand: '#3d4347', outfit: 'military', main: '#5d656a', second: '#434a4e', accent: '#aeb4b8', pants: '#434a4e', mustache: true, wide: 1.12, shoe: '#1e1a18'},
+  soldier_sapper: {skin: '#e6be98', hair: '#241c18', hairStyle: 'part', hat: 'helmet', hatCol: '#6e6552', hatBand: '#4c4538', outfit: 'overalls', main: '#727564', second: '#4f5244', accent: '#c8a050', bigArms: true, wide: 1.15, shoe: '#2a2018'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -129,6 +135,10 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   tho_xe:     {w: 1.05, h: 0.97, jaw: 0.14, sq: 2.45, sk: -0.02, lean: 0.0, tilt: 0.1},
   buoi:       {w: 1.02, h: 0.98, jaw: 0.06, sq: 2.25, sk: 0.02, lean: 0.015, tilt: 0.04},
   pvm_host:   {w: 0.99, h: 1.01, jaw: -0.04, sq: 2.12, sk: -0.02, lean: 0.01, tilt: -0.14},
+  soldier_scout:   {w: 1.0, h: 0.98, jaw: -0.02, sq: 2.15, sk: 0.02, lean: 0.012, tilt: -0.06},
+  soldier_officer: {w: 1.05, h: 0.96, jaw: 0.14, sq: 2.42, sk: -0.02, lean: -0.018, tilt: 0.06},
+  soldier_sentry:  {w: 1.04, h: 0.97, jaw: 0.10, sq: 2.35, sk: 0.02, lean: 0.0, tilt: 0.04},
+  soldier_sapper:  {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.40, sk: -0.02, lean: 0.01, tilt: -0.08},
 };
 type Pt = [number, number];
 /** filled brush stroke along a quadratic curve p0-c-p1 with width w0 -> wm (middle) -> w1 (pointed or blunt ends) */
@@ -150,7 +160,7 @@ function brush(g: G, p0: Pt, c: Pt, p1: Pt, w0: number, wm: number, w1: number, 
 function inkUnder(g: G, path: () => void, k = 1) { g.save(); g.translate(INK_DX * k * 0.5, INK_DY * k * 0.5); rawInk++; g.beginPath(); path(); g.lineWidth = OUT * 0.6; g.strokeStyle = INK; g.stroke(); rawInk--; g.fillStyle = INK; g.fill(); g.restore(); }
 function poly(g: G, pts: Pt[]) { g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath(); }
 /** head silhouette: superellipse with jaw widening, shear and (side view) a forward chin */
-function headPts(who: Who, view: View, rx: number, ry: number): Pt[] {
+export function headPts(who: Who, view: View, rx: number, ry: number): Pt[] {
   const S = SHAPES[who], out: Pt[] = [], n = S.sq, N = 72, sk = view === 'back' ? -S.sk : S.sk;
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
@@ -499,6 +509,28 @@ export function bodyTex(who: Who, view: View): PartTex {
       if (back) { sus(-0.12, 0.08); sus(0.12, -0.08); }
       else if (side) sus(0.0, 0.07);
       else { sus(-0.1, -0.085); sus(0.1, 0.085); for (const x of [-0.085, 0.085]) { g.beginPath(); g.arc(x, -0.12, 0.012, 0, 7); fillInk(g, '#f2e3c0', 0.004); } }
+    } else if (L.outfit === 'military') {
+      // WW1 field tunic: center seam, dark leather belt + silver buckle, twin ammo pouches, buttoned pockets
+      band(bot - 0.06, bot + 0.1, L.pants ?? L.second);
+      if (!back) {
+        const cx = side ? 0.08 : 0;
+        g.beginPath(); g.moveTo(cx, top); g.lineTo(cx, bot + 0.02); g.lineWidth = 0.006; g.strokeStyle = INK; g.stroke();
+        // Leather belt
+        g.fillStyle = '#2c221d'; g.fillRect(-0.5, -0.14, 1, 0.055);
+        g.lineWidth = 0.006; g.strokeStyle = INK; g.strokeRect(-0.5, -0.14, 1, 0.055);
+        // Silver belt buckle
+        g.beginPath(); g.rect(cx - 0.036, -0.145, 0.072, 0.065); fillInk(g, L.accent, 0.006);
+        g.beginPath(); g.rect(cx - 0.018, -0.13, 0.036, 0.035); g.fillStyle = '#2c221d'; g.fill();
+        // Ammo pouches on belt + lower pockets
+        const ps = side ? [cx - 0.08] : [cx - 0.11, cx + 0.11];
+        for (const px of ps) {
+          g.beginPath(); g.rect(px - 0.042, -0.16, 0.084, 0.075); fillInk(g, '#2a201c', 0.005);
+          g.beginPath(); g.rect(px - 0.038, -0.065, 0.076, 0.048); fillInk(g, L.second, 0.0045);
+          g.beginPath(); g.arc(px, -0.045, 0.008, 0, 7); fillInk(g, L.accent, 0.003);
+        }
+      } else {
+        g.fillStyle = '#2c221d'; g.fillRect(-0.5, -0.14, 1, 0.055);
+      }
     }
     g.restore();
     celBand(g, P, 0.035, -0.02);
@@ -586,7 +618,7 @@ export function headTex(who: Who, view: View): PartTex {
     const hp = headPts(who, view, rx, ry), P = () => poly(g, hp);
     inkUnder(g, P);
     g.beginPath(); P(); g.fillStyle = FACE; g.fill();   // FACES: near-white ball for everybody
-    celBand(g, P, 0.03, -0.035, '#ebe7ee');               // FACES: barely-there cel band (RC faces stay white)
+    celBand(g, P, 0.03, -0.035, '#f5f1f4');               // Keep the painted rim subtle.
     g.beginPath(); P(); inkS(g);
     if (view === 'front') hairFront(g, L, rx, ry);
     else hairSideBack(g, L, rx, ry, view);
@@ -655,6 +687,25 @@ export function hatTex(who: Who, view: View): PartTex | null {
       if (sd) { g.moveTo(rx * 0.2, by + 0.015); g.lineTo(rx * 1.5, by + 0.07); g.quadraticCurveTo(rx * 1.0, by + 0.075, rx * 0.25, by + 0.05); g.closePath(); }
       else { g.moveTo(-rx * 0.8, by + 0.02); g.quadraticCurveTo(0, by - 0.005, rx * 0.8, by + 0.02); g.lineTo(rx * 0.66, by + 0.06); g.quadraticCurveTo(0, by + 0.09, -rx * 0.66, by + 0.06); g.closePath(); }
       fillInk(g, col);
+    } else if (L.hat === 'helmet') {
+      // WW1 steel Stahlhelm dome with flared neck guard & side rivet (matches uvpU0esVoKc silhouette)
+      const H = () => {
+        g.moveTo(-rx * 1.18, by + 0.14);
+        g.quadraticCurveTo(-rx * 1.12, by + 0.02, -rx * 1.05, by - 0.04);
+        g.bezierCurveTo(-rx * 1.08, by - 0.30, rx * 1.08, by - 0.30, rx * 1.05, by - 0.04);
+        g.quadraticCurveTo(rx * 1.14, by + 0.02, rx * 1.24, by + 0.14);
+        g.quadraticCurveTo(rx * 0.85, by + 0.06, rx * 0.55, by + 0.02);
+        g.quadraticCurveTo(0, by - 0.03, -rx * 0.55, by + 0.02);
+        g.quadraticCurveTo(-rx * 0.88, by + 0.06, -rx * 1.18, by + 0.14);
+        g.closePath();
+      };
+      inkUnder(g, H, 0.7);
+      g.beginPath(); H(); g.fillStyle = col; g.fill(); celBand(g, H, 0.045, 0.02, '#b8b0be');
+      // Helmet brim crease & side vent rivet
+      g.beginPath(); g.moveTo(-rx * 0.96, by - 0.02); g.quadraticCurveTo(0, by - 0.08, rx * 0.96, by - 0.02);
+      g.lineWidth = 0.006; g.strokeStyle = 'rgba(36,23,38,.45)'; g.stroke();
+      g.beginPath(); g.arc(rx * 0.72, by - 0.08, 0.018, 0, 7); fillInk(g, band, 0.005);
+      g.beginPath(); H(); inkS(g);
     }
   });
 }
@@ -683,8 +734,8 @@ export function eyesTex(k: EyeK, q = 0): PartTex {
       const x = s * EX; let kk = k;
       if (k === 'wink') kk = s > 0 ? 'happy' : 'dot';
       g.beginPath();
-      if (kk === 'dot') { ell(g, x, 0, 0.019, 0.027); g.fillStyle = INK; g.fill(); g.beginPath(); g.arc(x - 0.006, -0.01, 0.0055, 0, 7); g.fillStyle = '#fff'; g.fill(); }
-      else if (kk === 'wide') { ell(g, x, 0, 0.034, 0.038); fillInk(g, '#fff', 0.008); g.beginPath(); g.arc(x + px, 0.004, 0.014, 0, 7); g.fillStyle = INK; g.fill(); g.beginPath(); g.arc(x + px - 0.004, -0.001, 0.004, 0, 7); g.fillStyle = '#fff'; g.fill(); }
+      if (kk === 'dot') { ell(g, x, 0, 0.019, 0.027); g.fillStyle = INK; g.fill(); }
+      else if (kk === 'wide') { ell(g, x, 0, 0.034, 0.038); fillInk(g, '#fff', 0.008); g.beginPath(); g.arc(x + px, 0.004, 0.014, 0, 7); g.fillStyle = INK; g.fill(); }
       else if (kk === 'lid') { // FACES: RC deadpan - tall black oval, flat upper lid cutting across the top third, lid bar tilts down toward the nose
         g.save(); g.beginPath(); g.moveTo(x - 0.05, -0.006 + s * 0.002); g.lineTo(x + 0.05, -0.006 - s * 0.002); g.lineTo(x + 0.05, 0.06); g.lineTo(x - 0.05, 0.06); g.closePath(); g.clip();
         g.beginPath(); ell(g, x, 0.004, 0.0205, 0.03); g.fillStyle = INK; g.fill(); g.restore();

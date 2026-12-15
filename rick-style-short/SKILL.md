@@ -1,9 +1,11 @@
 ---
 name: rick-style-short
-description: Make a ~60 s vertical (1080x1920, 24 fps) comedy history short in the Rick's Clips STYLE - loose hand-drawn 2D character cards (always flat to camera, lit by the scene, casting shadows) acting inside a real-lit, Poly-Haven-textured Blender 5.3 world, with eased move-land-hold cameras, lip-synced chatter, real sound and one calm music bed. Use when the user asks for a Rick-style cartoon short, a new story in that cartoon style, or says "use the rick short skill".
+description: Quy trình legacy của Salted Cows, giữ để tra cứu khi được gọi đích danh.
 ---
 
 # Rick-style cartoon short
+
+> **Legacy.** Những thông số bên dưới ghi lại quy trình Salted Cows. Dùng [hướng dẫn sản xuất PVM](../animated-shorts-kit/SKILL.md) cho video mới.
 
 The process, rules and code behind the "Salted Cows" short. Read this file fully, then the reference for the phase you are in. The numbers are measured, not guessed. Copy the style, never another channel's stories, characters or footage.
 

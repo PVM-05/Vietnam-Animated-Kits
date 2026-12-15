@@ -1,3 +1,5 @@
+> **Tài liệu tham khảo cho nhánh Blender.** Dùng [hồ sơ áp dụng phong cách PVM](18_RICKS_REFERENCE_PROFILE.md) cho video mới. Dành Blender cho cảnh đặc biệt như cắt lớp, vật thể nhìn xuyên, bàn chiến sự, bản đồ hoặc báo chí. Cấu hình vật liệu chân thực nằm ở tùy chọn `--pbr`.
+
 # PVM Blender 5.x EEVEE Master Pipeline (Chuẩn Đồ họa Ricks Clips × Celyxi × Việt Nam)
 
 > **Tài liệu chuẩn cho nhánh dựng 3D & render chất lượng cao bằng Blender 5.x EEVEE** tại `code/blender/`.
@@ -51,22 +53,21 @@ python code/tools/look_compare.py <ricks_ref.jpg> <our_frame.jpg> <out_compare.j
 - **Per-Look Vignette, Sky Gradient & Emissive-Only Glow (`depth.md`, `grade.md`):** Tự động đổi cường độ Vignette theo bối cảnh (`day=0.14`, `golden=0.25`, `indoor=0.33`, `night=0.54`), bầu trời dốc nhanh (`day`: `#5e93d9 → #9fb6e6`, `golden`: `#9a7e7f → #ffd18a`), Mist Pass `~35%`, và **mặt trắng tuyệt đối không bloom** (chỉ nguồn phát sáng thật ≥ `1.35` mới phát Fog Glow).
 - **Camera Grammar & Diễn xuất đo từ 32.337 frame (`motion.md` → `web/motion.js`):**
   - Dùng **`camRicksGlide(K, f)`**: chuyển động `smootherstep` đối xứng (~23 frame: 10f vào / 10f ra, **không snap 3 frame**, **không rung lắc sine cầm tay**), giữ nhịp **push-in chậm `0.14%/frame`** ở đoạn tĩnh, rung va chạm **15 Hz đảo dấu mỗi frame trong 6–8 frame**.
-  - Dùng **`walkRicks(f, f0)`** (9–12f/bước, nảy 5% chiều cao + nghiêng thân 1–6° đúng pha, vẽ **on ones**), **`blinkShaped()`** (chớp mắt 4 frame `nửa→nhắm→nhắm→nửa` mỗi 0.5–2.3s + tự chớp khi đổi biểu cảm), **`lipAt()`** (`voice_lipsync.py`), **`staggerPop()`**, **`wipeProgress()`**, và `rotY` quay lưng qua vai.
-- **Model CC0 thật & Mặt đất có texture (`a_lib.py`):** Dùng `import_glb_toon()` để nạp model `.glb` CC0 tự động bọc Cel-Shading 3 tông + viền mực `#0b0a0c`; dùng `mat_ground_textured()` và `glow_cone()` cho chùm sáng đèn.
+  - Dùng `walkRicks(f, f0)` và `blinkShaped()` cho bước đi và chớp mắt. Đổi cả biểu cảm ở nhịp phản ứng, giữ khẩu hình cố định trong lời dẫn. Bộ `lipAt()` và `voice_lipsync.py` thuộc quy trình cũ.
+- **Đồng bộ hình khối Low-Poly & Viền mực khi ghép với Three.js (`a_lib.py` + `toon_world.py`):** Ưu tiên hình khối low-poly sạch khớp ngôn ngữ Three.js; khi mượn model `.glb` CC0 qua `import_glb_toon()` phải ép phẳng mảng màu 2–3 tông (bỏ normal/bump ảnh chụp) bằng `toonify_objects` và canh độ dày Inverted-Hull theo khoảng cách máy quay sao cho viền mực trên màn hình luôn giữ ~3 px (khớp `InkPass` của Three.js). Dùng `mat_ground_textured()` (mảng vẽ tay, không PBR ảnh chụp) và `glow_cone()` cho chùm sáng đèn.
 
 ---
 
-## 4. Quy chuẩn Bối cảnh Celyxi & Camera 1 Đường Bay Liên Tục
+## 4. Bối cảnh, bố cục và máy quay
 1. **Kiến trúc thật 6–10 chi tiết/công trình:** Khung cửa chia đố, ban công, mái hiên, bậc thềm, cục nóng điều hòa, dây điện, bồn nước, chậu cây — cấm khối hộp trơn.
-2. **Mặt đất & tiền cảnh:** Mặt đất có vạch kẻ/gạch lát/vệt bánh xe + đạo cụ 3D rải sát đất. **`~20%` khung hình có vật tiền cảnh mờ sát ống kính** tạo chiều sâu parallax.
-3. **DOF thật của Blender:** Bật ở **`~1/3` cảnh** (cận đối thoại/vật đinh dùng khẩu mở `f/2.2` xóa phông mềm; toàn cảnh dùng `f/4.5`).
-4. **Ẩn dụ thành nhân vật & set riêng (Analogy Rule):** Mọi câu ví von (*"kiểu như..."*, *"giống như..."*) bắt buộc dựng thành nhân vật/đạo cụ ẩn dụ thật trong bối cảnh riêng.
+2. **Mặt đất và tiền cảnh:** Dùng vạch kẻ, gạch lát hoặc vệt bánh xe phù hợp địa điểm. Đặt vật tiền cảnh khi nó tạo chiều sâu, khung nhìn hoặc điểm chuyển cảnh mà vẫn giữ rõ chủ thể.
+3. **Độ sâu trường ảnh trong Blender:** Chọn theo nhiệm vụ của cảnh. Làm mờ nhẹ khi cần tách chủ thể ở cảnh cận. Ưu tiên giữ nét ở toàn cảnh, bản đồ và cảnh cần đọc nhiều lớp thông tin. Kiểm tra bằng bản dựng cùng góc máy trước khi áp dụng.
+4. **Minh họa ẩn dụ:** Chọn đạo cụ hoặc cảnh riêng khi hình ảnh giúp người xem hiểu cơ chế. Kiểm tra ý nghĩa trong bản xem không tiếng.
 5. **Ngôn ngữ biển hiệu & bảng thông báo (`textures.js`):** Tuỳ chỉnh hoàn toàn theo chủ đề, quốc gia và thời đại của video (chủ đề VN dùng tiếng Việt với font `Be Vietnam Pro`; Mỹ/Anh dùng tiếng Anh; Nhật/Pháp/Hàn… dùng đúng ngôn ngữ bản địa). Không dùng lại biển hiệu mặc định sai quốc gia/thời đại.
-6. **Camera 1 đường bay liên tục:**
-   - Camera chuyển động **`≥ 83%` số frame**, không bao giờ đậu im.
-   - Đổi bố cục mới mỗi **`≤ 2.2s`** (Short) bằng chuyển động máy quay; **tối đa `≤ 2` hard cuts/video** (cắt đúng nhịp mở đầu từ).
-   - Xoay vòng **10 kiểu chuyển cảnh:** moving dissolve (6–10 frame), pull-back reveal từ macro, tilt-up reveal (vật → mặt), follow-object, orbit, foreground wipe, push-through cửa/vật thể, look-through iris, speed whip, X-ray/cutaway dive.
-   - Luôn kẹp quỹ đạo camera nằm trong tường và trần của bối cảnh (không bay xuyên tường).
+6. **Máy quay và điểm nối:**
+   - Giữ góc khi người xem cần thời gian đọc hành động. Tiến, lùi hoặc vòng máy để đổi điểm chú ý hoặc tiết lộ không gian. Cho máy tăng và giảm tốc êm ở chuyển động thông thường.
+   - Cắt theo hành động hoặc hòa mờ khi đổi thời gian, nơi chốn. Dùng các cách như lùi máy từ cận vật, bám vật đang di chuyển hay đi qua cửa khi cảnh có lý do kể chuyện.
+   - Kiểm tra toàn bộ đường máy để tránh xuyên bối cảnh. Khi so tỷ lệ chuyển động hoặc số điểm nối, dùng cùng cách đo với mẫu, theo [hồ sơ áp dụng](18_RICKS_REFERENCE_PROFILE.md).
 
 ---
 

@@ -556,13 +556,15 @@ def encode_shots_with_dissolve(shot_specs, frames_dir, out_mp4, audio_path=None,
     Assemble rendered `f_%04d.jpg` frames into final MP4 using measured Ricks Clips editing
     grammar (`03_CAMERA_GRAMMAR.md`):
       - 3-6 frame (default 4f = 0.133s) smooth cross-dissolves (`xfade=fade`) at location/time edits!
-      - Optional 0-frame hard cut ONLY on shots explicitly marked `{"transition": "hard"}` (~1/video).
+      - A 15–30 frame dissolve for a slower edit. Set `preset` to `long` for 20 frames at 30fps.
+      - Optional 0-frame hard cut on shots explicitly marked `{"transition": "hard"}`.
     shot_specs: list of dicts, e.g.:
       [{"start": 0, "end": 120}, {"start": 120, "end": 250, "transition": "dissolve", "frames": 4}, ...]
     """
     import subprocess, tempfile
     if not shot_specs:
         raise ValueError("shot_specs cannot be empty")
+    preset_frames = {"quick": round(4 * fps / 30), "standard": round(6 * fps / 30), "long": round(20 * fps / 30)}
     tmp_dir = tempfile.mkdtemp(prefix="ricks_xfade_")
     clips = []
     for idx, sp in enumerate(shot_specs):
@@ -578,7 +580,9 @@ def encode_shots_with_dissolve(shot_specs, frames_dir, out_mp4, audio_path=None,
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "14", "-preset", "fast",
             c_path
         ], check=True)
-        clips.append((c_path, n_f / float(fps), sp.get("transition", "dissolve"), int(sp.get("frames", default_dissolve_frames))))
+        preset = sp.get("preset")
+        frames = preset_frames[preset] if preset is not None else default_dissolve_frames
+        clips.append((c_path, n_f / float(fps), sp.get("transition", "dissolve"), int(sp.get("frames", frames))))
 
     cmd = ["ffmpeg", "-y", "-v", "error"]
     for c_path, _, _, _ in clips:

@@ -1,5 +1,6 @@
 // Look & lighting for _template_short
 import type {Tod} from '../../engine/look/look';
+export const PVM_RICKS_LOOK = true;
 export const TOD: [number, Tod][] = [[0, 'day'], [8.8, 'golden']];
 export const INTERIOR = {
   shots: ['office'],

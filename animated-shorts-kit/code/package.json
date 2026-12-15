@@ -5,7 +5,7 @@
     "studio": "remotion studio src/index.ts",
     "still": "remotion still src/index.ts Preview out/still.png --frame=60",
     "preview": "remotion render src/index.ts Preview out/preview_lite.mp4",
-    "gates": "tsx --tsconfig src/videos/01_example/tsconfig.json src/engine/check/gates.ts",
+    "gates": "node tools/run_gates.cjs",
     "test": "tsx src/engine/check/test_story_gates.ts",
     "typecheck": "tsx tools/typecheck_all.ts",
     "still:full": "REMOTION_LOOK=full remotion still src/index.ts Preview out/still_full.png --frame=60",
