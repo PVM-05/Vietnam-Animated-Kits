@@ -156,36 +156,36 @@ def setup_hdri_world(hdr_path, rot_z_deg=0.0, pitch_deg=0.0, bg_strength=1.18, b
     nt.links.new(div_x.outputs["Value"], comb_uv.inputs["X"])
     nt.links.new(div_y.outputs["Value"], comb_uv.inputs["Y"])
 
-    # Stretch clouds slightly along horizontal axis + gentle painterly domain warp!
+    # V9.12b Ricks Clips Windswept Planar Stratocumulus Cel Clouds (crisp horizontal perspective layers, ZERO golf-ball dots or giant blobs!)
     mp_cld = nt.nodes.new("ShaderNodeMapping")
     if sky_mode == "sunrise_band":
-        mp_cld.inputs["Scale"].default_value = (0.35, 1.35, 1.0)
-        mp_cld.inputs["Location"].default_value = (1.2, 0.4, 0.0)
+        mp_cld.inputs["Scale"].default_value = (0.52, 1.85, 1.0)
+        mp_cld.inputs["Location"].default_value = (0.65, -0.45, 0.0)
     elif sky_mode == "golden_sunset":
-        mp_cld.inputs["Scale"].default_value = (0.50, 0.88, 1.0)
-        mp_cld.inputs["Location"].default_value = (1.85, -0.45, 0.0)
-    else:  # day_sweeping (Act 1 Ricks Clips sweeping bold cumulus + open cobalt upper-right pocket!)
-        mp_cld.inputs["Scale"].default_value = (0.58, 0.82, 1.0)
-        mp_cld.inputs["Location"].default_value = (-0.78, 0.88, 0.0)
+        mp_cld.inputs["Scale"].default_value = (0.48, 1.95, 1.0)
+        mp_cld.inputs["Location"].default_value = (1.35, -0.28, 0.0)
+    else:  # day_sweeping (Act 1 Ricks Clips layered windswept cumulus + vivid royal-cobalt sky windows!)
+        mp_cld.inputs["Scale"].default_value = (0.66, 1.60, 1.0)
+        mp_cld.inputs["Location"].default_value = (-0.42, 0.55, 0.0)
     nt.links.new(comb_uv.outputs["Vector"], mp_cld.inputs["Vector"])
 
-    # Painterly cloud density noise + directional shadow offset noise (clean graphic stylized cloud bellies!)
+    # Windswept painterly multi-octave cumulus (`Detail=5.2, Roughness=0.54` -> crisp organic tattered cloud edges, NOT soap bubbles!)
     n_cld = nt.nodes.new("ShaderNodeTexNoise")
-    n_cld.inputs["Scale"].default_value = 0.90 if sky_mode in ("day_sweeping", "golden_sunset") else 0.72
-    n_cld.inputs["Detail"].default_value = 4.2
-    n_cld.inputs["Roughness"].default_value = 0.48
-    n_cld.inputs["Distortion"].default_value = 0.45
+    n_cld.inputs["Scale"].default_value = 1.24 if sky_mode == "day_sweeping" else (1.32 if sky_mode == "golden_sunset" else 1.22)
+    n_cld.inputs["Detail"].default_value = 5.2
+    n_cld.inputs["Roughness"].default_value = 0.54
+    n_cld.inputs["Distortion"].default_value = 0.42
     nt.links.new(mp_cld.outputs["Vector"], n_cld.inputs["Vector"])
 
-    # Offset sample for flat-shaded stylized cloud underside!
+    # Offset sample for CRISP 2-tone cel cloud underside shadow!
     mp_sh = nt.nodes.new("ShaderNodeMapping")
-    mp_sh.inputs["Location"].default_value = (0.28, -0.22, 0.0)
+    mp_sh.inputs["Location"].default_value = (0.18, -0.32, 0.0)
     nt.links.new(mp_cld.outputs["Vector"], mp_sh.inputs["Vector"])
     n_sh = nt.nodes.new("ShaderNodeTexNoise")
     n_sh.inputs["Scale"].default_value = n_cld.inputs["Scale"].default_value
-    n_sh.inputs["Detail"].default_value = 3.5
-    n_sh.inputs["Roughness"].default_value = 0.45
-    n_sh.inputs["Distortion"].default_value = 0.42
+    n_sh.inputs["Detail"].default_value = 4.6
+    n_sh.inputs["Roughness"].default_value = 0.50
+    n_sh.inputs["Distortion"].default_value = 0.38
     nt.links.new(mp_sh.outputs["Vector"], n_sh.inputs["Vector"])
 
     # Elevation gradient (0 at horizon -> 1 at zenith)
@@ -195,49 +195,49 @@ def setup_hdri_world(hdr_path, rot_z_deg=0.0, pitch_deg=0.0, bg_strength=1.18, b
     elev_mr.clamp = True
     nt.links.new(sep_d.outputs["Z"], elev_mr.inputs["Value"])
 
-    # Mode-specific stylized Ricks Clips palettes! (Calibrated to 1080p REF RGB!)
+    # Mode-specific stylized Ricks Clips palettes! (Layered horizontal windswept cel clouds + vivid sky windows!)
     if sky_mode == "sunrise_band":
-        # Deep vivid royal-cobalt upper sky + sharp luminous cream-white horizon cloud bank right behind blimp!
+        # Warm apricot-cream horizon rising quickly into deep vivid royal-cobalt sky + sweeping white morning clouds (`REF f0705/f0765/f0805`!)
         sky_ramp = nt.nodes.new("ShaderNodeValToRGB")
         sky_ramp.color_ramp.elements[0].position = 0.0
-        sky_ramp.color_ramp.elements[0].color = (0.94, 0.94, 0.97, 1.0)
-        e_mid = sky_ramp.color_ramp.elements.new(0.22)
-        e_mid.color = (0.09, 0.32, 0.84, 1.0)
-        sky_ramp.color_ramp.elements[-1].position = 0.58
-        sky_ramp.color_ramp.elements[-1].color = (0.028, 0.14, 0.64, 1.0)
-        cld_hi_c = (0.98, 0.975, 0.965, 1.0)
-        cld_sh_c = (0.62, 0.66, 0.82, 1.0)
-        cld_lo, cld_hi = 0.42, 0.52
+        sky_ramp.color_ramp.elements[0].color = (0.94, 0.86, 0.78, 1.0)
+        e_mid = sky_ramp.color_ramp.elements.new(0.15)
+        e_mid.color = (0.10, 0.32, 0.86, 1.0)
+        sky_ramp.color_ramp.elements[-1].position = 0.48
+        sky_ramp.color_ramp.elements[-1].color = (0.028, 0.15, 0.68, 1.0)
+        cld_hi_c = (0.99, 0.985, 0.98, 1.0)
+        cld_sh_c = (0.48, 0.56, 0.80, 1.0)
+        cld_lo, cld_hi = 0.456, 0.500
     elif sky_mode == "golden_sunset":
-        # Rich Ricks Clips Theatrical Golden Sunset: warm peach-gold horizon -> apricot mid -> deep cobalt-indigo zenith
-        # with CRISP sculptural cream-gold cumulus cloud tops & dramatic violet-plum cloud undersides (`REF f1535/f1963/f1992`!)
+        # Rich Ricks Clips Theatrical Golden Sunset: warm peach-gold horizon -> soft cream-apricot mid -> crisp sky-blue zenith
+        # with horizontal sunlit cream-gold stratocumulus ribbons & cool slate-lavender undersides (`REF f1910/f1963/f1992`!)
         sky_ramp = nt.nodes.new("ShaderNodeValToRGB")
         sky_ramp.color_ramp.elements[0].position = 0.0
-        sky_ramp.color_ramp.elements[0].color = (1.00, 0.82, 0.50, 1.0)
-        e_mid = sky_ramp.color_ramp.elements.new(0.24)
-        e_mid.color = (0.94, 0.74, 0.60, 1.0)
-        e_up  = sky_ramp.color_ramp.elements.new(0.54)
-        e_up.color  = (0.30, 0.42, 0.78, 1.0)
+        sky_ramp.color_ramp.elements[0].color = (1.00, 0.84, 0.56, 1.0)
+        e_mid = sky_ramp.color_ramp.elements.new(0.22)
+        e_mid.color = (0.96, 0.82, 0.66, 1.0)
+        e_up  = sky_ramp.color_ramp.elements.new(0.52)
+        e_up.color  = (0.38, 0.50, 0.82, 1.0)
         sky_ramp.color_ramp.elements[-1].position = 0.86
-        sky_ramp.color_ramp.elements[-1].color = (0.12, 0.22, 0.62, 1.0)
-        cld_hi_c = (1.04, 0.94, 0.76, 1.0)
-        cld_sh_c = (0.38, 0.35, 0.58, 1.0)
-        cld_lo, cld_hi = 0.405, 0.478
+        sky_ramp.color_ramp.elements[-1].color = (0.16, 0.28, 0.66, 1.0)
+        cld_hi_c = (1.02, 0.95, 0.80, 1.0)
+        cld_sh_c = (0.44, 0.44, 0.64, 1.0)
+        cld_lo, cld_hi = 0.454, 0.496
     else:  # day_sweeping
-        # Crisp 52% sweeping white & lavender cloud strata framing a deep vivid royal-cobalt upper-right pocket!
+        # Crisp windswept white & slate-lavender cel cumulus framing open royal-cobalt sky windows (`REF f0126/f0215`!)
         sky_ramp = nt.nodes.new("ShaderNodeValToRGB")
         sky_ramp.color_ramp.elements[0].position = 0.0
-        sky_ramp.color_ramp.elements[0].color = (0.93, 0.92, 0.94, 1.0)
-        e_mid = sky_ramp.color_ramp.elements.new(0.30)
-        e_mid.color = (0.26, 0.48, 0.88, 1.0)
-        sky_ramp.color_ramp.elements[-1].position = 0.70
-        sky_ramp.color_ramp.elements[-1].color = (0.025, 0.22, 0.84, 1.0)
-        cld_hi_c = (0.97, 0.97, 0.98, 1.0)
-        cld_sh_c = (0.38, 0.42, 0.64, 1.0)
-        cld_lo, cld_hi = 0.415, 0.505
+        sky_ramp.color_ramp.elements[0].color = (0.88, 0.90, 0.94, 1.0)
+        e_mid = sky_ramp.color_ramp.elements.new(0.24)
+        e_mid.color = (0.18, 0.44, 0.88, 1.0)
+        sky_ramp.color_ramp.elements[-1].position = 0.62
+        sky_ramp.color_ramp.elements[-1].color = (0.030, 0.22, 0.82, 1.0)
+        cld_hi_c = (0.98, 0.98, 0.99, 1.0)
+        cld_sh_c = (0.34, 0.38, 0.60, 1.0)
+        cld_lo, cld_hi = 0.468, 0.512
     nt.links.new(elev_mr.outputs["Result"], sky_ramp.inputs["Fac"])
 
-    # Stylized cloud mask with clean crisp painterly edge + horizon fade (and top fade in sunrise_band!)
+    # Stylized cloud mask with CRISP graphic hand-painted edge (`width ~0.026`!) + clean horizon fade
     cld_mask = nt.nodes.new("ShaderNodeMapRange")
     cld_mask.interpolation_type = 'SMOOTHSTEP'
     cld_mask.inputs["From Min"].default_value = cld_lo
@@ -245,11 +245,11 @@ def setup_hdri_world(hdr_path, rot_z_deg=0.0, pitch_deg=0.0, bg_strength=1.18, b
     cld_mask.clamp = True
     nt.links.new(n_cld.outputs["Fac"], cld_mask.inputs["Value"])
 
-    # Restrict clouds cleanly above horizon (z > 0.015) — and for sunrise_band keep vivid blue open above z > 0.24!
+    # Restrict clouds cleanly above horizon (z > 0.012)
     hor_mr = nt.nodes.new("ShaderNodeMapRange")
     hor_mr.interpolation_type = 'SMOOTHSTEP'
-    hor_mr.inputs["From Min"].default_value = 0.01
-    hor_mr.inputs["From Max"].default_value = 0.07
+    hor_mr.inputs["From Min"].default_value = 0.010
+    hor_mr.inputs["From Max"].default_value = 0.055
     hor_mr.clamp = True
     nt.links.new(sep_d.outputs["Z"], hor_mr.inputs["Value"])
 
@@ -259,34 +259,30 @@ def setup_hdri_world(hdr_path, rot_z_deg=0.0, pitch_deg=0.0, bg_strength=1.18, b
     nt.links.new(hor_mr.outputs["Result"], m_alpha.inputs[1])
 
     if sky_mode == "sunrise_band":
-        # Crisp bright white horizon cloud bank strictly below z=0.23, leaving deep vivid royal-blue sky in upper 50%!
+        # Allow sculptural puffy white cumulus clouds high into cobalt sky (`z <= 0.72` — ZERO flat empty blue top!)
         top_cut = nt.nodes.new("ShaderNodeMapRange")
         top_cut.interpolation_type = 'SMOOTHSTEP'
-        top_cut.inputs["From Min"].default_value = 0.255
-        top_cut.inputs["From Max"].default_value = 0.195
+        top_cut.inputs["From Min"].default_value = 0.78
+        top_cut.inputs["From Max"].default_value = 0.56
         top_cut.clamp = True
         nt.links.new(sep_d.outputs["Z"], top_cut.inputs["Value"])
-        band_boost = nt.nodes.new("ShaderNodeMath")
-        band_boost.operation = 'MAXIMUM'
-        nt.links.new(m_alpha.outputs["Value"], band_boost.inputs[0])
-        nt.links.new(top_cut.outputs["Result"], band_boost.inputs[1])
         m_alpha2 = nt.nodes.new("ShaderNodeMath")
         m_alpha2.operation = 'MULTIPLY'
-        nt.links.new(band_boost.outputs["Value"], m_alpha2.inputs[0])
+        nt.links.new(m_alpha.outputs["Value"], m_alpha2.inputs[0])
         nt.links.new(top_cut.outputs["Result"], m_alpha2.inputs[1])
         final_cld_fac = m_alpha2.outputs["Value"]
     else:
         final_cld_fac = m_alpha.outputs["Value"]
 
-    # Cloud interior lighting: crisp graphic 2-tone painterly sunlit top vs lavender-indigo belly!
+    # Cloud interior lighting: SHARP graphic 2-tone cel sunlit top vs lavender-indigo belly!
     lit_diff = nt.nodes.new("ShaderNodeMath")
     lit_diff.operation = 'SUBTRACT'
     nt.links.new(n_cld.outputs["Fac"], lit_diff.inputs[0])
     nt.links.new(n_sh.outputs["Fac"], lit_diff.inputs[1])
     lit_mr = nt.nodes.new("ShaderNodeMapRange")
     lit_mr.interpolation_type = 'SMOOTHSTEP'
-    lit_mr.inputs["From Min"].default_value = -0.06
-    lit_mr.inputs["From Max"].default_value = 0.08
+    lit_mr.inputs["From Min"].default_value = -0.020
+    lit_mr.inputs["From Max"].default_value = 0.024
     lit_mr.clamp = True
     nt.links.new(lit_diff.outputs["Value"], lit_mr.inputs["Value"])
 
@@ -421,7 +417,9 @@ def _apply_aerial_haze(nt, bsdf_socket, out_node, haze_col=(0.82, 0.84, 0.90), s
 
 def make_pbr_linen_sandbag_mat(name="V5_LinenSandbag", tint=(0.86, 0.74, 0.50),
                                haze_col=(0.84, 0.82, 0.86), haze_amt=0.30):
-    """Poly Haven `rough_linen` CC0 cloth-weave burlap sandbag material with subtle per-bag variation!"""
+    """V9.8 Ricks Clips Stylized Painterly Sandbag Material (ZERO photoreal photo-texture!):
+    - Pure clean procedural painterly cloth variation + per-bag tone variance
+    - Crisp Cycles `AmbientOcclusion` darkening into deep warm-ink contact crevices between stacked bags!"""
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     m = bpy.data.materials.new(name)
@@ -432,56 +430,61 @@ def make_pbr_linen_sandbag_mat(name="V5_LinenSandbag", tint=(0.86, 0.74, 0.50),
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
-    mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (4.2, 4.2, 4.2)
-    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    # Broad painterly matte variation (NO gritty 1K photo-scanned burlap noise!)
+    n_paint = nt.nodes.new("ShaderNodeTexNoise")
+    n_paint.inputs["Scale"].default_value = 3.8
+    n_paint.inputs["Detail"].default_value = 3.0
+    n_paint.inputs["Roughness"].default_value = 0.45
+    nt.links.new(tc.outputs["Object"], n_paint.inputs["Vector"])
 
-    t_diff = nt.nodes.new("ShaderNodeTexImage")
-    t_diff.image = _load_cc0("rough_linen_diff_1k.jpg")
-    t_diff.projection = 'BOX'
-    t_diff.projection_blend = 0.25
-    nt.links.new(mp.outputs["Vector"], t_diff.inputs["Vector"])
-
-    t_nor = nt.nodes.new("ShaderNodeTexImage")
-    t_nor.image = _load_cc0("rough_linen_nor_gl_1k.jpg", non_color=True)
-    t_nor.projection = 'BOX'
-    t_nor.projection_blend = 0.25
-    nt.links.new(mp.outputs["Vector"], t_nor.inputs["Vector"])
-
-    t_rgh = nt.nodes.new("ShaderNodeTexImage")
-    t_rgh.image = _load_cc0("rough_linen_rough_1k.jpg", non_color=True)
-    t_rgh.projection = 'BOX'
-    t_rgh.projection_blend = 0.25
-    nt.links.new(mp.outputs["Vector"], t_rgh.inputs["Vector"])
-
-    # Per-object subtle brightness & hue variation (±7%) so no two sandbags look identical!
+    # Per-object subtle brightness variation (±8%) so stacked bags feel hand-painted
     obj_i = nt.nodes.new("ShaderNodeObjectInfo")
     val_mr = nt.nodes.new("ShaderNodeMapRange")
-    val_mr.inputs["To Min"].default_value = 0.90
-    val_mr.inputs["To Max"].default_value = 1.12
+    val_mr.inputs["To Min"].default_value = 0.88
+    val_mr.inputs["To Max"].default_value = 1.10
     nt.links.new(obj_i.outputs["Random"], val_mr.inputs["Value"])
 
-    # Blend ultra-subtle cloth weave into RICH WARM GOLDEN BURLAP (never washes out into grey!)
-    mix_t = nt.nodes.new("ShaderNodeMix")
-    mix_t.data_type = 'RGBA'
-    mix_t.blend_type = 'MULTIPLY'
-    mix_t.inputs["Factor"].default_value = 0.28
-    mix_t.inputs["A"].default_value = (*tint, 1.0)
-    nt.links.new(t_diff.outputs["Color"], mix_t.inputs["B"])
+    # Soft painterly light/mid tint blend
+    col_var = nt.nodes.new("ShaderNodeMix")
+    col_var.data_type = 'RGBA'
+    col_var.inputs["A"].default_value = (tint[0] * 0.84, tint[1] * 0.82, tint[2] * 0.84, 1.0)
+    col_var.inputs["B"].default_value = (*tint, 1.0)
+    nt.links.new(n_paint.outputs["Fac"], col_var.inputs["Factor"])
 
     hsv = nt.nodes.new("ShaderNodeHueSaturation")
-    hsv.inputs["Saturation"].default_value = 1.12
+    hsv.inputs["Saturation"].default_value = 1.08
     nt.links.new(val_mr.outputs["Result"], hsv.inputs["Value"])
-    nt.links.new(mix_t.outputs["Result"], hsv.inputs["Color"])
-    nt.links.new(hsv.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(col_var.outputs["Result"], hsv.inputs["Color"])
 
-    # Smooth stylized cloth matte roughness
-    bsdf.inputs["Roughness"].default_value = 0.82
+    # Signature Ricks Clips crisp dark crevice separation between touching sandbags (`samples=2` -> 4x faster, OIDN-clean!)
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.samples = 2
+    ao.inputs["Distance"].default_value = 0.24
+    ao_rmp = nt.nodes.new("ShaderNodeValToRGB")
+    ao_rmp.color_ramp.elements[0].position = 0.22
+    ao_rmp.color_ramp.elements[0].color = (0.28, 0.24, 0.28, 1.0)
+    ao_rmp.color_ramp.elements[1].position = 0.82
+    ao_rmp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    nt.links.new(ao.outputs["AO"], ao_rmp.inputs["Fac"])
 
-    nmap = nt.nodes.new("ShaderNodeNormalMap")
-    nmap.inputs["Strength"].default_value = 0.14
-    nt.links.new(t_nor.outputs["Color"], nmap.inputs["Color"])
-    nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    mix_ao = nt.nodes.new("ShaderNodeMix")
+    mix_ao.data_type = 'RGBA'
+    mix_ao.blend_type = 'MULTIPLY'
+    mix_ao.inputs["Factor"].default_value = 0.78
+    nt.links.new(hsv.outputs["Color"], mix_ao.inputs["A"])
+    nt.links.new(ao_rmp.outputs["Color"], mix_ao.inputs["B"])
+    nt.links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
+
+    bsdf.inputs["Roughness"].default_value = 0.88
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.12
+
+    # Ultra-soft sculpted cloth dimple relief (ZERO noisy photoreal weave!)
+    bmp = nt.nodes.new("ShaderNodeBump")
+    bmp.inputs["Strength"].default_value = 0.08
+    bmp.inputs["Distance"].default_value = 0.015
+    nt.links.new(n_paint.outputs["Fac"], bmp.inputs["Height"])
+    nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
 
     if haze_amt > 0.0:
         _apply_aerial_haze(nt, bsdf.outputs["BSDF"], out, haze_col=haze_col, start_m=12.0, end_m=52.0, max_amt=haze_amt)
@@ -550,7 +553,8 @@ def make_pbr_wet_mud_mat(name="V5_PBRWetMud", fg_tint=(0.48, 0.21, 0.095), bg_ti
 
 
 def make_pbr_planks_mat(name="V5_TrenchPlanks", tint=(0.66, 0.44, 0.30)):
-    """Poly Haven `weathered_brown_planks` for trench flooring & barn wood (exact ribbed plank look!)."""
+    """V9.9 Ricks Clips Stylized Painterly Wood Planks (ZERO photoreal photo-texture!):
+    Clean sculpted timber planks with soft procedural wood grain & dark inked plank seams."""
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     m = bpy.data.materials.new(name)
@@ -562,43 +566,64 @@ def make_pbr_planks_mat(name="V5_TrenchPlanks", tint=(0.66, 0.44, 0.30)):
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (1.6, 1.6, 1.6)
+    mp.inputs["Scale"].default_value = (2.2, 0.45, 2.2)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
 
-    t_diff = nt.nodes.new("ShaderNodeTexImage")
-    t_diff.image = _load_cc0("weathered_brown_planks_diff_1k.jpg")
-    t_diff.projection = 'BOX'
-    nt.links.new(mp.outputs["Vector"], t_diff.inputs["Vector"])
+    # Soft painterly elongated wood grain (NO gritty photo scan!)
+    n_grain = nt.nodes.new("ShaderNodeTexNoise")
+    n_grain.inputs["Scale"].default_value = 3.2
+    n_grain.inputs["Detail"].default_value = 3.0
+    n_grain.inputs["Roughness"].default_value = 0.45
+    n_grain.inputs["Distortion"].default_value = 0.65
+    nt.links.new(mp.outputs["Vector"], n_grain.inputs["Vector"])
 
-    t_nor = nt.nodes.new("ShaderNodeTexImage")
-    t_nor.image = _load_cc0("weathered_brown_planks_nor_gl_1k.jpg", non_color=True)
-    t_nor.projection = 'BOX'
-    nt.links.new(mp.outputs["Vector"], t_nor.inputs["Vector"])
+    # Clean graphic stylized plank seam stripes along X/Y
+    w_seam = nt.nodes.new("ShaderNodeTexWave")
+    w_seam.wave_type = 'BANDS'
+    w_seam.bands_direction = 'X'
+    w_seam.wave_profile = 'SAW'
+    w_seam.inputs["Scale"].default_value = 2.6
+    w_seam.inputs["Distortion"].default_value = 0.15
+    nt.links.new(tc.outputs["Object"], w_seam.inputs["Vector"])
 
-    t_rgh = nt.nodes.new("ShaderNodeTexImage")
-    t_rgh.image = _load_cc0("weathered_brown_planks_rough_1k.jpg", non_color=True)
-    t_rgh.projection = 'BOX'
-    nt.links.new(mp.outputs["Vector"], t_rgh.inputs["Vector"])
+    seam_rmp = nt.nodes.new("ShaderNodeValToRGB")
+    seam_rmp.color_ramp.elements[0].position = 0.0
+    seam_rmp.color_ramp.elements[0].color = (0.34, 0.30, 0.32, 1.0)
+    seam_rmp.color_ramp.elements[1].position = 0.08
+    seam_rmp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    nt.links.new(w_seam.outputs["Fac"], seam_rmp.inputs["Fac"])
 
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = 'RGBA'
-    mix.blend_type = 'MULTIPLY'
-    mix.inputs["Factor"].default_value = 0.55
-    mix.inputs["A"].default_value = (*tint, 1.0)
-    nt.links.new(t_diff.outputs["Color"], mix.inputs["B"])
-    nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
-    nt.links.new(t_rgh.outputs["Color"], bsdf.inputs["Roughness"])
+    # Painterly 2-tone wood color blend
+    col_var = nt.nodes.new("ShaderNodeMix")
+    col_var.data_type = 'RGBA'
+    col_var.inputs["A"].default_value = (tint[0] * 0.78, tint[1] * 0.75, tint[2] * 0.76, 1.0)
+    col_var.inputs["B"].default_value = (*tint, 1.0)
+    nt.links.new(n_grain.outputs["Fac"], col_var.inputs["Factor"])
 
-    nmap = nt.nodes.new("ShaderNodeNormalMap")
-    nmap.inputs["Strength"].default_value = 0.65
-    nt.links.new(t_nor.outputs["Color"], nmap.inputs["Color"])
-    nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    mix_s = nt.nodes.new("ShaderNodeMix")
+    mix_s.data_type = 'RGBA'
+    mix_s.blend_type = 'MULTIPLY'
+    mix_s.inputs["Factor"].default_value = 0.62
+    nt.links.new(col_var.outputs["Result"], mix_s.inputs["A"])
+    nt.links.new(seam_rmp.outputs["Color"], mix_s.inputs["B"])
+    nt.links.new(mix_s.outputs["Result"], bsdf.inputs["Base Color"])
+
+    bsdf.inputs["Roughness"].default_value = 0.82
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.14
+
+    bmp = nt.nodes.new("ShaderNodeBump")
+    bmp.inputs["Strength"].default_value = 0.10
+    bmp.inputs["Distance"].default_value = 0.012
+    nt.links.new(seam_rmp.outputs["Color"], bmp.inputs["Height"])
+    nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return m
 
 
 def make_pbr_bark_mat(name="V5_PBRBark", tint=(0.76, 0.58, 0.38), haze_col=None, haze_amt=0.0):
-    """Poly Haven `bark_brown_02` paired with 144-segment sculpted 3D braided flute trunk!"""
+    """V9.9 Ricks Clips Stylized Sculpted Bark (ZERO photo-scanned bark textures!):
+    Uses Cycles Pointiness ink-crevices + vertical painterly bark flutes matching Ricks Clips 1:1."""
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     m = bpy.data.materials.new(name)
@@ -610,61 +635,51 @@ def make_pbr_bark_mat(name="V5_PBRBark", tint=(0.76, 0.58, 0.38), haze_col=None,
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (2.4, 2.4, 0.85)
+    mp.inputs["Scale"].default_value = (4.8, 4.8, 0.48)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
 
-    t_diff = nt.nodes.new("ShaderNodeTexImage")
-    t_diff.image = _load_cc0("bark_brown_02_diff_1k.jpg")
-    t_diff.projection = 'BOX'
-    t_diff.projection_blend = 0.25
-    nt.links.new(mp.outputs["Vector"], t_diff.inputs["Vector"])
+    # Painterly vertical fibrous bark ridges (pure procedural, ZERO photo noise!)
+    n_bark = nt.nodes.new("ShaderNodeTexNoise")
+    n_bark.inputs["Scale"].default_value = 2.6
+    n_bark.inputs["Detail"].default_value = 3.5
+    n_bark.inputs["Roughness"].default_value = 0.48
+    n_bark.inputs["Distortion"].default_value = 0.45
+    nt.links.new(mp.outputs["Vector"], n_bark.inputs["Vector"])
 
-    t_nor = nt.nodes.new("ShaderNodeTexImage")
-    t_nor.image = _load_cc0("bark_brown_02_nor_gl_1k.jpg", non_color=True)
-    t_nor.projection = 'BOX'
-    t_nor.projection_blend = 0.25
-    nt.links.new(mp.outputs["Vector"], t_nor.inputs["Vector"])
-
-    t_rgh = nt.nodes.new("ShaderNodeTexImage")
-    t_rgh.image = _load_cc0("bark_brown_02_rough_1k.jpg", non_color=True)
-    t_rgh.projection = 'BOX'
-    t_rgh.projection_blend = 0.25
-    nt.links.new(mp.outputs["Vector"], t_rgh.inputs["Vector"])
-
-    # Cycles native Geometry -> Pointiness drives RAZOR-SHARP dark crevice bark fissures + sunlit wood crests! (micro_01 REF!)
+    # Cycles Geometry -> Pointiness drives RAZOR-SHARP dark crevice bark fissures + sunlit wood crests!
     geom_b = nt.nodes.new("ShaderNodeNewGeometry")
     pt_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    pt_ramp.color_ramp.elements[0].position = 0.475
-    pt_ramp.color_ramp.elements[0].color = (0.04, 0.03, 0.035, 1.0)   # Deep dark charcoal-indigo bark groove!
+    pt_ramp.color_ramp.elements[0].position = 0.476
+    pt_ramp.color_ramp.elements[0].color = (0.04, 0.03, 0.035, 1.0)
     e_pm = pt_ramp.color_ramp.elements.new(0.502)
-    e_pm.color = (0.68, 0.56, 0.44, 1.0)
+    e_pm.color = (0.72, 0.62, 0.50, 1.0)
     pt_ramp.color_ramp.elements[-1].position = 0.538
-    pt_ramp.color_ramp.elements[-1].color = (1.18, 1.05, 0.88, 1.0)  # Crisp sunlit ivory-tan bark ridge crest!
+    pt_ramp.color_ramp.elements[-1].color = (1.14, 1.04, 0.90, 1.0)
     nt.links.new(geom_b.outputs["Pointiness"], pt_ramp.inputs["Fac"])
 
-    m1 = nt.nodes.new("ShaderNodeMix")
-    m1.data_type = 'RGBA'
-    m1.blend_type = 'MULTIPLY'
-    m1.inputs["Factor"].default_value = 0.65
-    m1.inputs["A"].default_value = (*tint, 1.0)
-    nt.links.new(t_diff.outputs["Color"], m1.inputs["B"])
+    col_var = nt.nodes.new("ShaderNodeMix")
+    col_var.data_type = 'RGBA'
+    col_var.inputs["A"].default_value = (tint[0] * 0.76, tint[1] * 0.72, tint[2] * 0.72, 1.0)
+    col_var.inputs["B"].default_value = (*tint, 1.0)
+    nt.links.new(n_bark.outputs["Fac"], col_var.inputs["Factor"])
 
     m2 = nt.nodes.new("ShaderNodeMix")
     m2.data_type = 'RGBA'
     m2.blend_type = 'MULTIPLY'
-    m2.inputs["Factor"].default_value = 0.92
-    nt.links.new(m1.outputs["Result"], m2.inputs["A"])
+    m2.inputs["Factor"].default_value = 0.90
+    nt.links.new(col_var.outputs["Result"], m2.inputs["A"])
     nt.links.new(pt_ramp.outputs["Color"], m2.inputs["B"])
     nt.links.new(m2.outputs["Result"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Roughness"].default_value = 0.56
+    bsdf.inputs["Roughness"].default_value = 0.74
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.46
+        bsdf.inputs["Specular IOR Level"].default_value = 0.22
 
-    nmap = nt.nodes.new("ShaderNodeNormalMap")
-    nmap.inputs["Strength"].default_value = 0.85
-    nt.links.new(t_nor.outputs["Color"], nmap.inputs["Color"])
-    nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    bmp = nt.nodes.new("ShaderNodeBump")
+    bmp.inputs["Strength"].default_value = 0.16
+    bmp.inputs["Distance"].default_value = 0.015
+    nt.links.new(n_bark.outputs["Fac"], bmp.inputs["Height"])
+    nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
 
     if haze_col and haze_amt > 0.0:
         _apply_aerial_haze(nt, bsdf.outputs["BSDF"], out, haze_col=haze_col, start_m=10.0, end_m=48.0, max_amt=haze_amt)

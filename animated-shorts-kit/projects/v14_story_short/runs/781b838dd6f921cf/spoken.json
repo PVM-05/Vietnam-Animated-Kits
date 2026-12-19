@@ -1,0 +1,32 @@
+{
+  "caps": [
+    {
+      "text": "Người thợ",
+      "start": 0.03333333333333333,
+      "end": 0.4
+    },
+    {
+      "text": "cúi nhìn",
+      "start": 0.4,
+      "end": 0.7666666666666667
+    },
+    {
+      "text": "đèn.",
+      "start": 0.7666666666666667,
+      "end": 1.1
+    },
+    {
+      "text": "Bác thợ",
+      "start": 1.7333333333333334,
+      "end": 2.1
+    },
+    {
+      "text": "giật mình!",
+      "start": 2.1,
+      "end": 2.6
+    }
+  ],
+  "fps": 30,
+  "frames": 96,
+  "timing": "speech envelope per beat, estimated within beat"
+}

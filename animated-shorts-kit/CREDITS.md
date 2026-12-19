@@ -113,3 +113,107 @@
 | `models/ship_pinnace/ship_pinnace_1k.gltf` | ship_pinnace | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/ship_pinnace |
 | `models/modular_wooden_pier/modular_wooden_pier_1k.gltf` | modular_wooden_pier | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/modular_wooden_pier |
 | `hdri/dikhololo_night_2k.hdr` | HDRI dikhololo_night | Poly Haven | CC0 1.0 (Public Domain) | https://polyhaven.com/a/dikhololo_night |
+
+---
+
+## Kho âm thanh mở rộng & bộ trộn SFX/BGM (`library/audio/` — nhặt chọn lọc MIT)
+
+- **Nguồn công cụ & chỉ mục:** Cherry-picked từ [`doorlessai/stickman-video-director`](https://github.com/doorlessai/stickman-video-director) (giấy phép mã nguồn **MIT**, lưu tại `library/audio/LICENSE_UPSTREAM_MIT.txt`) gồm:
+  - **890 file âm thanh** (`730` SFX + `44` transition + `85` short stinger + `31` bản BGM) tại `library/audio/audio/` (bị gitignore theo chuẩn repo nhẹ), kèm `library/audio/catalog.json`, `library/audio/INDEX.md`, và hồ sơ bản quyền `library/audio/evidence/`.
+  - **3 công cụ tại `code/tools/`:** `b-audio-mixer.mjs` (trộn voiceover + BGM ducking + SFX chuẩn từng khung qua `ffmpeg`), `audio-library.mjs` (tìm kiếm/kiểm chứng SHA-256 kho âm thanh offline), `align_captions.py` (căn timestamp phụ đề theo từ bằng Whisper tùy chọn).
+- **Quy tắc ghi công bắt buộc khi xuất bản YouTube:**
+  - Các file SFX **CC0** dùng thương mại tự do, không bắt buộc ghi công.
+  - Các bản nhạc nền **CC-BY 3.0 / CC-BY 4.0** (đặc biệt 31 bản BGM Kevin MacLeod như `Sneaky Snitch`, `Five Armies`, `Monkeys Spinning Monkeys`, `Investigations`…) **BẮT BUỘC** copy đúng dòng ghi công tương ứng trong `library/audio/CREDITS.md` dán vào **Mô tả video YouTube** khi sử dụng.
+
+---
+
+## Gói 26 Model 3D Thật Poly Haven V10 (`code/v6_full_movie/assets_3d/` — CC0 1.0 Public Domain)
+
+*Tải tự động qua `code/tools/download_polyhaven_v10_pack.py` (100% CC0 Public Domain, dùng thương mại tự do, không bắt buộc ghi công nhưng lưu vết đầy đủ tại đây).*
+
+| Mã Asset (`assets_3d/`) | Vai trò trong phim V10 | Giấy phép | Nguồn Poly Haven |
+|---|---|---|---|
+| `cement_bag` | Khuôn bao cát điêu khắc 538v instanced toàn 6 Act | CC0 1.0 | https://polyhaven.com/a/cement_bag |
+| `compost_bag_02` | Bao tải điêu khắc 7.1k verts dự phòng | CC0 1.0 | https://polyhaven.com/a/compost_bag_02 |
+| `rollershutter_door` | Tấm tôn sóng công nghiệp thật (cô lập, lọc bỏ graffiti) cho chiến hào Act 6C | CC0 1.0 | https://polyhaven.com/a/rollershutter_door |
+| `modular_wooden_pier` | Bộ sàn ván & cọc gỗ mô-đun | CC0 1.0 | https://polyhaven.com/a/modular_wooden_pier |
+| `modular_fort_01` | Tháp đá pháo đài (`tower_round` cô lập) cho phế tích chân trời | CC0 1.0 | https://polyhaven.com/a/modular_fort_01 |
+| `modular_factory_facade` / `modular_urban_apartments_facade` | Bộ mặt tiền kiến trúc đô thị/nhà xưởng châu Âu | CC0 1.0 | https://polyhaven.com/a/modular_factory_facade |
+| `pine_roots` / `root_cluster_02` | Rễ cây thông & rễ ngầm thật cho mặt cắt đường hầm Act 6A | CC0 1.0 | https://polyhaven.com/a/pine_roots |
+| `dead_tree_trunk_02` / `dead_quiver_trunk` | Thân cây đổ & cây khô bị pháo phá hủy (Acts 1, 2, 3, 4, 5, 6) | CC0 1.0 | https://polyhaven.com/a/dead_tree_trunk_02 |
+| `tree_stump_01` / `tree_stump_02` | Gốc cây gãy thật trên chiến trường (Acts 1, 2, 3, 5, 6) | CC0 1.0 | https://polyhaven.com/a/tree_stump_01 |
+| `namaqualand_boulder_02` | Tảng đá địa chất thật (mặt cắt đất Act 4/6 & chiến trường) | CC0 1.0 | https://polyhaven.com/a/namaqualand_boulder_02 |
+| `concrete_road_barrier_02` | Chướng ngại bê tông ngoài No Man's Land Act 1 | CC0 1.0 | https://polyhaven.com/a/concrete_road_barrier_02 |
+| `old_military_crate` | Hòm gỗ quân sự WW1 cô lập (`_a`) toàn 6 Act | CC0 1.0 | https://polyhaven.com/a/old_military_crate |
+| `old_gas_mask` | Mặt nạ phòng độc WW1 thật (Acts 1, 2, 4, 5, 6) | CC0 1.0 | https://polyhaven.com/a/old_gas_mask |
+| `stick_grenade` | Lựu đạn chày Đức M1917 (`Stielhandgranate`) trong chiến hào | CC0 1.0 | https://polyhaven.com/a/stick_grenade |
+| `vintage_radio_transceiver` | Máy điện đài Morse 14 chi tiết trong hầm chỉ huy & đường hầm ngầm | CC0 1.0 | https://polyhaven.com/a/vintage_radio_transceiver |
+| `pot_enamel_01` / `wooden_bucket_01` | Nồi tráng men & xô gỗ trong chiến hào/hầm ngầm | CC0 1.0 | https://polyhaven.com/a/pot_enamel_01 |
+| `metal_jerrycan_green` | Can xăng/nước quân sự xanh (Acts 1, 2, 3, 4, 5, 6) | CC0 1.0 | https://polyhaven.com/a/metal_jerrycan_green |
+| `wooden_axe_02` / `handsaw_wood` / `chess_set` / `hanging_industrial_lamp` / `painted_wooden_shelves` | Bộ dụng cụ & nội thất bổ sung sẵn sàng dùng cho các video tiếp theo | CC0 1.0 | https://polyhaven.com/models |
+
+---
+
+## Gói 22 Model 3D Thật Poly Haven V11 (`code/v6_full_movie/assets_3d/` — CC0 1.0 Public Domain)
+
+*Tải tự động qua `code/tools/download_polyhaven_v11_pack.py` (100% CC0 Public Domain, dùng thương mại tự do, không bắt buộc ghi công — thay thế triệt để 100% khối vuông/trụ/nón/cầu dựng tay trên toàn bộ 6 Act).*
+
+| Mã Asset (`assets_3d/`) | Vai trò trong phim V11 | Giấy phép | Nguồn Poly Haven |
+|---|---|---|---|
+| `plunger` | Cây thông bồn cầu cao su đỏ + cán gỗ thật (Act 5A `f1012`) | CC0 1.0 | https://polyhaven.com/a/plunger |
+| `utility_box_01` / `utility_box_02` | Vỏ hộp tôn thép có đinh tán cho kính tiềm vọng (`f0765`, `f0805`) & vách tôn chiến hào | CC0 1.0 | https://polyhaven.com/a/utility_box_01 |
+| `concrete_road_barrier` | Khối bê tông vách chiến hào Đức (Act 1 P2 `f0215`) | CC0 1.0 | https://polyhaven.com/a/concrete_road_barrier |
+| `wooden_crate_01` / `wooden_crate_02` | Hòm đạn ô-liu (`f0215`), khoang tời khinh khí cầu (`f0060`) & rương đạn ngồi của Hero #5 (`f0476`) | CC0 1.0 | https://polyhaven.com/a/wooden_crate_01 |
+| `russian_food_cans_01` / `wine_bottles_01` | Hộp đồ ăn & chai thủy tinh thật trên kệ hầm ngầm (Act 4 P3 / 5B `f0895`) | CC0 1.0 | https://polyhaven.com/a/russian_food_cans_01 |
+| `medical_box` / `oil_tin` / `metal_toolbox` | Hộp y tế, can dầu, hộp dụng cụ trên kệ hầm chỉ huy | CC0 1.0 | https://polyhaven.com/a/medical_box |
+| `wooden_lantern_01` / `industrial_caged_sconce` | Đèn dầu gỗ (Acts 1–3) & đèn lồng công nghiệp gắn tường đường hầm ngầm (`f1695`) | CC0 1.0 | https://polyhaven.com/a/industrial_caged_sconce |
+| `namaqualand_cliff_01` / `stone_01` / `rock_face_01` | Gò đất địa chất cam-đất nung (`f1992`) & đá nhúng trong mặt cắt đất (Act 4/5/6) | CC0 1.0 | https://polyhaven.com/a/namaqualand_cliff_01 |
+| `large_castle_door` / `modular_chainlink_fence` / `modular_airduct_rectangular_01` / `wooden_stool_01` / `hatchet` / `coastal_cliff_01` / `coast_land_rocks_02` | Kho dự phòng kiến trúc & đạo cụ CC0 cục bộ | CC0 1.0 | https://polyhaven.com/models |
+
+---
+
+## Gói 29 Model 3D Cách Điệu Polyfork V11 WWI & Kiến Trúc Châu Âu (`code/v6_full_movie/assets_3d/pf_*` — `Polyfork License`)
+
+*Tải qua `code/tools/download_polyfork_v11_ww1.py` (giấy phép thương mại **Polyfork License** — được phép dùng trong video YouTube, không bắt buộc ghi công, giữ cục bộ trong thư mục gitignored và tuyệt đối không phát tán lại file `.glb` thô).*
+
+| Thư mục (`assets_3d/`) | File `.glb` gốc | Vai trò trong phim V11 | Giấy phép |
+|---|---|---|---|
+| `pf_barrage_balloon` | `barrage-balloon-2edc43.glb` | Khinh khí cầu trinh sát WWI (Acts 1, 4, 5E — cô lập `balloon`) | `Polyfork License` |
+| `pf_parish_church` / `pf_brick_church` / `pf_bell_tower` | `parish-church-543cf8.glb`, `brick-church-322885.glb`, `tiered-bell-tower-e1b706.glb` | Nhà thờ & tháp chuông Gothic châu Âu trên chân trời (Acts 1–6) | `Polyfork License` |
+| `pf_detached_house` / `pf_field_barn` / `pf_timber_barn` | `small-detached-house-36b4fa.glb`, `gabled-field-barn-cc6dd2.glb`, `timber-barn-90b3ce.glb` | Làng nông trại Bỉ/Pháp mái ngói chân trời (Acts 1, 4, 5, 6C) | `Polyfork License` |
+| `pf_ruined_nave` / `pf_ruined_gable` | `ruined-nave-wall-43d9a0.glb`, `ruined-gable-end-834895.glb` | Phế tích nhà thờ/làng bị pháo kích trên đường chân trời (Acts 1–6) | `Polyfork License` |
+| `pf_duckboard_walkway` / `pf_boardwalk_plank` / `pf_oak_plank_tile` / `pf_timber_pallet` | `duckboard-walkway-b523bc.glb`, `boardwalk-plank-tile-678e52.glb`, `oak-plank-floor-tile-70ee12.glb`, `timber-eur-pallet-a1f655.glb` | Sàn thanh gỗ chiến hào, bệ bắn, vách ván gỗ hầm & đường hầm (toàn 6 Act) | `Polyfork License` |
+| `pf_pier_stair` | `pier-access-stair-7369dc.glb` | Cầu thang gỗ góc trái sau chiến hào kính tiềm vọng (Act 4 P2 `f0765`) | `Polyfork License` |
+| `pf_wattle_fence` | `wattle-fence-run-703830.glb` | Vách phên liễu đan chiến hào Anh (Act 2 P1 `f0349`) | `Polyfork License` |
+| `pf_field_barricade` / `pf_barbed_fence` | `field-barricade-a646b9.glb`, `barbed-wire-fence-section-a01906.glb` | Rào gỗ chữ X (`chevaux-de-frise`) & hàng rào kẽm gai chiến trường | `Polyfork License` |
+| `pf_revetted_trench` / `pf_open_trench` / `pf_trench_plate` / `pf_sandbag_wall` / `pf_back_bracing` / `pf_timber_dugout` / `pf_concrete_pillbox` | Bộ mô-đun chiến hào WWI Polyfork (7 file `.glb`) | Hầm trú ẩn gỗ (`f1992`), tấm thép & mô-đun chiến hào WWI | `Polyfork License` |
+| `pf_deck_cannon` | `deck-cannon-17849e.glb` | Đại bác đồng mini 4 bánh (Act 2 P2 `f0476` — 6 lưới con tách riêng) | `Polyfork License` |
+| `pf_artillery_shell` | `artillery-shell-0870bc.glb` | Đạn pháo xanh trên giá & vỏ đạn đồng rơi quanh pháo (Act 2 P2 `f0414/f0476`) | `Polyfork License` |
+| `pf_commander_tent` / `pf_soldiers_tent` | `commander-s-tent-c8b8b5.glb`, `soldiers-tent-4bd5b9.glb` | Trại lều quân sự hậu phương (Act 5C `f1218`) | `Polyfork License` |
+| `pf_office_mug` | `office-mug-8afee0.glb` | Cốc cà phê tráng men cầm tay (`f0765`) & lọ mực/cốc bàn sa bàn (`f0895`) | `Polyfork License` |
+
+*(Lưu ý: Nếu chạy thêm `code/tools/fetch_sketchfab_ww1.py` với `SKETCHFAB_API_TOKEN` để tải 13 model WW1 CC-BY từ Sketchfab, script sẽ tự động nối dòng ghi công tác giả bắt buộc vào cuối file này.)*
+
+
+
+### Điện Biên Phủ / Tô Vĩnh Diện 3D Asset Pack (Polyfork & Poly Haven CC0)
+- `pf_aa_gun` (`anti-aircraft-gun-93cc80.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_banana_plant` (`banana-plant-978d7f.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_bamboo_grove` (`bamboo-grove-clump-7c747d.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_tropical_fern` (`tropical-fern-bush-c70147.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_tree_fern` (`tree-fern-78320e.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_fern_boulder` (`fern-covered-boulder-2e0375.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_c47_aircraft` (`twin-engine-piston-light-f417c7.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_wine_glass` (`stemmed-wine-glass-a4f002.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_wine_bottle` (`wine-bottle-75a822.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_flagpole` (`chilean-flag-on-a-8b9693.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_palm_tree` (`palm-tree-a307da.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_tall_pine` (`tall-pine-tree-ab4108.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_twisted_pine` (`twisted-pine-on-a-525dc7.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `pf_steel_helmet` (`steel-helmet-f5aa7d.glb`) — Polyfork Stylized 3D Library (commercial video license)
+- `island_tree_01` — Poly Haven CC0 (`https://polyhaven.com/a/island_tree_01`)
+- `island_tree_02` — Poly Haven CC0 (`https://polyhaven.com/a/island_tree_02`)
+- `fern_02` — Poly Haven CC0 (`https://polyhaven.com/a/fern_02`)
+- `shrub_01` — Poly Haven CC0 (`https://polyhaven.com/a/shrub_01`)
+- `shrub_02` — Poly Haven CC0 (`https://polyhaven.com/a/shrub_02`)
+- `tree_small_02` — Poly Haven CC0 (`https://polyhaven.com/a/tree_small_02`)

@@ -1,0 +1,35 @@
+{
+  "schema": "pvm_shots_v13",
+  "fps": 30,
+  "total_frames": 412,
+  "duration": 13.734,
+  "shots": [
+    {
+      "id": "b1",
+      "f_start": 0,
+      "f_end": 131,
+      "start_s": 0.0,
+      "end_s": 4.367,
+      "transition_out": "dissolve",
+      "transition_frames": 7
+    },
+    {
+      "id": "b2",
+      "f_start": 131,
+      "f_end": 313,
+      "start_s": 4.367,
+      "end_s": 10.433,
+      "transition_out": "dissolve",
+      "transition_frames": 7
+    },
+    {
+      "id": "b3",
+      "f_start": 313,
+      "f_end": 412,
+      "start_s": 10.433,
+      "end_s": 13.733,
+      "transition_out": "none",
+      "transition_frames": 0
+    }
+  ]
+}

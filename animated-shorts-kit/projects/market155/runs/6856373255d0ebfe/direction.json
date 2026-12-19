@@ -1,0 +1,84 @@
+[
+  {
+    "scene": "trail",
+    "frame": 0,
+    "line": "Một quả cam cho bạn.",
+    "decision": {
+      "intent": "establish",
+      "actor": null,
+      "object": null,
+      "focus": "all",
+      "shot": "wide",
+      "explicit_camera": true,
+      "mentioned": [],
+      "review": true
+    },
+    "backdrop": {
+      "kind": "village",
+      "layers": [
+        "terraces",
+        "houses",
+        "power line"
+      ],
+      "residents": {
+        "mai": {
+          "chore": "sweep",
+          "start": 0
+        },
+        "ba": {
+          "chore": "sort",
+          "start": 0
+        }
+      },
+      "pass_fruit": {
+        "pair": [
+          "ba",
+          "mai"
+        ],
+        "release": 39,
+        "catch": 56
+      }
+    },
+    "profile": null,
+    "contacts": [],
+    "actions": {
+      "mai": {
+        "pose": "idle",
+        "look": "mai",
+        "emotion": "neutral"
+      },
+      "ba": {
+        "pose": "idle",
+        "look": "ba",
+        "emotion": "neutral"
+      }
+    },
+    "camera": {
+      "pos": [
+        -0.41,
+        -2.62,
+        1.32
+      ],
+      "target": [
+        0.0,
+        3.82,
+        1.08
+      ],
+      "drift_pos": [
+        0.17,
+        -2.12,
+        1.15
+      ],
+      "drift_target": [
+        0.0,
+        3.82,
+        1.0
+      ],
+      "fov_deg": 42.0,
+      "roll_deg": 0.0,
+      "whip_frames": 0
+    },
+    "effects": [],
+    "sounds": []
+  }
+]

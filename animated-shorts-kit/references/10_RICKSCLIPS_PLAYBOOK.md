@@ -3,7 +3,7 @@
 > **Dữ liệu tại thời điểm khảo sát.** Checklist kiểm đếm ngày 12/12/2026 ghi **492.124.974 lượt xem cộng dồn** trên 152 video. Mốc 489,7 triệu là số ghi trước đó.
 > - **Giai đoạn cũ (#36–#152 — 117 clip cắt phim 6–31s, trước 07/10/2026):** Trung bình ~100K–300K views.
 > - **Giai đoạn hoạt hình 2D trong bối cảnh 3D cách điệu (#1–#35, từ 07/10 đến 07/12/2026).** Bản tổng hợp ngày 13/12 ghi 331.159.608 lượt xem cho nhóm này, trong đó 15/35 video vượt 10 triệu.
-> - Nghiên cứu tổng hợp từ đối chiếu trực tiếp toàn bộ 152 Shorts trên kênh (35 video animated từ 07/10–07/12/2026), phân tích chuyên sâu 15 video mẫu (10fps/30fps) cùng dữ liệu đo từ `reference/kit-reports/` và `ricks-clips-checker`.
+> - Nghiên cứu tổng hợp từ đối chiếu trực tiếp toàn bộ 152 Shorts trên kênh (35 video animated từ 07/10–07/12/2026), phân tích chuyên sâu 15 video mẫu (10fps/30fps) cùng dữ liệu đo từ `reference/mromidev-repo/references/reports/` và `ricks-clips-checker`.
 
 ---
 
@@ -72,10 +72,11 @@ Bảng kiểm đếm ghi 5 video trong nhóm 40–48 giây và 24 video trong nh
 ## 3. Tiêu chuẩn Đồ hoạ — THẾ GIỚI 3D LOW-POLY TOON VẼ TAY (CHỐT THỐNG NHẤT)
 
 > [!IMPORTANT]
-> **Chuẩn duy nhất cho mọi video mới (đồng bộ Three.js/Remotion & Blender EEVEE):** Đo từ `reference/kit-reports/` (`textures.md`, `outlines.md`, `lighting.md`, `grade.md`) và 15 video nghiên cứu sâu: Ricks Clips **KHÔNG dùng PBR ảnh chụp**. Mọi bề mặt là vài mảng màu phẳng vẽ tay + đường vẽ mảnh `3–5 px`, không grain, không normal/displacement. 74% cạnh hình học có viền mực `#0b0a0c` `~3 px`; nhân vật 2D KHÔNG bị viền thế giới đè. Ánh sáng chia 2–3 tông (bóng ấm ban ngày, bóng tím-xanh hoàng hôn), trời gradient 4 stop + mây 3 tông phẳng (bụng lavender).
-> - **Nhánh chính (Short dọc 9:16):** Three.js + Remotion (bối cảnh **3D low-poly cách điệu** + InkPass hậu kỳ `~3 px`).
-> - **Nhánh Blender EEVEE (cảnh đặc biệt như cắt lớp, bản đồ, vật thể nhìn xuyên):** dùng `code/blender/parts/toon_world.py` (`setup_ricks_toon_eevee`, `toonify_objects`, `toon_wood_mat`, `toon_ground_mat`, `add_flat_puddle`, `set_toon_sky`, `set_toon_tint`), tắt GTAO (`use_gtao = False`), canh độ dày viền Inverted-Hull theo khoảng cách máy quay để khớp `~3 px` của Three.js.
-> - **CẤM** cho video mới: texture PBR ảnh chụp 2K, HDRI ảnh, displacement, vũng nước phản chiếu ray-trace, sương thể tích Cycles. Nếu mượn model `.glb` CC0/Poly Haven chỉ dùng làm hình khối đơn giản rồi bắt buộc chạy `toonify_objects` (ép mảng màu phẳng, bỏ normal/bump ảnh chụp) để đồng bộ với thế giới low-poly. Nhánh PBR cũ chỉ lưu riêng sau cờ `--pbr` (legacy).
+> **Phạm vi áp dụng — Nhánh B (Three.js/Remotion & Blender EEVEE Cách điệu phẳng):** Tiêu chuẩn dưới đây dành cho **Nhánh B — dựng nhanh / sơ đồ / look 3D low-poly mảng phẳng** (đo từ `reference/mromidev-repo/references/reports/`). Trong nhánh này **KHÔNG dùng PBR ảnh chụp**; mọi bề mặt là mảng màu phẳng vẽ tay + đường vẽ mảnh `3–5 px`, không grain, không normal/displacement, 74% cạnh có viền mực `#0b0a0c` `~3 px`, trời gradient 4 stop + mây 3 tông phẳng (bụng lavender).
+> - **Khi nào chọn Nhánh A — Blender Cycles V8.4/V9 Hybrid-3D (`code/v6_full_movie/`):** Khi làm **video hero / điện ảnh / hành động phức tạp** cần ánh sáng thực (`Principled BSDF` + CC0 mid-poly + `SmartRicksCamera` + `P1..P6`), đọc `SKILL.md` và `reference/11_RICKS_MASTER_CRAFT_BIBLE.md` — quy tắc cấm PBR bên dưới **không** chặn Nhánh A.
+> - **Nhánh B chính (Short dọc 9:16 phẳng):** Three.js + Remotion (`code/src/`, bối cảnh 3D low-poly cách điệu + InkPass hậu kỳ `~3 px`), kết hợp 2 bộ skill `remotion-*` và `threejs-*`.
+> - **Nhánh Blender EEVEE phẳng (cảnh đặc biệt cắt lớp/bản đồ):** dùng `code/blender/parts/toon_world.py` (`setup_ricks_toon_eevee`, `toonify_objects`, `toon_wood_mat`, `toon_ground_mat`, `add_flat_puddle`, `set_toon_sky`, `set_toon_tint`), tắt GTAO (`use_gtao = False`), canh độ dày viền Inverted-Hull theo khoảng cách máy quay để khớp `~3 px` của Three.js.
+> - **CẤM trong Nhánh B (look phẳng):** texture PBR ảnh chụp 2K, HDRI ảnh, displacement, vũng nước ray-trace, sương thể tích Cycles (nếu mượn `.glb` CC0 vào Nhánh B phải chạy `toonify_objects`). Nhánh EEVEE PBR cũ lưu riêng sau cờ `--pbr` (legacy).
 
 1. **Kể chuyện bằng Cắt lớp 3D (Multi-Cutaway & Exploded View) & VFX Trực tiếp:**
    - Trong mỗi Short 60s nên có **1–2 cảnh Cắt lớp 3D** giải mã cơ chế (mặt cắt lòng đất, thân cây tách đôi *Exploded View*, bên trong bình/máy móc, mặt cắt khoang tàu).

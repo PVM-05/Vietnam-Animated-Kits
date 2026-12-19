@@ -1,0 +1,91 @@
+[
+  {
+    "scene": "trail",
+    "frame": 0,
+    "line": "Du khách bước về phía ngôi làng.",
+    "decision": {
+      "intent": "walk",
+      "actor": "linh",
+      "object": null,
+      "focus": "linh",
+      "shot": "track",
+      "explicit_camera": false,
+      "mentioned": [
+        "linh"
+      ],
+      "review": false
+    },
+    "backdrop": {
+      "kind": "village",
+      "layers": [
+        "terraces",
+        "houses",
+        "power line"
+      ]
+    },
+    "profile": "2a",
+    "contacts": [],
+    "actions": {
+      "linh": {
+        "pose": "walk",
+        "stride": 0.188,
+        "lift": 0.138,
+        "period": 0.92,
+        "emotion": "soft_smile",
+        "glance": {
+          "at": 0.51,
+          "degrees": 17
+        },
+        "look": "linh"
+      }
+    },
+    "camera": {
+      "pos": [
+        -2.020065423433627,
+        -3.0836582969251825,
+        1.3720562969047017
+      ],
+      "target": [
+        -0.42,
+        2.27,
+        0.8832
+      ],
+      "drift_pos": [
+        -0.5872308492891137,
+        -2.3792683851688143,
+        1.2902213220924608
+      ],
+      "drift_target": [
+        -0.42,
+        2.27,
+        0.8832
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 0
+    },
+    "effects": [],
+    "sounds": [
+      {
+        "frame": 17,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 26,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 36,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 45,
+        "sfx": "synth:step",
+        "volume_db": -24
+      }
+    ]
+  }
+]

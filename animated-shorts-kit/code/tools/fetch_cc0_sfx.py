@@ -131,21 +131,120 @@ def find_wikimedia_cc0(query: str, used_pages: set[str]):
     return None
 
 
-def find_sfx(query: str, used_pages: set[str], prefer_real: bool = True):
+LIBRARY_AUDIO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "library", "audio", "audio"))
+
+
+def find_local_kenney_cc0(query: str, used_pages: set[str]):
+    """Search bundled local Kenney & CC0 SFX packs in `library/audio/audio/` first (instant, 100% CC0!)."""
+    if not os.path.isdir(LIBRARY_AUDIO):
+        return None
+    tokens = [t.lower() for t in re.split(r"[\s+_\-]+", query) if len(t) >= 2]
+    if not tokens:
+        return None
+    best = None
+    best_score = 0
+    for root, _, files in os.walk(LIBRARY_AUDIO):
+        if os.path.basename(root).lower() == "music":
+            continue
+        rel_dir = os.path.relpath(root, LIBRARY_AUDIO).lower()
+        for fn in files:
+            if not re.search(r"\.(wav|ogg|mp3|flac)$", fn, re.I):
+                continue
+            full = os.path.join(root, fn)
+            if full in used_pages:
+                continue
+            hay = f"{rel_dir} {fn.lower()}"
+            score = sum(2 if tok in fn.lower() else (1 if tok in rel_dir else 0) for tok in tokens)
+            if score > best_score:
+                best_score = score
+                best = (full, rel_dir, fn)
+    if best and best_score >= max(2, len(tokens)):
+        full, rel_dir, fn = best
+        used_pages.add(full)
+        is_kenney = "kenney" in rel_dir
+        return {
+            "title": f"{rel_dir}/{fn}",
+            "author": "Kenney.nl (Local CC0 Pack)" if is_kenney else "PVM Local CC0 Audio Library",
+            "license": "CC0 1.0 (Public Domain)",
+            "page": "https://kenney.nl/assets" if is_kenney else "local://library/audio/audio",
+            "file_url": full,
+            "is_local": True,
+        }
+    return None
+
+
+def find_bigsoundbank_cc0(query: str, used_pages: set[str]):
+    """Search BigSoundBank.com for genuine real-world CC0 / Public Domain Foley recordings."""
+    q = urllib.parse.quote_plus(query.replace("+", " "))
+    search_url = f"https://bigsoundbank.com/search?q={q}"
+    try:
+        html = fetch_text(search_url)
+    except Exception:
+        return None
+    # Match detail pages like `/sound-0123-something.html`
+    pages = []
+    for m in re.findall(r'href="(/(?:detail-)?sound-\d+[^"]*\.html)"', html, re.I):
+        if m not in pages:
+            pages.append(m)
+    for rel in pages[:8]:
+        page_url = "https://bigsoundbank.com" + rel
+        if page_url in used_pages:
+            continue
+        id_m = re.search(r"(\d{4})", rel)
+        if not id_m:
+            continue
+        sid = id_m.group(1)
+        try:
+            phtml = fetch_text(page_url)
+        except Exception:
+            continue
+        title_m = re.search(r"<h1[^>]*>(.*?)</h1>", phtml, re.I | re.S)
+        title = re.sub(r"<[^>]+>", "", title_m.group(1)).strip() if title_m else f"BigSoundBank #{sid}"
+        # Prefer direct WAV or MP3 stream on BigSoundBank
+        file_url = f"https://bigsoundbank.com/UPLOAD/wav/{sid}.wav"
+        if f"/UPLOAD/mp3/{sid}.mp3" in phtml and f"/UPLOAD/wav/{sid}.wav" not in phtml:
+            file_url = f"https://bigsoundbank.com/UPLOAD/mp3/{sid}.mp3"
+        used_pages.add(page_url)
+        return {
+            "title": title[:80],
+            "author": "Joseph SARDIN / BigSoundBank",
+            "license": "CC0 1.0 (Public Domain)",
+            "page": page_url,
+            "file_url": file_url,
+        }
+    return None
+
+
+def find_sfx(query: str, used_pages: set[str], prefer_real: bool = True, allow_local: bool = True):
+    if allow_local:
+        loc = find_local_kenney_cc0(query, used_pages)
+        if loc:
+            return loc
     if prefer_real:
-        info = find_wikimedia_cc0(query, used_pages) or find_opengameart_cc0(query, used_pages)
-    else:
-        info = find_opengameart_cc0(query, used_pages) or find_wikimedia_cc0(query, used_pages)
-    return info
+        return (
+            find_bigsoundbank_cc0(query, used_pages)
+            or find_wikimedia_cc0(query, used_pages)
+            or find_opengameart_cc0(query, used_pages)
+        )
+    return (
+        find_opengameart_cc0(query, used_pages)
+        or find_bigsoundbank_cc0(query, used_pages)
+        or find_wikimedia_cc0(query, used_pages)
+    )
 
 
 def download_and_convert(name: str, info: dict, max_dur: float):
-    ext = os.path.splitext(urllib.parse.urlparse(info["file_url"]).path)[1] or ".wav"
-    tmp_path = os.path.join(BASE, f"_tmp_{name}{ext}")
     out_wav = os.path.join(BASE, f"{name}.wav")
-    req = urllib.request.Request(info["file_url"], headers=UA)
-    with urllib.request.urlopen(req, timeout=30) as r, open(tmp_path, "wb") as f:
-        f.write(r.read())
+    if info.get("is_local"):
+        src_path = info["file_url"]
+        cleanup = False
+    else:
+        ext = os.path.splitext(urllib.parse.urlparse(info["file_url"]).path)[1] or ".wav"
+        src_path = os.path.join(BASE, f"_tmp_{name}{ext}")
+        req = urllib.request.Request(info["file_url"], headers=UA)
+        with urllib.request.urlopen(req, timeout=30) as r, open(src_path, "wb") as f:
+            f.write(r.read())
+        cleanup = True
     fade_start = max(0.2, max_dur - 0.18)
     af = (
         f"silenceremove=start_periods=1:start_threshold=-45dB:detection=peak,"
@@ -155,7 +254,7 @@ def download_and_convert(name: str, info: dict, max_dur: float):
     )
     subprocess.run(
         [
-            "ffmpeg", "-y", "-i", tmp_path,
+            "ffmpeg", "-y", "-i", src_path,
             "-af", af,
             "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", out_wav,
         ],
@@ -163,7 +262,8 @@ def download_and_convert(name: str, info: dict, max_dur: float):
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    os.remove(tmp_path)
+    if cleanup and os.path.isfile(src_path):
+        os.remove(src_path)
     sz = os.path.getsize(out_wav) / 1024
     print(f"[OK] {name}.wav ({sz:.0f} KB) <- {info['title']} by {info['author']} [{info['license']}]")
 

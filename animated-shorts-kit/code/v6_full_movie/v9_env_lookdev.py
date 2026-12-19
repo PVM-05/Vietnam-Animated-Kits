@@ -62,14 +62,14 @@ def setup_v9_day_world(glossy_reflects_sky=True, env_strength=0.30, vivid_cobalt
             if 0.30 <= a_col[0] <= 0.46 and 0.55 <= a_col[2] <= 0.72 and b_col[0] > 0.90:
                 nd.inputs["A"].default_value = (0.34, 0.36, 0.54, 1.0) if vivid_cobalt else (0.30, 0.31, 0.46, 1.0)
                 nd.inputs["B"].default_value = (0.98, 0.975, 0.99, 1.0) if vivid_cobalt else (0.96, 0.955, 0.975, 1.0)
-        # Crisp cloud islands (`vivid_cobalt`: ~45% sculpted clouds showing generous royal-blue sky!)
-        elif nd.type == 'MAP_RANGE' and abs(nd.inputs["From Min"].default_value - 0.415) < 0.02:
+        # Preserve crisp V9.12b windswept cel cumulus silhouette (`0.468..0.512`, open royal-cobalt sky windows!)
+        elif nd.type == 'MAP_RANGE' and abs(nd.inputs["From Min"].default_value - 0.468) < 0.04:
             if vivid_cobalt:
-                nd.inputs["From Min"].default_value = 0.420
-                nd.inputs["From Max"].default_value = 0.488
+                nd.inputs["From Min"].default_value = 0.474
+                nd.inputs["From Max"].default_value = 0.518
             else:
-                nd.inputs["From Min"].default_value = 0.375
-                nd.inputs["From Max"].default_value = 0.465
+                nd.inputs["From Min"].default_value = 0.462
+                nd.inputs["From Max"].default_value = 0.506
         elif nd.type == 'BACKGROUND' and abs(nd.inputs["Strength"].default_value - 0.28) < 0.06:
             nd.inputs["Strength"].default_value = env_strength
     return w
@@ -80,7 +80,8 @@ def setup_v9_day_world(glossy_reflects_sky=True, env_strength=0.30, vivid_cobalt
 def make_v9_wet_clay_puddle_mat(name="V9_WetClayPuddle", puddle_z=-0.125,
                                 dry_col=(0.24, 0.108, 0.074), wet_col=(0.072, 0.044, 0.050),
                                 water_col=(0.038, 0.054, 0.088),
-                                haze_col=(0.68, 0.70, 0.80), haze_start=12.0, haze_end=56.0, haze_amt=0.40):
+                                haze_col=(0.68, 0.70, 0.80), haze_start=12.0, haze_end=56.0, haze_amt=0.40,
+                                water_rough=0.025, coat_weight=0.90, coat_rough=0.032):
     """Unified Height-Blended Clay-to-Puddle Shader (ZERO hard polygon water seams & ZERO chrome flat floor!):
     - Below `puddle_z`: Mirror-smooth rainwater puddle (`Roughness=0.032, Coat=0.88`) reflecting painterly sky!
     - Narrow damp rim (`puddle_z .. puddle_z+0.062m`): Darker damp clay transition (`Roughness 0.24->0.64`)!
@@ -95,62 +96,83 @@ def make_v9_wet_clay_puddle_mat(name="V9_WetClayPuddle", puddle_z=-0.125,
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geom.outputs["Position"], sep.inputs["Vector"])
 
-    # Macro organic irregularity breaking up exact Z contour so puddle edges feel organic!
+    # Macro organic irregularity breaking up exact Z contour into fractal jagged WWI crater shorelines (ZERO oval blue eggs!)
     n_macro = nt.nodes.new("ShaderNodeTexNoise")
-    n_macro.inputs["Scale"].default_value = 0.38; n_macro.inputs["Detail"].default_value = 4.0
-    n_macro.inputs["Roughness"].default_value = 0.52
+    n_macro.inputs["Scale"].default_value = 0.34; n_macro.inputs["Detail"].default_value = 5.5
+    n_macro.inputs["Roughness"].default_value = 0.62; n_macro.inputs["Distortion"].default_value = 0.35
     nt.links.new(geom.outputs["Position"], n_macro.inputs["Vector"])
 
-    # Micro sculpted clay undulations (silky clay look — NO sandy firefly noise!)
+    # Secondary ragged shoreline breakup + subtle sculpted clay relief (ZERO concentric rings!)
     n_clay = nt.nodes.new("ShaderNodeTexNoise")
-    n_clay.inputs["Scale"].default_value = 2.4; n_clay.inputs["Detail"].default_value = 3.0
-    n_clay.inputs["Roughness"].default_value = 0.45
+    n_clay.inputs["Scale"].default_value = 1.45; n_clay.inputs["Detail"].default_value = 5.5
+    n_clay.inputs["Roughness"].default_value = 0.64
     nt.links.new(geom.outputs["Position"], n_clay.inputs["Vector"])
 
-    # Multi-scale organic edge perturbation: Z + (n_macro - 0.5) * 0.055 + (n_clay - 0.5) * 0.018
+    # Multi-scale fractal shoreline perturbation (`0.135` macro + `0.052` ragged micro -> irregular broken puddles!)
     sub_n = nt.nodes.new("ShaderNodeMath"); sub_n.operation = 'SUBTRACT'; sub_n.inputs[1].default_value = 0.5
     nt.links.new(n_macro.outputs["Fac"], sub_n.inputs[0])
-    mul_n = nt.nodes.new("ShaderNodeMath"); mul_n.operation = 'MULTIPLY'; mul_n.inputs[1].default_value = 0.055
+    mul_n = nt.nodes.new("ShaderNodeMath"); mul_n.operation = 'MULTIPLY'; mul_n.inputs[1].default_value = 0.135
     nt.links.new(sub_n.outputs["Value"], mul_n.inputs[0])
     sub_c = nt.nodes.new("ShaderNodeMath"); sub_c.operation = 'SUBTRACT'; sub_c.inputs[1].default_value = 0.5
     nt.links.new(n_clay.outputs["Fac"], sub_c.inputs[0])
-    mul_c = nt.nodes.new("ShaderNodeMath"); mul_c.operation = 'MULTIPLY'; mul_c.inputs[1].default_value = 0.018
+    mul_c = nt.nodes.new("ShaderNodeMath"); mul_c.operation = 'MULTIPLY'; mul_c.inputs[1].default_value = 0.052
     nt.links.new(sub_c.outputs["Value"], mul_c.inputs[0])
     z_p0 = nt.nodes.new("ShaderNodeMath"); z_p0.operation = 'ADD'
     nt.links.new(sep.outputs["Z"], z_p0.inputs[0]); nt.links.new(mul_n.outputs["Value"], z_p0.inputs[1])
     z_pert = nt.nodes.new("ShaderNodeMath"); z_pert.operation = 'ADD'
     nt.links.new(z_p0.outputs["Value"], z_pert.inputs[0]); nt.links.new(mul_c.outputs["Value"], z_pert.inputs[1])
 
-    # Mask 1: Organic Rainwater Puddle Factor (soft irregular mud-to-water blend over 4.2cm — ZERO hard circular decals!)
+    # Mask 1: Organic Jagged Rainwater Puddle Factor (crisp mirror pools breaking organically across mud!)
     wat_mr = nt.nodes.new("ShaderNodeMapRange"); wat_mr.interpolation_type = 'SMOOTHSTEP'
-    wat_mr.inputs["From Min"].default_value = puddle_z - 0.008
-    wat_mr.inputs["From Max"].default_value = puddle_z + 0.036
+    wat_mr.inputs["From Min"].default_value = puddle_z - 0.004
+    wat_mr.inputs["From Max"].default_value = puddle_z + 0.024
     wat_mr.inputs["To Min"].default_value = 1.0; wat_mr.inputs["To Max"].default_value = 0.0; wat_mr.clamp = True
     nt.links.new(z_pert.outputs["Value"], wat_mr.inputs["Value"])
 
-    # Mask 2: Rich Damp Dark-Chocolate Mud Rim (13.5cm around rainwater pools!)
+    # Mask 2: Rich Damp Dark-Chocolate Mud Rim (18cm around rainwater pools!)
     wet_mr = nt.nodes.new("ShaderNodeMapRange"); wet_mr.interpolation_type = 'SMOOTHSTEP'
-    wet_mr.inputs["From Min"].default_value = puddle_z + 0.006
-    wet_mr.inputs["From Max"].default_value = puddle_z + 0.138
-    wet_mr.inputs["To Min"].default_value = 1.0; wet_mr.inputs["To Max"].default_value = 0.0; wet_mr.clamp = True
+    wet_mr.inputs["From Min"].default_value = puddle_z + 0.004
+    wet_mr.inputs["From Max"].default_value = puddle_z + 0.185
+    wet_mr.inputs["To Min"].default_value = 1.0; wat_mr.clamp = True
+    wet_mr.inputs["To Max"].default_value = 0.0; wet_mr.clamp = True
     nt.links.new(z_pert.outputs["Value"], wet_mr.inputs["Value"])
 
-    # Base clay variation (terracotta ridges vs darker wet-earth patches)
+    # V9.12b Organic Damp Mud Mottling & Subtle Directional Wheel-Streak Relief (ZERO concentric target bullseye RINGS!)
+    mp_strk = nt.nodes.new("ShaderNodeMapping")
+    mp_strk.inputs["Scale"].default_value = (0.28, 0.72, 0.40)
+    nt.links.new(geom.outputs["Position"], mp_strk.inputs["Vector"])
+    n_mottle = nt.nodes.new("ShaderNodeTexNoise")
+    n_mottle.inputs["Scale"].default_value = 0.85; n_mottle.inputs["Detail"].default_value = 4.5
+    n_mottle.inputs["Roughness"].default_value = 0.56; n_mottle.inputs["Distortion"].default_value = 0.45
+    nt.links.new(mp_strk.outputs["Vector"], n_mottle.inputs["Vector"])
+    rut_rmp = nt.nodes.new("ShaderNodeMapRange"); rut_rmp.interpolation_type = 'SMOOTHSTEP'
+    rut_rmp.inputs["From Min"].default_value = 0.42; rut_rmp.inputs["From Max"].default_value = 0.72
+    rut_rmp.inputs["To Min"].default_value = 0.0; rut_rmp.inputs["To Max"].default_value = 1.0; rut_rmp.clamp = True
+    nt.links.new(n_mottle.outputs["Fac"], rut_rmp.inputs["Value"])
+
+    # Base clay variation + rich damp dark-soil patches
     clay_mix = nt.nodes.new("ShaderNodeMix"); clay_mix.data_type = 'RGBA'
-    clay_mix.inputs["A"].default_value = (dry_col[0] * 0.64, dry_col[1] * 0.64, dry_col[2] * 0.74, 1.0)
+    clay_mix.inputs["A"].default_value = (dry_col[0] * 0.50, dry_col[1] * 0.48, dry_col[2] * 0.54, 1.0)
     clay_mix.inputs["B"].default_value = (*dry_col, 1.0)
     nt.links.new(n_macro.outputs["Fac"], clay_mix.inputs["Factor"])
 
-    # Blend dry clay -> saturated dark wet rim -> dark muddy-brown rainwater base (never bright neon blue paint!)
+    rut_col = nt.nodes.new("ShaderNodeMix"); rut_col.data_type = 'RGBA'
+    rut_fac = nt.nodes.new("ShaderNodeMath"); rut_fac.operation = 'MULTIPLY'; rut_fac.inputs[1].default_value = 0.36
+    nt.links.new(rut_rmp.outputs["Result"], rut_fac.inputs[0])
+    nt.links.new(rut_fac.outputs["Value"], rut_col.inputs["Factor"])
+    nt.links.new(clay_mix.outputs["Result"], rut_col.inputs["A"])
+    rut_col.inputs["B"].default_value = (wet_col[0] * 0.85, wet_col[1] * 0.82, wet_col[2] * 0.88, 1.0)
+
+    # Blend dry clay -> saturated dark wet rim -> deep dark sky-mirroring rainwater pool!
     c_wet = nt.nodes.new("ShaderNodeMix"); c_wet.data_type = 'RGBA'
     nt.links.new(wet_mr.outputs["Result"], c_wet.inputs["Factor"])
-    nt.links.new(clay_mix.outputs["Result"], c_wet.inputs["A"])
+    nt.links.new(rut_col.outputs["Result"], c_wet.inputs["A"])
     c_wet.inputs["B"].default_value = (*wet_col, 1.0)
 
     mud_wat_col = (
-        water_col[0] * 0.45 + wet_col[0] * 0.55,
-        water_col[1] * 0.42 + wet_col[1] * 0.55,
-        water_col[2] * 0.40 + wet_col[2] * 0.55,
+        water_col[0] * 0.35 + wet_col[0] * 0.35,
+        water_col[1] * 0.35 + wet_col[1] * 0.35,
+        water_col[2] * 0.42 + wet_col[2] * 0.35,
         1.0,
     )
     c_wat = nt.nodes.new("ShaderNodeMix"); c_wat.data_type = 'RGBA'
@@ -158,7 +180,7 @@ def make_v9_wet_clay_puddle_mat(name="V9_WetClayPuddle", puddle_z=-0.125,
     nt.links.new(c_wet.outputs["Result"], c_wat.inputs["A"])
     c_wat.inputs["B"].default_value = mud_wat_col
 
-    # Distance atmospheric perspective haze (keeps far horizon soft violet-blue!)
+    # Distance atmospheric perspective haze (kept off close puddles so sky mirror pops cleanly!)
     cam_d = nt.nodes.new("ShaderNodeCameraData")
     hz_mr = nt.nodes.new("ShaderNodeMapRange"); hz_mr.interpolation_type = 'SMOOTHSTEP'
     hz_mr.inputs["From Min"].default_value = haze_start; hz_mr.inputs["From Max"].default_value = haze_end
@@ -171,54 +193,44 @@ def make_v9_wet_clay_puddle_mat(name="V9_WetClayPuddle", puddle_z=-0.125,
     c_fin.inputs["B"].default_value = (*haze_col, 1.0)
     nt.links.new(c_fin.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Smooth continuous Roughness: 0.68 (velvety matte terracotta clay) -> 0.28 (damp rim) -> 0.068 (organic muddy rainwater!)
+    # Smooth continuous Roughness: 0.62 (velvety matte clay) -> 0.24 (damp rim/ruts) -> 0.025 (crisp sky-mirroring puddles!)
     r_wet = nt.nodes.new("ShaderNodeMapRange")
     r_wet.inputs["From Min"].default_value = 0.0; r_wet.inputs["From Max"].default_value = 1.0
-    r_wet.inputs["To Min"].default_value = 0.68; r_wet.inputs["To Max"].default_value = 0.28; r_wet.clamp = True
+    r_wet.inputs["To Min"].default_value = 0.62; r_wet.inputs["To Max"].default_value = 0.24; r_wet.clamp = True
     nt.links.new(wet_mr.outputs["Result"], r_wet.inputs["Value"])
 
     r_fin = nt.nodes.new("ShaderNodeMix"); r_fin.data_type = 'FLOAT'
     nt.links.new(wat_mr.outputs["Result"], r_fin.inputs["Factor"])
     nt.links.new(r_wet.outputs["Result"], r_fin.inputs["A"])
-    r_fin.inputs["B"].default_value = 0.068
+    r_fin.inputs["B"].default_value = water_rough
     nt.links.new(r_fin.outputs["Result"], bsdf.inputs["Roughness"])
 
     if "Specular IOR Level" in bsdf.inputs:
         sp_rim = nt.nodes.new("ShaderNodeMix"); sp_rim.data_type = 'FLOAT'
         nt.links.new(wet_mr.outputs["Result"], sp_rim.inputs["Factor"])
-        sp_rim.inputs["A"].default_value = 0.20; sp_rim.inputs["B"].default_value = 0.42
+        sp_rim.inputs["A"].default_value = 0.24; sp_rim.inputs["B"].default_value = 0.50
         sp_fin = nt.nodes.new("ShaderNodeMix"); sp_fin.data_type = 'FLOAT'
         nt.links.new(wat_mr.outputs["Result"], sp_fin.inputs["Factor"])
         nt.links.new(sp_rim.outputs["Result"], sp_fin.inputs["A"])
-        sp_fin.inputs["B"].default_value = 0.62
+        sp_fin.inputs["B"].default_value = 0.82
         nt.links.new(sp_fin.outputs["Result"], bsdf.inputs["Specular IOR Level"])
     if "Coat Weight" in bsdf.inputs:
-        # Realistic muddy rainwater clearcoat (soft sky gleam without turning into neon blue chrome!)
-        coat_mul = nt.nodes.new("ShaderNodeMath"); coat_mul.operation = 'MULTIPLY'; coat_mul.inputs[1].default_value = 0.58
+        # Crisp Ricks Clips sky-mirroring puddle sheen!
+        coat_mul = nt.nodes.new("ShaderNodeMath"); coat_mul.operation = 'MULTIPLY'; coat_mul.inputs[1].default_value = coat_weight
         nt.links.new(wat_mr.outputs["Result"], coat_mul.inputs[0])
         nt.links.new(coat_mul.outputs["Value"], bsdf.inputs["Coat Weight"])
-        bsdf.inputs["Coat Roughness"].default_value = 0.075
+        bsdf.inputs["Coat Roughness"].default_value = coat_rough
 
-    # 3-Scale Tactile Battlefield Mud & Gravel Micro-Relief (pebbles + fine dirt grain; flattens cleanly inside puddles!)
-    n_gravel = nt.nodes.new("ShaderNodeTexVoronoi"); n_gravel.inputs["Scale"].default_value = 18.0
-    nt.links.new(geom.outputs["Position"], n_gravel.inputs["Vector"])
-    n_grain = nt.nodes.new("ShaderNodeTexNoise")
-    n_grain.inputs["Scale"].default_value = 46.0; n_grain.inputs["Detail"].default_value = 10.0; n_grain.inputs["Roughness"].default_value = 0.72
-    nt.links.new(geom.outputs["Position"], n_grain.inputs["Vector"])
-
-    # Combine macro clay undulation + Voronoi pebbles + fine soil grain into rich bump & subtle pebble color mottling!
-    h_mix1 = nt.nodes.new("ShaderNodeMath"); h_mix1.operation = 'MULTIPLY_ADD'; h_mix1.inputs[1].default_value = 0.45
-    nt.links.new(n_gravel.outputs["Distance"], h_mix1.inputs[0]); nt.links.new(n_clay.outputs["Fac"], h_mix1.inputs[2])
-    h_mix2 = nt.nodes.new("ShaderNodeMath"); h_mix2.operation = 'MULTIPLY_ADD'; h_mix2.inputs[1].default_value = 0.35
-    nt.links.new(n_grain.outputs["Fac"], h_mix2.inputs[0]); nt.links.new(h_mix1.outputs["Value"], h_mix2.inputs[2])
-
+    # V9.12b Silky Sculpted Clay + Organic Mottled Mud Relief (flattens completely inside rainwater mirrors!)
     inv_wat = nt.nodes.new("ShaderNodeMath"); inv_wat.operation = 'SUBTRACT'; inv_wat.inputs[0].default_value = 1.0
     nt.links.new(wat_mr.outputs["Result"], inv_wat.inputs[1])
-    bmp_str = nt.nodes.new("ShaderNodeMath"); bmp_str.operation = 'MULTIPLY'; bmp_str.inputs[1].default_value = 0.36
+    h_comb = nt.nodes.new("ShaderNodeMath"); h_comb.operation = 'MULTIPLY_ADD'; h_comb.inputs[1].default_value = -0.24
+    nt.links.new(rut_rmp.outputs["Result"], h_comb.inputs[0]); nt.links.new(n_clay.outputs["Fac"], h_comb.inputs[2])
+    bmp_str = nt.nodes.new("ShaderNodeMath"); bmp_str.operation = 'MULTIPLY'; bmp_str.inputs[1].default_value = 0.22
     nt.links.new(inv_wat.outputs["Value"], bmp_str.inputs[0])
-    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Distance"].default_value = 0.035
+    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Distance"].default_value = 0.032
     nt.links.new(bmp_str.outputs["Value"], bmp.inputs["Strength"])
-    nt.links.new(h_mix2.outputs["Value"], bmp.inputs["Height"])
+    nt.links.new(h_comb.outputs["Value"], bmp.inputs["Height"])
     nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
 
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
@@ -240,33 +252,37 @@ def make_v9_crisp_bark_mat(name="V9_CrispBark", ridge_col=(0.66, 0.51, 0.31),
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (26.0, 26.0, 2.8)   # Crisp fine vertical bark grain striations!
+    mp.inputs["Scale"].default_value = (9.5, 9.5, 1.1)     # V9.12 Clean bold graphic Ricks Clips wood flutes (ZERO fuzzy static!)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
 
-    # Sharp vertical fibrous bark ridges
+    # Clean painterly vertical bark grain (Detail=3.5 -> smooth illustrated ridges!)
     n_fib = nt.nodes.new("ShaderNodeTexNoise")
-    n_fib.inputs["Scale"].default_value = 3.2; n_fib.inputs["Detail"].default_value = 12.0
-    n_fib.inputs["Roughness"].default_value = 0.76; n_fib.inputs["Distortion"].default_value = 0.32
+    n_fib.inputs["Scale"].default_value = 2.6; n_fib.inputs["Detail"].default_value = 3.5
+    n_fib.inputs["Roughness"].default_value = 0.48; n_fib.inputs["Distortion"].default_value = 0.42
     nt.links.new(mp.outputs["Vector"], n_fib.inputs["Vector"])
 
-    # Real Cycles Ambient Occlusion darkening deep geometric flutes sharply!
+    # Real Cycles Ambient Occlusion + Pointiness carving crisp graphic ink crevices into 3D flutes (`samples=2` fast!)
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
-    ao.samples = 8
+    ao.samples = 2
     ao.inputs["Distance"].default_value = 0.30
 
-    # Crisp contrast curve on AO (pushes flute bottoms to deep ink shadow!)
     ao_rmp = nt.nodes.new("ShaderNodeMapRange"); ao_rmp.interpolation_type = 'SMOOTHSTEP'
-    ao_rmp.inputs["From Min"].default_value = 0.38; ao_rmp.inputs["From Max"].default_value = 0.88; ao_rmp.clamp = True
+    ao_rmp.inputs["From Min"].default_value = 0.36; ao_rmp.inputs["From Max"].default_value = 0.84; ao_rmp.clamp = True
     nt.links.new(ao.outputs["AO"], ao_rmp.inputs["Value"])
 
-    # Combine AO * stretched fiber value -> dramatic striped ridge-vs-crevice mask
+    geom_b = nt.nodes.new("ShaderNodeNewGeometry")
+    pt_rmp = nt.nodes.new("ShaderNodeMapRange"); pt_rmp.interpolation_type = 'SMOOTHSTEP'
+    pt_rmp.inputs["From Min"].default_value = 0.478; pt_rmp.inputs["From Max"].default_value = 0.522; pt_rmp.clamp = True
+    nt.links.new(geom_b.outputs["Pointiness"], pt_rmp.inputs["Value"])
+
     fib_rmp = nt.nodes.new("ShaderNodeMapRange"); fib_rmp.interpolation_type = 'SMOOTHSTEP'
-    fib_rmp.inputs["From Min"].default_value = 0.30; fib_rmp.inputs["From Max"].default_value = 0.70; fib_rmp.clamp = True
+    fib_rmp.inputs["From Min"].default_value = 0.28; fib_rmp.inputs["From Max"].default_value = 0.66; fib_rmp.clamp = True
     nt.links.new(n_fib.outputs["Fac"], fib_rmp.inputs["Value"])
 
+    c0 = nt.nodes.new("ShaderNodeMath"); c0.operation = 'MULTIPLY'
+    nt.links.new(ao_rmp.outputs["Result"], c0.inputs[0]); nt.links.new(pt_rmp.outputs["Result"], c0.inputs[1])
     comb = nt.nodes.new("ShaderNodeMath"); comb.operation = 'MULTIPLY'
-    nt.links.new(ao_rmp.outputs["Result"], comb.inputs[0])
-    nt.links.new(fib_rmp.outputs["Result"], comb.inputs[1])
+    nt.links.new(c0.outputs["Value"], comb.inputs[0]); nt.links.new(fib_rmp.outputs["Result"], comb.inputs[1])
 
     col_mix = nt.nodes.new("ShaderNodeMix"); col_mix.data_type = 'RGBA'
     col_mix.inputs["A"].default_value = (*crevice_col, 1.0)
@@ -285,12 +301,12 @@ def make_v9_crisp_bark_mat(name="V9_CrispBark", ridge_col=(0.66, 0.51, 0.31),
     c_fin.inputs["B"].default_value = (*haze_col, 1.0)
 
     nt.links.new(c_fin.outputs["Result"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.84
+    bsdf.inputs["Roughness"].default_value = 0.80
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.14
+        bsdf.inputs["Specular IOR Level"].default_value = 0.16
 
     bmp = nt.nodes.new("ShaderNodeBump")
-    bmp.inputs["Strength"].default_value = 0.64; bmp.inputs["Distance"].default_value = 0.032
+    bmp.inputs["Strength"].default_value = 0.26; bmp.inputs["Distance"].default_value = 0.020
     nt.links.new(n_fib.outputs["Fac"], bmp.inputs["Height"])
     nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
 
@@ -320,8 +336,9 @@ def add_v9_shadow_gobo(name, loc, scale, rot_deg=(0, 0, 0)):
 
 def make_v9_distant_war_skyline(name="V9_WarSkyline", y_dist=48.0, z_base=0.05,
                                 haze_col=(0.66, 0.69, 0.80), seed=1916, x_range=(-26.0, 26.0)):
-    """Authentic LOW dark war-torn European skyline matching `act1_chop_f0008.png` & `act1_blimp_f0062.png`:
-    compact dark silhouettes hugging the horizon line (ZERO pale giant skyscraper towers!)."""
+    """V11 100% Real-GLB Low War-Torn European Horizon Skyline (`pf_ruined_gable`, `pf_ruined_nave`,
+    `pf_timber_barn`, `pf_bell_tower`, `pf_brick_church` — ZERO grey cube/cone horizon blocks!)."""
+    import v10_real3d_kit as v10
     rng = random.Random(seed)
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
@@ -332,33 +349,36 @@ def make_v9_distant_war_skyline(name="V9_WarSkyline", y_dist=48.0, z_base=0.05,
     spire_m = v6.make_hazed_matte(f"{name}_Spire", (0.12, 0.10, 0.13), rough=0.90,
                                   haze_col=haze_col, start_m=24.0, end_m=95.0, haze_amt=0.32)
 
-    # Compact low jagged bombed-out village silhouette blocks hugging the horizon (`h = 0.55..1.45m`)
+    # Low bombed-out European village ruin silhouettes hugging the horizon (`h = 1.1..2.1m`)
+    ruin_pool = ["pf_ruined_gable", "pf_ruined_nave", "pf_timber_barn"]
     x = x_range[0]
+    idx = 0
     while x <= x_range[1]:
-        bx = x + rng.uniform(-0.35, 0.35)
-        by = rng.uniform(-2.0, 2.0)
-        bw = rng.uniform(1.1, 2.3)
-        bh = rng.uniform(0.55, 1.45)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(bx, by, bh * 0.5))
-        b = bpy.context.active_object; b.parent = root; b.scale = (bw, rng.uniform(0.8, 1.4), bh)
-        b.data.materials.append(ruin_m)
-        x += 1.75
+        bx = x + rng.uniform(-0.45, 0.45)
+        by = rng.uniform(-2.2, 2.2)
+        bh = rng.uniform(1.05, 1.95)
+        aid = ruin_pool[idx % len(ruin_pool)]
+        v10.spawn_v11_glb_instance(
+            aid, f"{name}_Ruin_{idx}", loc=(bx, by, 0.0),
+            rot_deg=(0, 0, rng.uniform(-35, 35)), target_height=bh,
+            parent=root, override_mat=ruin_m,
+        )
+        x += 3.1
+        idx += 1
 
-    # Subtle distant church spires & factory chimneys (`h = 2.0..2.9m` — stays strictly low on horizon!)
-    for sx, sh, is_spire in [(-15.5, 2.7, True), (-11.8, 2.3, False), (4.2, 2.6, True),
-                             (8.2, 2.9, True), (12.0, 2.2, False), (16.2, 2.4, False)]:
+    # Distant church bell towers & ruined church spires hugging the horizon (`h = 2.6..3.6m`)
+    for si, (sx, sh, aid_s) in enumerate([
+        (-15.5, 3.2, "pf_bell_tower"), (-10.8, 2.7, "pf_ruined_gable"),
+        (  4.2, 3.1, "pf_bell_tower"), (  8.6, 3.6, "pf_brick_church"),
+        ( 14.5, 2.8, "pf_ruined_nave"),
+    ]):
         if not (x_range[0] <= sx <= x_range[1]):
             continue
-        if is_spire:
-            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx, 0.5, sh * 0.28))
-            tw = bpy.context.active_object; tw.parent = root; tw.scale = (0.75, 0.75, sh * 0.56)
-            tw.data.materials.append(spire_m)
-            bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.45, radius2=0.04, depth=sh * 0.50,
-                                            location=(sx, 0.5, sh * 0.56 + sh * 0.25))
-            sp = bpy.context.active_object; sp.parent = root; sp.data.materials.append(spire_m)
-        else:
-            bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.16, depth=sh, location=(sx, 0.0, sh * 0.5))
-            ch = bpy.context.active_object; ch.parent = root; ch.data.materials.append(ruin_m)
+        v10.spawn_v11_glb_instance(
+            aid_s, f"{name}_Spire_{si}", loc=(sx, 0.6, 0.0),
+            rot_deg=(0, 0, rng.uniform(-25, 25)), target_height=sh,
+            parent=root, override_mat=spire_m,
+        )
     return root
 
 
@@ -489,8 +509,12 @@ def make_v9_diagonal_smoke_plume(name, loc, length=9.0, radius=1.35, tilt_deg=36
 # ==================== 6. BLIMP LOOK-DEV ENHANCEMENT & MULTI-ROW WIRE FIELD ====================
 
 def upgrade_v9_blimp_look(blimp_root):
-    """Deepen blimp tan-ochre hull richness + add visible dark side rigging cleats matching `act1_blimp_f0062.png`!"""
-    for o in blimp_root.children:
+    """Deepen real `pf_barrage_balloon` `.glb` tan-ochre hull richness cleanly (ZERO floating cube cleats!)."""
+    def _walk(o):
+        out_l = [o]
+        for c in o.children: out_l.extend(_walk(c))
+        return out_l
+    for o in _walk(blimp_root):
         if o.type == 'MESH' and o.data.materials:
             m = o.data.materials[0]
             if m and m.use_nodes and "TanHull" in m.name:
@@ -498,20 +522,7 @@ def upgrade_v9_blimp_look(blimp_root):
                     if nd.type == 'BSDF_PRINCIPLED':
                         nd.inputs["Roughness"].default_value = 0.52
                     elif nd.type == 'MIX' and nd.data_type == 'RGBA':
-                        nd.inputs["A"].default_value = (0.46, 0.26, 0.09, 1.0)  # Deep rich caramel-ochre matching REF!
-    # Add crisp dark horizontal belly cleat band + 14 side rigging cleat tabs!
-    cleat_m = v6.a.make_matte_mat("V9_BlimpCleat", (0.14, 0.09, 0.05), (0.05, 0.03, 0.02), rough=0.65)
-    for side in (-1.0, 1.0):
-        for ci in range(11):
-            u = ci / 10.0
-            x = -3.4 + u * 6.8
-            r_lat = math.sqrt(max(0.05, 1.0 - (x / 4.95) ** 2))
-            y = side * r_lat * 1.84
-            z = -r_lat * 0.72
-            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, z))
-            cl = bpy.context.active_object; cl.parent = blimp_root
-            cl.scale = (0.14, 0.12, 0.16); cl.rotation_euler = Euler((0.0, 0.0, side * 0.25), 'XYZ')
-            cl.data.materials.append(cleat_m)
+                        nd.inputs["A"].default_value = (0.48, 0.28, 0.11, 1.0)
 
 
 def make_v9_dense_wire_field(name, y_rows, x_range=(-14.0, 18.0), base_z=2.02,
@@ -660,37 +671,53 @@ def setup_v9_backlit_morning_world(env_strength=0.44, sun_dir_xyz=(-0.22, 0.96, 
     sky_rmp.color_ramp.elements[-1].color = (0.22, 0.32, 0.64, 1.0)
     nt.links.new(sep.outputs["Z"], sky_rmp.inputs["Fac"])
 
-    # Sweeping warm painterly cumulus cloud bank concentrated toward upper-right (`+X` side, leaving steel-blue left!)
+    # V9.13 Planar Windswept Stratocumulus Clouds (`comb_uv = (X/(Z+0.09), Y/(Z+0.09))`) — crisp horizontal sunlit morning clouds (`REF f0349 / f1185 / f1218 / f1230`!)
+    z_add = nt.nodes.new("ShaderNodeMath"); z_add.operation = 'ADD'; z_add.inputs[1].default_value = 0.09
+    nt.links.new(sep.outputs["Z"], z_add.inputs[0])
+    z_max = nt.nodes.new("ShaderNodeMath"); z_max.operation = 'MAXIMUM'; z_max.inputs[1].default_value = 0.055
+    nt.links.new(z_add.outputs["Value"], z_max.inputs[0])
+    div_x = nt.nodes.new("ShaderNodeMath"); div_x.operation = 'DIVIDE'
+    nt.links.new(sep.outputs["X"], div_x.inputs[0]); nt.links.new(z_max.outputs["Value"], div_x.inputs[1])
+    div_y = nt.nodes.new("ShaderNodeMath"); div_y.operation = 'DIVIDE'
+    nt.links.new(sep.outputs["Y"], div_y.inputs[0]); nt.links.new(z_max.outputs["Value"], div_y.inputs[1])
+    comb_uv = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(div_x.outputs["Value"], comb_uv.inputs["X"]); nt.links.new(div_y.outputs["Value"], comb_uv.inputs["Y"])
+
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (1.35, 1.05, 3.2)
-    mp.inputs["Location"].default_value = (0.42, 0.15, 0.0)
-    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+    mp.inputs["Scale"].default_value = (0.48, 1.75, 1.0)
+    mp.inputs["Location"].default_value = (0.55, 0.22, 0.0)
+    nt.links.new(comb_uv.outputs["Vector"], mp.inputs["Vector"])
 
     n_cld = nt.nodes.new("ShaderNodeTexNoise")
-    n_cld.inputs["Scale"].default_value = 2.0; n_cld.inputs["Detail"].default_value = 6.0
-    n_cld.inputs["Roughness"].default_value = 0.55; n_cld.inputs["Distortion"].default_value = 0.22
+    n_cld.inputs["Scale"].default_value = 1.18; n_cld.inputs["Detail"].default_value = 5.0
+    n_cld.inputs["Roughness"].default_value = 0.52; n_cld.inputs["Distortion"].default_value = 0.36
     nt.links.new(mp.outputs["Vector"], n_cld.inputs["Vector"])
 
-    # Bias cloud coverage slightly right (+X) so left sky shows clean steel-blue gradient (`act2_wattle_f0335.png`!)
-    x_bias = nt.nodes.new("ShaderNodeMapRange"); x_bias.interpolation_type = 'SMOOTHSTEP'
-    x_bias.inputs["From Min"].default_value = -0.35; x_bias.inputs["From Max"].default_value = 0.35
-    x_bias.inputs["To Min"].default_value = -0.10; x_bias.inputs["To Max"].default_value = 0.16; x_bias.clamp = True
-    nt.links.new(sep.outputs["X"], x_bias.inputs["Value"])
-    n_biased = nt.nodes.new("ShaderNodeMath"); n_biased.operation = 'ADD'
-    nt.links.new(n_cld.outputs["Fac"], n_biased.inputs[0]); nt.links.new(x_bias.outputs["Result"], n_biased.inputs[1])
+    mp_sh = nt.nodes.new("ShaderNodeMapping"); mp_sh.inputs["Location"].default_value = (0.18, -0.30, 0.0)
+    nt.links.new(mp.outputs["Vector"], mp_sh.inputs["Vector"])
+    n_sh = nt.nodes.new("ShaderNodeTexNoise")
+    n_sh.inputs["Scale"].default_value = 1.18; n_sh.inputs["Detail"].default_value = 4.4
+    n_sh.inputs["Roughness"].default_value = 0.48; n_sh.inputs["Distortion"].default_value = 0.32
+    nt.links.new(mp_sh.outputs["Vector"], n_sh.inputs["Vector"])
 
+    # Crisp painterly cloud silhouette edge (`0.452..0.496`) with 2-tone warm sunlit top vs dusty lavender belly!
     cld_mask = nt.nodes.new("ShaderNodeMapRange"); cld_mask.interpolation_type = 'SMOOTHSTEP'
-    cld_mask.inputs["From Min"].default_value = 0.44; cld_mask.inputs["From Max"].default_value = 0.68; cld_mask.clamp = True
-    nt.links.new(n_biased.outputs["Value"], cld_mask.inputs["Value"])
+    cld_mask.inputs["From Min"].default_value = 0.452; cld_mask.inputs["From Max"].default_value = 0.496; cld_mask.clamp = True
+    nt.links.new(n_cld.outputs["Fac"], cld_mask.inputs["Value"])
 
-    # Warm cream cloud tops vs dusty lavender-taupe cloud bellies
+    lit_d = nt.nodes.new("ShaderNodeMath"); lit_d.operation = 'SUBTRACT'
+    nt.links.new(n_cld.outputs["Fac"], lit_d.inputs[0]); nt.links.new(n_sh.outputs["Fac"], lit_d.inputs[1])
+    lit_mr = nt.nodes.new("ShaderNodeMapRange"); lit_mr.interpolation_type = 'SMOOTHSTEP'
+    lit_mr.inputs["From Min"].default_value = -0.022; lit_mr.inputs["From Max"].default_value = 0.024; lit_mr.clamp = True
+    nt.links.new(lit_d.outputs["Value"], lit_mr.inputs["Value"])
+
     cld_col = nt.nodes.new("ShaderNodeMix"); cld_col.data_type = 'RGBA'
-    cld_col.inputs["A"].default_value = (0.56, 0.52, 0.60, 1.0)
-    cld_col.inputs["B"].default_value = (1.02, 0.96, 0.89, 1.0)
-    nt.links.new(n_cld.outputs["Fac"], cld_col.inputs["Factor"])
+    cld_col.inputs["A"].default_value = (0.48, 0.46, 0.62, 1.0)
+    cld_col.inputs["B"].default_value = (1.02, 0.96, 0.86, 1.0)
+    nt.links.new(lit_mr.outputs["Result"], cld_col.inputs["Factor"])
 
     z_cld = nt.nodes.new("ShaderNodeMapRange"); z_cld.interpolation_type = 'SMOOTHSTEP'
-    z_cld.inputs["From Min"].default_value = 0.04; z_cld.inputs["From Max"].default_value = 0.18; z_cld.clamp = True
+    z_cld.inputs["From Min"].default_value = 0.025; z_cld.inputs["From Max"].default_value = 0.12; z_cld.clamp = True
     nt.links.new(sep.outputs["Z"], z_cld.inputs["Value"])
     cld_fac = nt.nodes.new("ShaderNodeMath"); cld_fac.operation = 'MULTIPLY'
     nt.links.new(cld_mask.outputs["Result"], cld_fac.inputs[0]); nt.links.new(z_cld.outputs["Result"], cld_fac.inputs[1])
@@ -735,99 +762,30 @@ def setup_v9_backlit_morning_world(env_strength=0.44, sun_dir_xyz=(-0.22, 0.96, 
 
 
 def make_v9_wattle_wall(name="V9_WattleWall", loc=(0.0, 0.42, 0.0), width=7.2, height=1.28, post_spacing=0.98):
-    """High-Craft Woven Horizontal Willow/Wattle Trench Wall matching `act2_wattle_f0335.png`:
-    - Crisp individual horizontal golden-cinnamon rounded canes (zero flat striped box!)
-    - Alternating subtle weave wave + Cycles AmbientOcclusion dark crevices between canes
-    - Clean debarked pale-tan vertical cylindrical timber bracing stakes!"""
+    """V11 100% Real-GLB Woven Willow/Wattle Trench Wall (`pf_wattle_fence`, `REF f0349` — ZERO flat cubes!).
+    Tiles real Polyfork `pf_wattle_fence` (`4.00 x 0.23 x 1.26m`) across `width` with warm golden-cinnamon tint
+    and real `pf_oak_plank_tile` dark backing behind slits so ZERO sky light leaks through!"""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = Vector(loc)
 
-    # Warm golden-cinnamon willow cane shader with AO crevice darkening
-    cane_m = bpy.data.materials.new(f"{name}_CaneMat")
-    cane_m.use_nodes = True; nt = cane_m.node_tree; nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.2, 12.0, 18.0)
-    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
-    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 4.5; n.inputs["Detail"].default_value = 8.0
-    nt.links.new(mp.outputs["Vector"], n.inputs["Vector"])
-    ao = nt.nodes.new("ShaderNodeAmbientOcclusion"); ao.samples = 6; ao.inputs["Distance"].default_value = 0.09
-    cmix = nt.nodes.new("ShaderNodeMix"); cmix.data_type = 'RGBA'
-    cmix.inputs["A"].default_value = (0.34, 0.16, 0.06, 1.0)
-    cmix.inputs["B"].default_value = (0.64, 0.34, 0.14, 1.0)
-    nt.links.new(n.outputs["Fac"], cmix.inputs["Factor"])
-    aomix = nt.nodes.new("ShaderNodeMix"); aomix.data_type = 'RGBA'; aomix.blend_type = 'MULTIPLY'; aomix.inputs["Factor"].default_value = 0.85
-    nt.links.new(cmix.outputs["Result"], aomix.inputs["A"]); nt.links.new(ao.outputs["Color"], aomix.inputs["B"])
-    nt.links.new(aomix.outputs["Result"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.78
-    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Strength"].default_value = 0.25; bmp.inputs["Distance"].default_value = 0.01
-    nt.links.new(n.outputs["Fac"], bmp.inputs["Height"]); nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-
-    # Pale debarked tan timber posts shader
-    post_m = bpy.data.materials.new(f"{name}_PostMat")
-    post_m.use_nodes = True; nt2 = post_m.node_tree; nt2.nodes.clear()
-    out2 = nt2.nodes.new("ShaderNodeOutputMaterial"); b2 = nt2.nodes.new("ShaderNodeBsdfPrincipled")
-    tc2 = nt2.nodes.new("ShaderNodeTexCoord"); mp2 = nt2.nodes.new("ShaderNodeMapping"); mp2.inputs["Scale"].default_value = (14.0, 14.0, 2.2)
-    nt2.links.new(tc2.outputs["Object"], mp2.inputs["Vector"])
-    n2 = nt2.nodes.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 3.2; n2.inputs["Detail"].default_value = 8.0
-    nt2.links.new(mp2.outputs["Vector"], n2.inputs["Vector"])
-    c2 = nt2.nodes.new("ShaderNodeMix"); c2.data_type = 'RGBA'
-    c2.inputs["A"].default_value = (0.48, 0.30, 0.16, 1.0); c2.inputs["B"].default_value = (0.76, 0.56, 0.36, 1.0)
-    nt2.links.new(n2.outputs["Fac"], c2.inputs["Factor"])
-    nt2.links.new(c2.outputs["Result"], b2.inputs["Base Color"]); b2.inputs["Roughness"].default_value = 0.76
-    bmp2 = nt2.nodes.new("ShaderNodeBump"); bmp2.inputs["Strength"].default_value = 0.30; bmp2.inputs["Distance"].default_value = 0.012
-    nt2.links.new(n2.outputs["Fac"], bmp2.inputs["Height"]); nt2.links.new(bmp2.outputs["Normal"], b2.inputs["Normal"])
-    nt2.links.new(b2.outputs["BSDF"], out2.inputs["Surface"])
-
-    # Build horizontal woven willow rods (28 tight rounded rows!)
-    bm = bmesh.new()
-    n_rows = 28
-    rod_r = (height / n_rows) * 0.54
-    n_segs_x = 36
-    for r in range(n_rows):
-        zc = (r + 0.5) * (height / n_rows)
-        phase = 0.0 if (r % 2 == 0) else math.pi
-        rings = []
-        for ix in range(n_segs_x + 1):
-            x = -width * 0.5 + width * (ix / n_segs_x)
-            y_weave = math.sin(x * (math.pi / post_spacing) + phase) * 0.018
-            ring = []
-            for k in range(6):
-                ang = k * (math.tau / 6.0)
-                ring.append(bm.verts.new((x, y_weave + rod_r * math.cos(ang), zc + rod_r * math.sin(ang))))
-            rings.append(ring)
-        for ix in range(n_segs_x):
-            r0, r1 = rings[ix], rings[ix + 1]
-            for k in range(6):
-                k2 = (k + 1) % 6
-                bm.faces.new((r0[k], r1[k], r1[k2], r0[k2]))
-    me = bpy.data.meshes.new(f"{name}_CanesM"); bm.to_mesh(me); bm.free()
-    for p in me.polygons: p.use_smooth = True
-    co = bpy.data.objects.new(f"{name}_Canes", me); bpy.context.collection.objects.link(co)
-    co.parent = root; co.data.materials.append(cane_m)
-
-    # Dark backing plank behind canes so ZERO daylight leaks through slits
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.055, height * 0.5))
-    bk = bpy.context.active_object; bk.parent = root; bk.scale = (width, 0.05, height)
-    bk.data.materials.append(v6.a.make_matte_mat(f"{name}_BackDark", (0.14, 0.08, 0.04), (0.06, 0.03, 0.02)))
-
-    # Vertical debarked cylindrical timber posts evenly spaced across trench front!
-    n_posts = int(width / post_spacing) + 1
-    x0 = -((n_posts - 1) * post_spacing) * 0.5
-    bm_p = bmesh.new()
-    for ip in range(n_posts):
-        px = x0 + ip * post_spacing
-        res = bmesh.ops.create_cone(bm_p, cap_ends=True, cap_tris=False, segments=12,
-                                    radius1=0.052, radius2=0.048, depth=height + 0.08)
-        for v in res["verts"]:
-            v.co += Vector((px, -0.028, (height + 0.08) * 0.5))
-    mp_me = bpy.data.meshes.new(f"{name}_PostsM"); bm_p.to_mesh(mp_me); bm_p.free()
-    for p in mp_me.polygons: p.use_smooth = True
-    po = bpy.data.objects.new(f"{name}_Posts", mp_me); bpy.context.collection.objects.link(po)
-    po.parent = root; po.data.materials.append(post_m)
+    n_seg = max(2, int(math.ceil(width / 3.6)))
+    seg_w = width / float(n_seg)
+    for si in range(n_seg):
+        sx = -width * 0.5 + (si + 0.5) * seg_w
+        v10.spawn_v11_glb_instance(
+            "pf_wattle_fence", f"{name}_Seg_{si}", loc=(sx, 0.0, 0.0), rot_deg=(0, 0, 0),
+            target_dims=(seg_w + 0.06, 0.24, height), parent=root,
+            darken_mult=0.92, tint_rgb=(1.08, 0.78, 0.52),
+        )
+    # Dark real-GLB plank backing behind woven wattle so zero daylight leaks through weave gaps
+    back_m = v6.a.make_matte_mat(f"{name}_BackDark", (0.14, 0.08, 0.04), (0.06, 0.03, 0.02))
+    v10.spawn_v11_glb_instance(
+        "pf_oak_plank_tile", f"{name}_BackPlank", loc=(0.0, 0.11, height * 0.5),
+        rot_deg=(90, 0, 0), target_dims=(width, height, 0.05),
+        parent=root, center_z=True, override_mat=back_m,
+    )
     return root
 
 
@@ -857,27 +815,45 @@ def setup_v9_night_storm_world(env_strength=0.24, moon_dir_xyz=(0.55, 0.78, 0.22
     grad.color_ramp.elements[-1].color = (0.015, 0.026, 0.058, 1.0)
     nt.links.new(sep.outputs["Z"], grad.inputs["Fac"])
 
-    # Stretched stormy diagonal overcast cloud layers (`f0476/f0489` exact striated storm deck!)
+    # V9.13 Planar Stormy Moonlit Overcast Deck (`comb_uv = (X/(Z+0.12), Y/(Z+0.12))` — silky dramatic clouds, ZERO zebra noise stripes!)
+    z_add = nt.nodes.new("ShaderNodeMath"); z_add.operation = 'ADD'; z_add.inputs[1].default_value = 0.12
+    nt.links.new(sep.outputs["Z"], z_add.inputs[0])
+    z_max = nt.nodes.new("ShaderNodeMath"); z_max.operation = 'MAXIMUM'; z_max.inputs[1].default_value = 0.06
+    nt.links.new(z_add.outputs["Value"], z_max.inputs[0])
+    dx = nt.nodes.new("ShaderNodeMath"); dx.operation = 'DIVIDE'
+    nt.links.new(sep.outputs["X"], dx.inputs[0]); nt.links.new(z_max.outputs["Value"], dx.inputs[1])
+    dy = nt.nodes.new("ShaderNodeMath"); dy.operation = 'DIVIDE'
+    nt.links.new(sep.outputs["Y"], dy.inputs[0]); nt.links.new(z_max.outputs["Value"], dy.inputs[1])
+    cuv = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(dx.outputs["Value"], cuv.inputs["X"]); nt.links.new(dy.outputs["Value"], cuv.inputs["Y"])
+
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (1.6, 1.4, 5.2)
-    mp.inputs["Rotation"].default_value = (0.0, 0.12, 0.35)
-    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+    mp.inputs["Scale"].default_value = (0.46, 1.20, 1.0)
+    mp.inputs["Location"].default_value = (0.35, -0.25, 0.0)
+    nt.links.new(cuv.outputs["Vector"], mp.inputs["Vector"])
     n_st = nt.nodes.new("ShaderNodeTexNoise")
-    n_st.inputs["Scale"].default_value = 2.6; n_st.inputs["Detail"].default_value = 7.0
-    n_st.inputs["Roughness"].default_value = 0.60; n_st.inputs["Distortion"].default_value = 0.45
+    n_st.inputs["Scale"].default_value = 0.92; n_st.inputs["Detail"].default_value = 4.2
+    n_st.inputs["Roughness"].default_value = 0.50; n_st.inputs["Distortion"].default_value = 0.32
     nt.links.new(mp.outputs["Vector"], n_st.inputs["Vector"])
 
     st_mr = nt.nodes.new("ShaderNodeMapRange"); st_mr.interpolation_type = 'SMOOTHSTEP'
-    st_mr.inputs["From Min"].default_value = 0.34; st_mr.inputs["From Max"].default_value = 0.68; st_mr.clamp = True
+    st_mr.inputs["From Min"].default_value = 0.36; st_mr.inputs["From Max"].default_value = 0.66; st_mr.clamp = True
     nt.links.new(n_st.outputs["Fac"], st_mr.inputs["Value"])
 
-    # Mix storm cloud dark bellies vs moonlit silver cloud streaks
+    # Mix deep midnight storm cloud bellies vs soft moonlit slate-silver cloud tops
     st_col = nt.nodes.new("ShaderNodeMix"); st_col.data_type = 'RGBA'
-    st_col.inputs["A"].default_value = (0.032, 0.046, 0.085, 1.0)
-    st_col.inputs["B"].default_value = (0.42, 0.48, 0.60, 1.0)
+    st_col.inputs["A"].default_value = (0.022, 0.034, 0.068, 1.0)
+    st_col.inputs["B"].default_value = (0.28, 0.34, 0.46, 1.0)
     nt.links.new(st_mr.outputs["Result"], st_col.inputs["Factor"])
 
-    sky_mix = nt.nodes.new("ShaderNodeMix"); sky_mix.data_type = 'RGBA'; sky_mix.inputs["Factor"].default_value = 0.48
+    # Keep upper zenith brooding dark navy while horizon carries soft stormy clouds!
+    z_cldf = nt.nodes.new("ShaderNodeMapRange"); z_cldf.interpolation_type = 'SMOOTHSTEP'
+    z_cldf.inputs["From Min"].default_value = 0.02; z_cldf.inputs["From Max"].default_value = 0.55
+    z_cldf.inputs["To Min"].default_value = 0.52; z_cldf.inputs["To Max"].default_value = 0.24; z_cldf.clamp = True
+    nt.links.new(sep.outputs["Z"], z_cldf.inputs["Value"])
+
+    sky_mix = nt.nodes.new("ShaderNodeMix"); sky_mix.data_type = 'RGBA'
+    nt.links.new(z_cldf.outputs["Result"], sky_mix.inputs["Factor"])
     nt.links.new(grad.outputs["Color"], sky_mix.inputs["A"])
     nt.links.new(st_col.outputs["Result"], sky_mix.inputs["B"])
 
@@ -940,55 +916,49 @@ def make_v9_night_wet_mud_mat(name="V9_NightWetMud"):
     nt.links.new(n_big.outputs["Fac"], col_m.inputs["Factor"])
     nt.links.new(col_m.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Smooth puddles (Roughness 0.07) vs damp mud (0.26) — silky reflection without sparkling noise!
+    # V9.13 Velvety Matte Night Charcoal Mud (`70%`, Roughness=0.66, Coat=0) + Localized Organic Wet Puddle Patches (`30%`, Roughness=0.16, Coat=0.45) — ZERO chrome floor & ZERO RINGS!
+    puddle_mask = nt.nodes.new("ShaderNodeMapRange"); puddle_mask.interpolation_type = 'SMOOTHSTEP'
+    puddle_mask.inputs["From Min"].default_value = 0.52; puddle_mask.inputs["From Max"].default_value = 0.66
+    puddle_mask.inputs["To Min"].default_value = 0.0; puddle_mask.inputs["To Max"].default_value = 1.0; puddle_mask.clamp = True
+    nt.links.new(n_big.outputs["Fac"], puddle_mask.inputs["Value"])
+
     r_mr = nt.nodes.new("ShaderNodeMapRange"); r_mr.interpolation_type = 'SMOOTHSTEP'
-    r_mr.inputs["From Min"].default_value = 0.38; r_mr.inputs["From Max"].default_value = 0.64
-    r_mr.inputs["To Min"].default_value = 0.07; r_mr.inputs["To Max"].default_value = 0.28; r_mr.clamp = True
-    nt.links.new(n_big.outputs["Fac"], r_mr.inputs["Value"])
+    r_mr.inputs["From Min"].default_value = 0.0; r_mr.inputs["From Max"].default_value = 1.0
+    r_mr.inputs["To Min"].default_value = 0.66; r_mr.inputs["To Max"].default_value = 0.15; r_mr.clamp = True
+    nt.links.new(puddle_mask.outputs["Result"], r_mr.inputs["Value"])
     nt.links.new(r_mr.outputs["Result"], bsdf.inputs["Roughness"])
 
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.72
+        sp_m = nt.nodes.new("ShaderNodeMix"); sp_m.data_type = 'FLOAT'
+        sp_m.inputs["A"].default_value = 0.22; sp_m.inputs["B"].default_value = 0.62
+        nt.links.new(puddle_mask.outputs["Result"], sp_m.inputs["Factor"])
+        nt.links.new(sp_m.outputs["Result"], bsdf.inputs["Specular IOR Level"])
     if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.62
-        bsdf.inputs["Coat Roughness"].default_value = 0.11
+        ct_m = nt.nodes.new("ShaderNodeMath"); ct_m.operation = 'MULTIPLY'; ct_m.inputs[1].default_value = 0.45
+        nt.links.new(puddle_mask.outputs["Result"], ct_m.inputs[0])
+        nt.links.new(ct_m.outputs["Value"], bsdf.inputs["Coat Weight"])
+        bsdf.inputs["Coat Roughness"].default_value = 0.12
 
-    # Tactile wet gravel + muddy wheel-rut tracks matching `f0535` & `f0489` granular night ground!
-    n_grv = nt.nodes.new("ShaderNodeTexVoronoi"); n_grv.inputs["Scale"].default_value = 22.0
-    nt.links.new(geom.outputs["Position"], n_grv.inputs["Vector"])
-    n_sand = nt.nodes.new("ShaderNodeTexNoise")
-    n_sand.inputs["Scale"].default_value = 48.0; n_sand.inputs["Detail"].default_value = 9.0; n_sand.inputs["Roughness"].default_value = 0.72
-    nt.links.new(geom.outputs["Position"], n_sand.inputs["Vector"])
-    # Subtle curved wheel-rut ridges sweeping gently across foreground!
-    n_rut = nt.nodes.new("ShaderNodeTexWave"); n_rut.wave_type = 'RINGS'; n_rut.rings_direction = 'Z'
-    n_rut.inputs["Scale"].default_value = 0.72; n_rut.inputs["Distortion"].default_value = 1.6; n_rut.inputs["Detail"].default_value = 3.0
-    nt.links.new(geom.outputs["Position"], n_rut.inputs["Vector"])
-
-    hb1 = nt.nodes.new("ShaderNodeMath"); hb1.operation = 'MULTIPLY_ADD'; hb1.inputs[1].default_value = 0.42
-    nt.links.new(n_grv.outputs["Distance"], hb1.inputs[0]); nt.links.new(n_rip.outputs["Fac"], hb1.inputs[2])
-    hb2 = nt.nodes.new("ShaderNodeMath"); hb2.operation = 'MULTIPLY_ADD'; hb2.inputs[1].default_value = 0.34
-    nt.links.new(n_sand.outputs["Fac"], hb2.inputs[0]); nt.links.new(hb1.outputs["Value"], hb2.inputs[2])
-    hb3 = nt.nodes.new("ShaderNodeMath"); hb3.operation = 'MULTIPLY_ADD'; hb3.inputs[1].default_value = 0.25
-    nt.links.new(n_rut.outputs["Fac"], hb3.inputs[0]); nt.links.new(hb2.outputs["Value"], hb3.inputs[2])
-
-    # Damp mud gets crisp tactile gravel bump while deepest wet pools stay mirror-smooth!
+    # Clean sculpted Ricks Clips painterly night mud relief (flattens cleanly inside wet puddle patches — ZERO concentric RINGS!)
     bmp_wt = nt.nodes.new("ShaderNodeMapRange")
-    bmp_wt.inputs["From Min"].default_value = 0.07; bmp_wt.inputs["From Max"].default_value = 0.28
-    bmp_wt.inputs["To Min"].default_value = 0.04; bmp_wt.inputs["To Max"].default_value = 0.34; bmp_wt.clamp = True
-    nt.links.new(r_mr.outputs["Result"], bmp_wt.inputs["Value"])
+    bmp_wt.inputs["From Min"].default_value = 0.0; bmp_wt.inputs["From Max"].default_value = 1.0
+    bmp_wt.inputs["To Min"].default_value = 0.18; bmp_wt.inputs["To Max"].default_value = 0.02; bmp_wt.clamp = True
+    nt.links.new(puddle_mask.outputs["Result"], bmp_wt.inputs["Value"])
 
-    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Distance"].default_value = 0.032
+    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Distance"].default_value = 0.024
     nt.links.new(bmp_wt.outputs["Result"], bmp.inputs["Strength"])
-    nt.links.new(hb3.outputs["Value"], bmp.inputs["Height"])
+    nt.links.new(n_rip.outputs["Fac"], bmp.inputs["Height"])
     nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return m
 
 
 def make_v9_mini_brass_naval_cannon(name="V9_MiniBrassCannon", loc=(0, 0, 0), rot_z=0.0):
-    """Exact `f0476`/`f0484`/`f0489` 1/6-Scale Shiny Antique Brass Naval Toy Cannon:
-    - Lathe-turned tapered metallic brass barrel with reinforcing rings, flared muzzle & cascabel knob
-    - Dark mahogany stepped 4-wheeled wooden naval carriage with brass axle hubs!"""
+    """V11 100% Real-GLB 1/6-Scale Shiny Antique Brass Naval Toy Cannon (`pf_deck_cannon`, `REF f0476`!):
+    - Loads real Polyfork `pf_deck_cannon` (6 sub-meshes: `barrel-iron`, `carriage`, 4 truck wheels!),
+      rotated `+90°` around Z so barrel aims cleanly along local `+X`!
+    - Shades barrel in shiny antique metallic brass & carriage in dark mahogany + dark iron trucks!"""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = Vector(loc)
@@ -997,73 +967,41 @@ def make_v9_mini_brass_naval_cannon(name="V9_MiniBrassCannon", loc=(0, 0, 0), ro
     brass_m = bpy.data.materials.new(f"{name}_Brass")
     brass_m.use_nodes = True; nt = brass_m.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = (0.86, 0.64, 0.16, 1.0)
-    bsdf.inputs["Metallic"].default_value = 0.94
-    bsdf.inputs["Roughness"].default_value = 0.18
+    bsdf.inputs["Base Color"].default_value = (0.88, 0.66, 0.18, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.48
+    bsdf.inputs["Roughness"].default_value = 0.38
+    wood_m = v6.a.make_matte_mat(f"{name}_Mahogany", (0.16, 0.068, 0.038), (0.06, 0.024, 0.014), rough=0.78)
+    iron_m = v6.a.make_matte_mat(f"{name}_DarkIron", (0.12, 0.12, 0.14), (0.05, 0.05, 0.06), rough=0.68)
 
-    wood_m = v6.a.make_matte_mat(f"{name}_Mahogany", (0.14, 0.055, 0.032), (0.05, 0.02, 0.01), rough=0.62)
-    iron_m = v6.a.make_metal_mat(f"{name}_DarkIron", (0.10, 0.10, 0.12), 0.80, 0.36)
-
-    # 1. Stepped dark mahogany naval carriage cheeks (2 sides + cross transom)
-    for sy in (-0.105, 0.105):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, sy, 0.155))
-        ck = bpy.context.active_object; ck.parent = root; ck.scale = (0.50, 0.048, 0.16); ck.data.materials.append(wood_m)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.06, sy, 0.255))
-        ck2 = bpy.context.active_object; ck2.parent = root; ck2.scale = (0.32, 0.048, 0.08); ck2.data.materials.append(wood_m)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 0.125))
-    tr = bpy.context.active_object; tr.parent = root; tr.scale = (0.44, 0.19, 0.09); tr.data.materials.append(wood_m)
-
-    # 2. Four sturdy solid wooden naval truck wheels sitting FLUSH on ground (`r=0.072 -> z=0.072`)!
-    for wx in (-0.16, 0.16):
-        for wy in (-0.142, 0.142):
-            bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=0.072, depth=0.042, location=(wx, wy, 0.072))
-            wh = bpy.context.active_object; wh.parent = root; wh.rotation_euler = Euler((math.pi / 2, 0, 0), 'XYZ')
-            wh.data.materials.append(iron_m)
-            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.022, depth=0.055, location=(wx, wy, 0.072))
-            hb = bpy.context.active_object; hb.parent = root; hb.rotation_euler = Euler((math.pi / 2, 0, 0), 'XYZ')
-            hb.data.materials.append(brass_m)
-
-    # 3. Lathe-turned tapered shiny brass barrel (pointing along +X!)
     barrel_piv = bpy.data.objects.new(f"{name}_BarrelPiv", None)
     bpy.context.collection.objects.link(barrel_piv)
-    barrel_piv.parent = root; barrel_piv.location = (0.04, 0.0, 0.31)
-    barrel_piv.rotation_euler = Euler((0.0, -0.05, 0.0), 'XYZ')  # Slight upward elevation!
+    barrel_piv.parent = root; barrel_piv.location = (0.0, 0.0, 0.0)
 
-    bm = bmesh.new()
-    # Profile (x along barrel, radius) from cascabel rear (-0.34) to flared muzzle (+0.48)
-    prof = [
-        (-0.34, 0.008), (-0.32, 0.036), (-0.28, 0.036), (-0.26, 0.024),
-        (-0.24, 0.088), (-0.21, 0.094), (-0.18, 0.080),
-        (-0.02, 0.072), (0.00, 0.080), (0.03, 0.070),
-        (0.24, 0.058), (0.26, 0.066), (0.29, 0.056),
-        (0.42, 0.050), (0.45, 0.068), (0.48, 0.062), (0.48, 0.036), (0.36, 0.034),
-    ]
-    n_seg = 24
-    rings = []
-    for px, pr in prof:
-        ring = [bm.verts.new((px, pr * math.cos(k * math.tau / n_seg), pr * math.sin(k * math.tau / n_seg))) for k in range(n_seg)]
-        rings.append(ring)
-    for i in range(len(rings) - 1):
-        r0, r1 = rings[i], rings[i + 1]
-        for k in range(n_seg):
-            k2 = (k + 1) % n_seg
-            bm.faces.new((r0[k], r1[k], r1[k2], r0[k2]))
-    bm.faces.new(rings[0][::-1])
-    bm.faces.new(rings[-1])
-    me = bpy.data.meshes.new(f"{name}_BarrelM"); bm.to_mesh(me); bm.free()
-    for p in me.polygons: p.use_smooth = True
-    bo = bpy.data.objects.new(f"{name}_Barrel", me); bpy.context.collection.objects.link(bo)
-    bo.parent = barrel_piv; bo.data.materials.append(brass_m)
+    # Load real `pf_deck_cannon` (`-Y` muzzle -> rot_z=+90° aims muzzle along `+X`!)
+    cn = v10.load_v10_isolated_asset(
+        "pf_deck_cannon", f"{name}_GLB", loc=(0.0, 0.0, 0.0), rot_deg=(0, 0, 90.0),
+        target_dims=(0.42, 0.86, 0.38), darken_mult=0.85,
+    )
+    if cn:
+        cn.parent = barrel_piv
+        def _walk(o):
+            out_l = [o]
+            for c in o.children: out_l.extend(_walk(c))
+            return out_l
+        for o in _walk(cn):
+            if o.type == 'MESH':
+                nl = o.name.lower()
+                o.data.materials.clear()
+                if "barrel" in nl:
+                    o.data.materials.append(brass_m)
+                elif "truck" in nl:
+                    o.data.materials.append(iron_m)
+                else:
+                    o.data.materials.append(wood_m)
 
-    # Trunnions locking barrel into cheeks
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.024, depth=0.28, location=(0.0, 0.0, -0.02))
-    trn = bpy.context.active_object; trn.parent = barrel_piv; trn.rotation_euler = Euler((math.pi / 2, 0, 0), 'XYZ')
-    trn.data.materials.append(brass_m)
-
-    # Compute exact world muzzle & breech coordinates
     rm = Euler((0.0, 0.0, rot_z), 'XYZ').to_matrix()
-    muzzle_w = Vector(loc) + rm @ Vector((0.54, 0.0, 0.335))
-    breech_w = Vector(loc) + rm @ Vector((-0.26, 0.0, 0.315))
+    muzzle_w = Vector(loc) + rm @ Vector((0.50, 0.0, 0.28))
+    breech_w = Vector(loc) + rm @ Vector((-0.30, 0.0, 0.26))
     return {"root": root, "barrel": barrel_piv, "muzzle_world": muzzle_w, "breech_world": breech_w}
 
 
@@ -1262,21 +1200,33 @@ def make_v9_farmland_horizon_band(name="V9_FarmlandHorizon", y_start=40.0, y_end
     mx_det = nt.nodes.new("ShaderNodeMix"); mx_det.data_type = 'RGBA'; mx_det.blend_type = 'MULTIPLY'; mx_det.inputs["Factor"].default_value = 0.26
     nt.links.new(rmp.outputs["Color"], mx_det.inputs["A"]); nt.links.new(n_det.outputs["Color"], mx_det.inputs["B"])
 
-    # Smooth atmospheric aerial perspective blending far countryside delicately into horizon sky (`50m -> 240m`)
+    # V9.12b True Atmospheric Aerial Scattering: blend backlit far hills into luminous sky-mist Emission (ZERO black backlit horizon bar!)
     cd_n = nt.nodes.new("ShaderNodeCameraData")
     hz_mr = nt.nodes.new("ShaderNodeMapRange"); hz_mr.interpolation_type = 'SMOOTHSTEP'
-    hz_mr.inputs["From Min"].default_value = 48.0; hz_mr.inputs["From Max"].default_value = 240.0
-    hz_mr.inputs["To Min"].default_value = 0.14; hz_mr.inputs["To Max"].default_value = 0.68; hz_mr.clamp = True
+    hz_mr.inputs["From Min"].default_value = 42.0; hz_mr.inputs["From Max"].default_value = 210.0
+    hz_mr.inputs["To Min"].default_value = 0.22; hz_mr.inputs["To Max"].default_value = 0.78; hz_mr.clamp = True
     nt.links.new(cd_n.outputs["View Z Depth"], hz_mr.inputs["Value"])
     mx_hz = nt.nodes.new("ShaderNodeMix"); mx_hz.data_type = 'RGBA'
     mx_hz.inputs["B"].default_value = (*haze_col, 1.0)
     nt.links.new(hz_mr.outputs["Result"], mx_hz.inputs["Factor"])
     nt.links.new(mx_det.outputs["Result"], mx_hz.inputs["A"])
     nt.links.new(mx_hz.outputs["Result"], bsdf.inputs["Base Color"])
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
-    # Cap rise gently so countryside hugs a vast cinematic low horizon rather than climbing like a steep desert wall!
-    eff_rise = min(z_rise, 2.75)
+    em_mr = nt.nodes.new("ShaderNodeMapRange"); em_mr.interpolation_type = 'SMOOTHSTEP'
+    em_mr.inputs["From Min"].default_value = 55.0; em_mr.inputs["From Max"].default_value = 185.0
+    em_mr.inputs["To Min"].default_value = 0.08; em_mr.inputs["To Max"].default_value = 0.76; em_mr.clamp = True
+    nt.links.new(cd_n.outputs["View Z Depth"], em_mr.inputs["Value"])
+    em_mist = nt.nodes.new("ShaderNodeEmission")
+    em_mist.inputs["Color"].default_value = (*haze_col, 1.0)
+    em_mist.inputs["Strength"].default_value = 0.80
+    sh_mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(em_mr.outputs["Result"], sh_mix.inputs["Fac"])
+    nt.links.new(bsdf.outputs["BSDF"], sh_mix.inputs[1])
+    nt.links.new(em_mist.outputs["Emission"], sh_mix.inputs[2])
+    nt.links.new(sh_mix.outputs["Shader"], out.inputs["Surface"])
+
+    # Gentle organic rolling skyline ridge (retains natural low hill silhouettes all the way to horizon — ZERO ruler-straight flat bar!)
+    eff_rise = min(z_rise, 2.25)
     bm = bmesh.new()
     nx, ny = 64, 36
     grid = []
@@ -1286,10 +1236,9 @@ def make_v9_farmland_horizon_band(name="V9_FarmlandHorizon", y_start=40.0, y_end
         row = []
         for ix in range(nx + 1):
             vx = -x_half + (2.0 * x_half) * (ix / float(nx))
-            # Gentle panoramic rolling French hill profile tapering cleanly to a crisp straight horizon line!
             hill = z_base + eff_rise * (u ** 1.15)
-            und  = (1.0 - 0.65 * u) * (0.75 * math.sin(vx * 0.032 + 0.5) + 0.42 * math.cos(vx * 0.068 - u * 2.4))
-            row.append(bm.verts.new((vx, vy, hill + und * u)))
+            und  = (0.35 + 0.65 * u) * (1.20 * math.sin(vx * 0.028 + 0.5) + 0.60 * math.cos(vx * 0.064 - u * 1.8))
+            row.append(bm.verts.new((vx, vy, hill + und)))
         grid.append(row)
     for iy in range(ny):
         for ix in range(nx):
@@ -1301,6 +1250,7 @@ def make_v9_farmland_horizon_band(name="V9_FarmlandHorizon", y_start=40.0, y_end
     me = bpy.data.meshes.new(f"{name}_Mesh"); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
     obj = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(obj)
+    obj.visible_shadow = False
     obj.data.materials.append(m)
     return obj
 
@@ -1308,77 +1258,60 @@ def make_v9_farmland_horizon_band(name="V9_FarmlandHorizon", y_start=40.0, y_end
 def make_v9_european_horizon_village(name="V9_EuroVillage", loc=(0.0, 42.0, 0.8),
                                      rot_z_deg=0.0, scale=1.0, include_church=True,
                                      haze_col=(0.94, 0.84, 0.70), albedo_mult=1.0):
-    """Detailed Distant Belgian/French Farmhouse + Timber Barn + Hedgerow Trees + Optional Gothic Church Spire Ruin!
-    Matches the authentic distant village silhouettes (`REF f1965/f1980/f1990` — pitched red-tile roof, recessed windows, chimney, trees!)."""
+    """V11 100% Real-GLB Belgian/French Horizon Village (`pf_detached_house`, `pf_timber_barn`,
+    `pf_field_barn`, `pf_parish_church` / `pf_brick_church`, `pf_ruined_nave`, `dead_tree_trunk_02` —
+    ZERO hand-drawn cube houses, pyramid roofs, or ico-sphere lollipop trees!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
     root.location = Vector(loc); root.rotation_euler = Euler((0, 0, math.radians(rot_z_deg)), 'XYZ')
     root.scale = (scale, scale, scale)
 
-    _sc = lambda rgb: tuple(c * albedo_mult for c in rgb)
-    plaster_m = v6.make_hazed_matte(f"{name}_Plaster", _sc((0.78, 0.66, 0.52)), 0.90, haze_col, 24, 96, 0.36)
-    stone_m   = v6.make_hazed_matte(f"{name}_Stone",   _sc((0.46, 0.40, 0.34)), 0.92, haze_col, 24, 96, 0.38)
-    tile_m    = v6.make_hazed_matte(f"{name}_RedTile", _sc((0.62, 0.20, 0.11)), 0.80, haze_col, 24, 96, 0.32)
-    slate_m   = v6.make_hazed_matte(f"{name}_Slate",   _sc((0.24, 0.22, 0.24)), 0.84, haze_col, 24, 96, 0.36)
-    timber_m  = v6.make_hazed_matte(f"{name}_Timber",  _sc((0.22, 0.14, 0.08)), 0.88, haze_col, 24, 96, 0.34)
-    win_m     = v6.make_hazed_matte(f"{name}_DarkWin", _sc((0.07, 0.06, 0.08)), 0.35, haze_col, 24, 96, 0.25)
-    tree_m    = v6.make_hazed_matte(f"{name}_Cypress", _sc((0.16, 0.20, 0.11)), 0.92, haze_col, 24, 96, 0.38)
+    dk = max(0.18, min(0.82, 0.62 * albedo_mult))
+    h_fac = 0.56 if albedo_mult >= 0.6 else 0.32
 
-    def _add_gabled_house(tag, hx, hy, w, d, wall_h, roof_h, w_mat, r_mat, yaw=0.0):
-        h_r = bpy.data.objects.new(f"{name}_{tag}", None); bpy.context.collection.objects.link(h_r)
-        h_r.parent = root; h_r.location = (hx, hy, 0.0); h_r.rotation_euler = Euler((0, 0, yaw), 'XYZ')
-        # Main masonry wall body
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, wall_h * 0.5))
-        wb = bpy.context.active_object; wb.parent = h_r; wb.scale = (w, d, wall_h); wb.data.materials.append(w_mat)
-        # Steep overhanging gabled pitched roof (real triangular prism w/ eaves!)
-        bm = bmesh.new()
-        hw, hd, ov = w * 0.5 + 0.28, d * 0.5 + 0.24, 0.12
-        v0 = bm.verts.new((-hw, -hd, wall_h - ov)); v1 = bm.verts.new((hw, -hd, wall_h - ov))
-        v2 = bm.verts.new((hw,  hd, wall_h - ov));  v3 = bm.verts.new((-hw, hd, wall_h - ov))
-        vr0 = bm.verts.new((-hw, 0.0, wall_h + roof_h)); vr1 = bm.verts.new((hw, 0.0, wall_h + roof_h))
-        bm.faces.new((v0, v1, vr1, vr0)); bm.faces.new((v2, v3, vr0, vr1))
-        bm.faces.new((v3, v0, vr0)); bm.faces.new((v1, v2, vr1))
-        bm.faces.new((v0, v3, v2, v1))
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        me = bpy.data.meshes.new(f"{name}_{tag}_RoofM"); bm.to_mesh(me); bm.free()
-        rf = bpy.data.objects.new(f"{name}_{tag}_Roof", me); bpy.context.collection.objects.link(rf)
-        rf.parent = h_r; rf.data.materials.append(r_mat)
-        # Brick chimney + dark multi-pane windows + timber door facing BOTH front & back (`±Y`)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(w * 0.26, 0.15, wall_h + roof_h * 0.85))
-        ch = bpy.context.active_object; ch.parent = h_r; ch.scale = (0.42, 0.42, roof_h * 0.85); ch.data.materials.append(stone_m)
-        for side_y in (-1.0, 1.0):
-            for wx in (-w * 0.28, 0.0, w * 0.28):
-                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(wx, side_y * (d * 0.5 + 0.03), wall_h * 0.58))
-                wn = bpy.context.active_object; wn.parent = h_r; wn.scale = (0.44, 0.08, 0.62); wn.data.materials.append(win_m)
-            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, side_y * (d * 0.5 + 0.03), 0.72))
-            dr = bpy.context.active_object; dr.parent = h_r; dr.scale = (0.64, 0.08, 1.44); dr.data.materials.append(timber_m)
-        return h_r
+    # 1. Main Real Polyfork European Farmhouse (`pf_detached_house`) + Timber Barn (`pf_timber_barn`) + Ruined Wall (`pf_ruined_nave`)!
+    v10.spawn_v11_glb_instance(
+        "pf_detached_house", f"{name}_MainFarm", loc=(0.0, 0.0, 0.0), rot_deg=(0, 0, 5.0),
+        target_height=4.8, parent=root, darken_mult=dk, haze_col=haze_col, haze_fac=h_fac,
+    )
+    v10.spawn_v11_glb_instance(
+        "pf_timber_barn", f"{name}_SideBarn", loc=(5.2, 0.7, 0.0), rot_deg=(0, 0, -14.0),
+        target_height=3.9, parent=root, darken_mult=dk * 0.94, haze_col=haze_col, haze_fac=h_fac,
+    )
+    v10.spawn_v11_glb_instance(
+        "pf_ruined_nave", f"{name}_CourtWall", loc=(-4.4, -0.3, 0.0), rot_deg=(0, 0, 82.0),
+        target_height=1.9, parent=root, darken_mult=dk * 0.88, haze_col=haze_col, haze_fac=h_fac,
+    )
 
-    # 1. Main Red-Tile Belgian Farmhouse + Attached Wooden Barn + Low Courtyard Stone Wall
-    _add_gabled_house("MainFarm", 0.0, 0.0, w=5.6, d=3.6, wall_h=2.45, roof_h=1.75, w_mat=plaster_m, r_mat=tile_m, yaw=0.05)
-    _add_gabled_house("SideBarn", 4.6, 0.6, w=3.8, d=3.0, wall_h=2.05, roof_h=1.35, w_mat=timber_m,  r_mat=slate_m, yaw=-0.12)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-4.2, -0.4, 0.52))
-    wl = bpy.context.active_object; wl.parent = root; wl.scale = (3.4, 0.35, 1.05); wl.data.materials.append(stone_m)
+    # 2. Real Scanned Upright Village Hedgerow / Bare Stumps (`shrub_01` + `tree_stump_01` — NEVER horizontal fallen logs!)
+    tree_m = v6.make_hazed_matte(f"{name}_Cypress", tuple(c * albedo_mult for c in (0.14, 0.17, 0.11)),
+                                 0.94, haze_col, 18, 72, 0.62)
+    shrub_aid = "shrub_01" if v10.has_3d_asset("shrub_01") else "tree_stump_01"
+    for ti, (tx, ty, th) in enumerate([(-5.2, 1.4, 3.2), (-3.5, 1.9, 2.6), (8.2, 1.2, 3.4), (9.6, 0.5, 2.7)]):
+        v10.spawn_v11_glb_instance(
+            shrub_aid if ti % 2 == 0 else "tree_stump_01", f"{name}_Tree_{ti}",
+            loc=(tx, ty, 0.0), rot_deg=(0, 0, ti * 65.0),
+            target_dims=(1.25, 1.25, th) if ti % 2 == 0 else (0.65, 0.65, th),
+            parent=root, override_mat=tree_m,
+        )
 
-    # 2. Cluster of dark village cypress/hedgerow trees framing the farmhouse naturally!
-    for tx, ty, tr, th in [(-4.8, 1.2, 0.95, 3.8), (-3.5, 1.8, 0.78, 3.1), (7.2, 1.1, 1.05, 4.1), (8.6, 0.4, 0.80, 3.0)]:
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=tr, location=(tx, ty, th * 0.58))
-        tr_o = bpy.context.active_object; tr_o.parent = root; tr_o.scale = (0.95, 0.95, 1.65)
-        for p in tr_o.data.polygons: p.use_smooth = True
-        tr_o.data.materials.append(tree_m)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.14, depth=th * 0.45, location=(tx, ty, th * 0.22))
-        tk = bpy.context.active_object; tk.parent = root; tk.data.materials.append(timber_m)
-
-    # 3. Optional Shattered Gothic Church Bell-Tower Ruin (right where smoking plume rises!)
+    # 3. Real Polyfork Gothic Brick Church Spire + Ruined Gable (`pf_brick_church` + `pf_ruined_gable` / `skf_ruined_church`!)
     if include_church:
-        cx, cy = 11.2, 1.8
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, cy, 2.8))
-        tw = bpy.context.active_object; tw.parent = root; tw.scale = (2.1, 2.1, 5.6); tw.data.materials.append(stone_m)
-        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1.35, radius2=0.16, depth=3.2, location=(cx, cy, 7.1))
-        sp = bpy.context.active_object; sp.parent = root; sp.rotation_euler = Euler((0, 0, math.pi / 4), 'XYZ'); sp.data.materials.append(slate_m)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx - 2.6, cy, 1.45))
-        nv = bpy.context.active_object; nv.parent = root; nv.scale = (3.8, 2.4, 2.9); nv.data.materials.append(stone_m)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, cy - 1.08, 3.8))
-        arch = bpy.context.active_object; arch.parent = root; arch.scale = (0.65, 0.14, 1.35); arch.data.materials.append(win_m)
+        cx, cy = 11.4, 1.8
+        if v10.has_3d_asset("skf_ruined_church"):
+            v10.load_v10_isolated_asset(
+                "skf_ruined_church", f"{name}_SKFChurch", loc=(cx, cy, 0.0), rot_deg=(0, 0, -18),
+                target_height=9.2, darken_mult=dk, haze_col=haze_col, haze_fac=h_fac,
+            ).parent = root
+        else:
+            v10.spawn_v11_glb_instance(
+                "pf_brick_church", f"{name}_Church", loc=(cx, cy, 0.0), rot_deg=(0, 0, -18.0),
+                target_height=9.2, parent=root, darken_mult=dk, haze_col=haze_col, haze_fac=h_fac,
+            )
+            v10.spawn_v11_glb_instance(
+                "pf_ruined_gable", f"{name}_RuinedWing", loc=(cx - 3.6, cy + 0.6, 0.0), rot_deg=(0, 0, 12.0),
+                target_height=4.0, parent=root, darken_mult=dk * 0.90, haze_col=haze_col, haze_fac=h_fac,
+            )
     return root
 
 
@@ -1437,96 +1370,26 @@ def make_v9_connected_telegraph_line(name="V9_CC0TelegraphLine", pts_xyz=(), hei
 
 def make_v9_ww1_bell_tent(name="V9_BellTent", loc=(0.0, 0.0, 0.0), scale=1.0, rot_z_deg=0.0,
                           tint=(0.74, 0.66, 0.50), haze_col=(0.86, 0.84, 0.82)):
-    """High-Craft Sculpted WWI Military Canvas Bell-Tent (`REF f1216/f1218` exact silhouette!):
-    - 24-sided vertical canvas skirt wall + gently sagging fluted canvas conical roof (smooth shaded + cloth folds!)
-    - Wooden finial peak + dark recessed triangular open tent doorway + twin parted entry flaps + guy ropes & wooden stakes!"""
+    """V11 100% Real-GLB WWI Military Canvas Tent (`pf_commander_tent` / `pf_soldiers_tent` / `skf_military_tent`,
+    `REF f1216/f1218` — ZERO procedural cone/cylinder tents!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
     root.location = Vector(loc)
     root.rotation_euler = Euler((0.0, 0.0, math.radians(rot_z_deg)), 'XYZ')
     root.scale = (scale, scale, scale)
 
-    # Woven canvas material with subtle vertical panel seams & warm weathered dirt gradient near base!
-    cv_m = bpy.data.materials.new(f"{name}_Canvas")
-    cv_m.use_nodes = True; nt = cv_m.node_tree; nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial"); bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
-    n_c = nt.nodes.new("ShaderNodeTexNoise"); n_c.inputs["Scale"].default_value = 14.0; n_c.inputs["Detail"].default_value = 6.0
-    nt.links.new(tc.outputs["Object"], n_c.inputs["Vector"])
-    z_mud = nt.nodes.new("ShaderNodeMapRange"); z_mud.inputs["From Min"].default_value = 0.0; z_mud.inputs["From Max"].default_value = 0.75; z_mud.clamp = True
-    nt.links.new(sep.outputs["Z"], z_mud.inputs["Value"])
-    mx_b = nt.nodes.new("ShaderNodeMix"); mx_b.data_type = 'RGBA'
-    mx_b.inputs["A"].default_value = (tint[0] * 0.45, tint[1] * 0.40, tint[2] * 0.34, 1.0)
-    mx_b.inputs["B"].default_value = (*tint, 1.0)
-    nt.links.new(z_mud.outputs["Result"], mx_b.inputs["Factor"])
-    mx_n = nt.nodes.new("ShaderNodeMix"); mx_n.data_type = 'RGBA'; mx_n.blend_type = 'MULTIPLY'; mx_n.inputs["Factor"].default_value = 0.16
-    nt.links.new(mx_b.outputs["Result"], mx_n.inputs["A"]); nt.links.new(n_c.outputs["Color"], mx_n.inputs["B"])
-    nt.links.new(mx_n.outputs["Result"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.90
-    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Strength"].default_value = 0.12; bmp.inputs["Distance"].default_value = 0.015
-    nt.links.new(n_c.outputs["Fac"], bmp.inputs["Height"]); nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-
-    dark_in_m = v6.make_hazed_matte(f"{name}_DarkDoor", (0.045, 0.038, 0.034), 0.96, haze_col, 15, 60, 0.14)
-    wood_m    = v6.make_hazed_matte(f"{name}_PoleWood", (0.30, 0.18, 0.09), 0.84, haze_col, 15, 60, 0.14)
-    rope_m    = v6.make_hazed_matte(f"{name}_Rope",     (0.54, 0.46, 0.34), 0.88, haze_col, 15, 60, 0.14)
-
-    # Sculpted canvas bell-tent mesh with gentle catenary roof drape & vertical tension pleats (`bmesh`)
-    bm = bmesh.new()
-    n_u = 24
-    rings = []
-    profile = [
-        (0.00, 1.72), (0.35, 1.68), (0.72, 1.64),  # Vertical canvas skirt wall
-        (1.05, 1.38), (1.45, 1.02), (1.92, 0.64), (2.38, 0.28), (2.72, 0.05)  # Gently concave draped bell roof
-    ]
-    for ri, (rz, rr) in enumerate(profile):
-        row = []
-        pleat_amp = 0.035 if 1 <= ri <= 5 else 0.010
-        for iu in range(n_u):
-            ang = (iu / float(n_u)) * math.tau
-            r_cur = rr + pleat_amp * math.cos(ang * 12.0)
-            row.append(bm.verts.new((r_cur * math.cos(ang), r_cur * math.sin(ang), rz)))
-        rings.append(row)
-    for ri in range(len(rings) - 1):
-        for iu in range(n_u):
-            iu2 = (iu + 1) % n_u
-            bm.faces.new((rings[ri][iu], rings[ri][iu2], rings[ri + 1][iu2], rings[ri + 1][iu]))
-    tip = bm.verts.new((0.0, 0.0, 2.78))
-    for iu in range(n_u):
-        bm.faces.new((rings[-1][iu], rings[-1][(iu + 1) % n_u], tip))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    me = bpy.data.meshes.new(f"{name}_BodyM"); bm.to_mesh(me); bm.free()
-    for p in me.polygons: p.use_smooth = True
-    body = bpy.data.objects.new(f"{name}_Body", me); bpy.context.collection.objects.link(body)
-    body.parent = root; body.data.materials.append(cv_m)
-
-    # Wooden center finial mast poking cleanly out of peak
-    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.042, depth=0.38, location=(0.0, 0.0, 2.86))
-    fin = bpy.context.active_object; fin.parent = root; fin.data.materials.append(wood_m)
-
-    # Dark recessed triangular tent doorway opening facing -Y + two curled back entry flaps!
-    bm_d = bmesh.new()
-    v0 = bm_d.verts.new((-0.56, -1.66, 0.0)); v1 = bm_d.verts.new((0.56, -1.66, 0.0))
-    v2 = bm_d.verts.new((0.0, -1.10, 1.48))
-    bm_d.faces.new((v0, v1, v2))
-    me_d = bpy.data.meshes.new(f"{name}_DoorM"); bm_d.to_mesh(me_d); bm_d.free()
-    door = bpy.data.objects.new(f"{name}_Door", me_d); bpy.context.collection.objects.link(door)
-    door.parent = root; door.data.materials.append(dark_in_m)
-
-    # 6 angled taut guy ropes & small wooden stakes anchoring tent eaves into mud!
-    cd_r = bpy.data.curves.new(f"{name}_RopesC", 'CURVE'); cd_r.dimensions = '3D'; cd_r.bevel_depth = 0.008
-    for gi in range(6):
-        ang = gi * (math.tau / 6.0) + 0.52
-        sp = cd_r.splines.new('POLY'); sp.points.add(1)
-        sp.points[0].co = (1.64 * math.cos(ang), 1.64 * math.sin(ang), 0.72, 1.0)
-        sp.points[1].co = (2.35 * math.cos(ang), 2.35 * math.sin(ang), 0.04, 1.0)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.024, depth=0.22,
-                                            location=(2.35 * math.cos(ang), 2.35 * math.sin(ang), 0.08))
-        st = bpy.context.active_object; st.parent = root
-        st.rotation_euler = Euler((0.25 * math.sin(ang), -0.25 * math.cos(ang), 0.0), 'XYZ')
-        st.data.materials.append(wood_m)
-    ro = bpy.data.objects.new(f"{name}_Ropes", cd_r); bpy.context.collection.objects.link(ro)
-    ro.parent = root; ro.data.materials.append(rope_m)
+    if v10.has_3d_asset("skf_military_tent"):
+        t_obj = v10.load_v10_isolated_asset("skf_military_tent", f"{name}_SKF", loc=(0, 0, 0),
+                                            target_dims=(2.8, 2.8, 2.45), darken_mult=0.82, tint_rgb=tint,
+                                            haze_col=haze_col, haze_fac=0.14)
+        if t_obj: t_obj.parent = root
+    else:
+        # Compact military camp proportions (`2.6 x 2.6 x 2.25m`) so sky & horizon camp silhouette breathe (`REF f1218`!)
+        v10.spawn_v11_glb_instance(
+            "pf_soldiers_tent", f"{name}_GLB", loc=(0, 0, 0), rot_deg=(0, 0, 0),
+            target_dims=(2.60, 2.60, 2.25), parent=root, darken_mult=0.84, tint_rgb=tint,
+            haze_col=haze_col, haze_fac=0.18,
+        )
     return root
 
 

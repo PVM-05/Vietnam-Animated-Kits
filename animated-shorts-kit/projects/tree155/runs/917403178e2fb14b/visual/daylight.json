@@ -1,0 +1,20 @@
+{
+  "original": {
+    "frames": 80,
+    "luma": 166.28639110725308,
+    "contrast": 58.01053571701639,
+    "saturation": 68.94738493441358
+  },
+  "goal": {
+    "luma": 153.92,
+    "contrast": 48.0597,
+    "saturation": 74.3998
+  },
+  "result": {
+    "frames": 80,
+    "luma": 154.093637345679,
+    "contrast": 49.21369544126947,
+    "saturation": 73.16045524691359
+  },
+  "filter": "eq=contrast=0.85:brightness=-0.011218189106401695:saturation=1.0420152221670334"
+}

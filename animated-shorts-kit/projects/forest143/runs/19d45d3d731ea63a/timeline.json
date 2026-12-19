@@ -1,0 +1,21 @@
+{
+  "caps": [
+    {
+      "text": "Du khách",
+      "start": 0.0,
+      "end": 1.25
+    },
+    {
+      "text": "bước qua",
+      "start": 1.25,
+      "end": 2.5
+    },
+    {
+      "text": "lối rừng.",
+      "start": 2.5,
+      "end": 3.75
+    }
+  ],
+  "fps": 24,
+  "frames": 90
+}

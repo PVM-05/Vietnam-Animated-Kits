@@ -1,0 +1,15 @@
+{
+  "title": "Bên chiến hào",
+  "audio": {
+    "grade": "archive_rich"
+  },
+  "scenes": [
+    {
+      "id": "trench",
+      "antigravity": "1b",
+      "in_frame": 190,
+      "out_frame": 269,
+      "exchange": true
+    }
+  ]
+}

@@ -93,7 +93,8 @@ def build_act4_p1_sunrise_binos(w=540, h=960, samples=24, motion_blur=False):
     haze_col = (0.78, 0.82, 0.90)
     bag_mat = v6.make_pbr_linen_sandbag_mat("V9_BinosLinen", tint=(0.82, 0.70, 0.44), haze_col=haze_col, haze_amt=0.14)
     far_bag_mat = v6.make_pbr_linen_sandbag_mat("V9_FarLinenWhite", tint=(0.86, 0.86, 0.90), haze_col=haze_col, haze_amt=0.45)
-    trench_floor = v6.make_pbr_planks_mat("V9_TrenchFloorPlanks", tint=(0.56, 0.36, 0.28))
+    trench_floor = v6.make_pbr_wet_mud_mat("V9_BinosFgClayMud", fg_tint=(0.36, 0.21, 0.13), bg_tint=(0.32, 0.20, 0.14),
+                                           haze_col=haze_col, haze_amt=0.14, scale=0.35)
     dust_hill = v6.make_pbr_wet_mud_mat("V9_BinosDustHills", fg_tint=(0.60, 0.54, 0.48), bg_tint=(0.64, 0.62, 0.60),
                                         haze_col=haze_col, haze_amt=0.56, scale=0.28)
     bark_grey = v9env.make_v9_crisp_bark_mat("V9_BinosDeadBark", ridge_col=(0.56, 0.48, 0.42),
@@ -104,8 +105,9 @@ def build_act4_p1_sunrise_binos(w=540, h=960, samples=24, motion_blur=False):
     steel_mat = v6.a.make_metal_mat("V9_BinoSteel", (0.12, 0.13, 0.16), 0.45, 0.40)
 
     fg_list, mg_list, bg_list = [], [], []
-    bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0.0, -2.5, 0.0))
-    fg_fl = bpy.context.active_object; fg_fl.scale = (18.0, 10.0, 1.0); fg_fl.data.materials.append(trench_floor)
+    # Extended smooth mud ground (`y = -21..+3`) so `f0705` opening flyover (`cam_y = -12.68`) has ZERO bottom sky gap!
+    bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0.0, -9.0, 0.0))
+    fg_fl = bpy.context.active_object; fg_fl.scale = (26.0, 24.0, 1.0); fg_fl.data.materials.append(trench_floor)
 
     terrain = v8.make_cratered_battlefield_terrain(
         "V9_BinosCraterHills", mat=dust_hill, size_x=52.0, size_y=36.0, center=(0.0, 20.5), nx=72, ny=56,
@@ -121,11 +123,12 @@ def build_act4_p1_sunrise_binos(w=540, h=960, samples=24, motion_blur=False):
                                                  bag_mat=far_bag_mat, step_x=0.62, step_z=0.19, jitter_seed=2026, subsurf_lvl=1))
     fg_list.append(v6.make_concertina_barbed_wire("V9_FrontConcertina", loc=(0.0, -0.52, 0.0), length=3.4, n_coils=10, radius=0.35))
 
-    # Foreground red-and-white tin canister + grass tufts + pebbles (`act4_sunrise_binos_f0732.png`!)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.042, depth=0.14, location=(-0.56, -1.18, 0.042))
-    tin = bpy.context.active_object; tin.rotation_euler = Euler((math.pi / 2, 0.0, 0.45), 'XYZ')
-    tin.data.materials.append(v6.a.make_matte_mat("V9_TinRed", (0.78, 0.14, 0.14), (0.32, 0.06, 0.06), rough=0.35, spec=0.6))
-    fg_list.append(tin)
+    # V11.3 REAL Poly Haven `russian_food_cans_01` + grass tufts + pebbles + silhouetted No Man's Land midground obstacles (`REF f0705`!)
+    import v10_real3d_kit as v10
+    tin = v10.load_v10_isolated_asset("russian_food_cans_01", "V11_BinoFgRationCan",
+                                      loc=(-0.56, -1.18, 0.0), rot_deg=(0, 0, 26),
+                                      target_height=0.14, darken_mult=0.86)
+    if tin: fg_list.append(tin)
     grass_m = v6.a.make_matte_mat("V9_GrassTuft", (0.86, 0.78, 0.38), (0.44, 0.38, 0.16))
     for gx, gy in [(-0.88, -1.35), (-0.76, -1.42), (-0.64, -1.30), (0.72, -1.45)]:
         for ang in (-0.35, 0.0, 0.32):
@@ -133,6 +136,30 @@ def build_act4_p1_sunrise_binos(w=540, h=960, samples=24, motion_blur=False):
             gr = bpy.context.active_object; gr.rotation_euler = Euler((0, ang, 0), 'XYZ'); gr.data.materials.append(grass_m)
     fg_list.append(v8.scatter_ground_debris("V9_BinosClods", center=(0.0, -1.15), radius_xy=(1.5, 0.65),
                                             count=20, base_z=0.0, mat=dark_wood, size_range=(0.02, 0.05), seed=1917))
+    # Silhouetted midground Polyfork WWI obstacles flanking No Man's Land corridor (`REF f0705` opening sunrise fly-over!)
+    for bi_m, (aid_m, b_loc, b_rz, b_dims) in enumerate([
+        ("pf_field_barricade", (-2.15, -4.60, 0.0),  18.0, (2.25, 1.05, 1.05)),
+        ("pf_barbed_fence",    ( 2.35, -3.40, 0.0), -14.0, (2.65, 0.85, 1.02)),
+        ("pf_field_barricade", (-1.85, -2.05, 0.0),  -8.0, (1.95, 0.92, 0.92)),
+    ]):
+        ob_m = v10.spawn_v11_glb_instance(aid_m, f"V11_BinoMidObst_{bi_m}", loc=b_loc, rot_deg=(0, 0, b_rz),
+                                          target_dims=b_dims, override_mat=dark_wood)
+        if ob_m: mg_list.append(ob_m)
+
+    # Real Foreground Sunlit Fake Tree at `(0.76, -9.5, 0.0)` framing right ~32% of `f0705` (`cam_y=-12.68`, exact `REF f0705`!)
+    # Camera rockets cleanly past its left flank (`0.42m` clearance) and leaves it `5.35m` behind camera on `f0725/f0738`!
+    bark_fg = v9env.make_v9_crisp_bark_mat("V9_BinosFgFakeTreeBark", ridge_col=(0.94, 0.78, 0.50),
+                                           crevice_col=(0.04, 0.03, 0.035), haze_col=haze_col, haze_amt=0.04)
+    fg_fake_tree = v6.make_v5_braided_tree("V9_BinosOpeningFakeTree", bark_fg, loc=(0.76, -9.5, 0.0), height=6.4, v_notch=False)
+    fg_list.append(fg_fake_tree)
+    # Tight-spread warm sunrise key bounce illuminating ONLY the foreground opening Fake Tree trunk (`REF f0705` crisp golden bark w/ deep flutes!)
+    ld_ft = bpy.data.lights.new("V9_OpeningTreeSunKey", type='AREA')
+    ld_ft.energy = 320.0; ld_ft.color = (1.0, 0.84, 0.52); ld_ft.size = 1.6
+    try: ld_ft.spread = math.radians(38.0)
+    except Exception: pass
+    lo_ft = bpy.data.objects.new("V9_OpeningTreeSunKey", ld_ft); bpy.context.collection.objects.link(lo_ft)
+    lo_ft.location = Vector((-3.2, -12.6, 3.6))
+    lo_ft.rotation_euler = (Vector((0.76, -9.5, 2.3)) - lo_ft.location).to_track_quat('-Z', 'Y').to_euler()
 
     # Giant Fake Tree Sunrise Shadow Casters (real opaque-shadow cubes casting crisp diagonal tree crown shadow across sandbags & foreground!)
     sh_mat = v6.a.make_matte_mat("V9_ShadowCasterM", (0.20, 0.14, 0.08), (0.08, 0.05, 0.03))
@@ -145,9 +172,12 @@ def build_act4_p1_sunrise_binos(w=540, h=960, samples=24, motion_blur=False):
         sc_o = bpy.context.active_object; sc_o.name = nm_sh; sc_o.scale = ps
         sc_o.rotation_euler = Euler((0, ry, 0), 'XYZ'); sc_o.visible_camera = False; sc_o.data.materials.append(sh_mat)
 
+    import v10_real3d_kit as v10
     for wx in (-1.38, 1.38):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(wx, 0.45, 0.85))
-        po = bpy.context.active_object; po.scale = (0.16, 0.16, 1.75); po.data.materials.append(dark_wood); mg_list.append(po)
+        po = v10.spawn_v11_glb_instance("pf_oak_plank_tile", f"V11_BinoPost_{wx:+.1f}",
+                                        loc=(wx, 0.45, 0.85), rot_deg=(0, 90, 0),
+                                        target_dims=(1.75, 0.16, 0.16), center_z=True, override_mat=dark_wood)
+        if po: mg_list.append(po)
 
     # 3 V9DynamicRig GERMAN STAHLHELM SOLDIERS (Smooth binocular raise `f0726-f0730` + staggered reactions!)
     gl = v9.build_v9_char("V9_GermanLeft", loc=(-0.86, 0.48, -0.14), uniform_png="uni_german.png",
@@ -212,24 +242,19 @@ def build_act4_p1_sunrise_binos(w=540, h=960, samples=24, motion_blur=False):
     bg_list.append(v8.make_chevaux_de_frise("V9_BinoX1", loc=(-2.2, 6.2, 0.85), length=2.4, rot_z_deg=10, wood_mat=dark_wood))
     bg_list.append(v8.make_chevaux_de_frise("V9_BinoX2", loc=(2.4, 6.5, 0.85), length=2.4, rot_z_deg=-12, wood_mat=dark_wood))
 
-    # White WWI Observation Kite Balloon centered high in bright cobalt sky (`act4_sunrise_binos_f0732.png`!)
+    # V11 REAL Polyfork `pf_barrage_balloon` White WWI Observation Kite Balloon (`REF f0732` — ZERO UV spheres!)
     bln_m = v6.make_hazed_matte("V9_WhiteBalloon", (0.96, 0.95, 0.94), 0.72, haze_col, 14, 58, 0.24)
-    bln_root = bpy.data.objects.new("V9_ObsBalloon", None); bpy.context.collection.objects.link(bln_root)
-    bln_root.location = (0.35, 31.0, 8.2); bln_root.scale = (0.72, 0.72, 0.72); bln_root.rotation_euler = Euler((0.08, 0.12, -0.45), 'XYZ')
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=1.55, location=(0, 0, 0))
-    bh = bpy.context.active_object; bh.parent = bln_root; bh.scale = (1.32, 0.92, 0.94)
-    for p in bh.data.polygons: p.use_smooth = True
-    bh.data.materials.append(bln_m)
-    for fl_p in [(1.55, 0.0, -0.68), (1.55, 0.62, 0.0), (1.55, -0.62, 0.0)]:
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.58, location=fl_p)
-        fn = bpy.context.active_object; fn.parent = bln_root; fn.scale = (1.25, 0.65, 0.65)
-        for p in fn.data.polygons: p.use_smooth = True
-        fn.data.materials.append(bln_m)
-    bg_list.append(bln_root)
+    bln_root = v10.load_v10_isolated_asset(
+        "pf_barrage_balloon", "V9_ObsBalloon", loc=(0.35, 31.0, 8.2), rot_deg=(5, 7, -115),
+        keep_submeshes=["balloon"], target_dims=(2.0, 4.1, 2.0), center_z=True,
+        override_mat=bln_m, preferred_skf_id="skf_caquot_balloon",
+    )
+    if bln_root: bg_list.append(bln_root)
 
     smart_cam = sd.SmartRicksCamera("Cam_Act4P1", f_start=F_START, f_end=F_END)
-    smart_cam.add_segment(695, 725, (-0.18, -11.5, 2.25), (0.0, -4.15, 1.62), (0.0, 0.60, 1.15), (0.0, 0.60, 1.08), 32.0, 36.0, curve="ease_out")
-    smart_cam.add_segment(725, 748, (0.0, -4.15, 1.62),   (0.02, -4.10, 1.61),(0.0, 0.60, 1.08), (0.0, 0.60, 1.08), 36.0, 36.2, curve="linear", creep_hold=True)
+    # Epic sunrise fly-over right past Fake Tree (`f0705` tree looms along right 35%!) -> glides smoothly onto 3 Germans (`f0725/f0738`)!
+    smart_cam.add_segment(695, 722, (-0.15, -15.8, 2.28), (0.0, -4.15, 1.62), (0.18, 0.60, 1.38), (0.0, 0.60, 1.08), 30.0, 36.0, curve="smootherstep")
+    smart_cam.add_segment(722, 748, (0.0, -4.15, 1.62),   (0.02, -4.10, 1.61),(0.0, 0.60, 1.08), (0.0, 0.60, 1.08), 36.0, 36.2, curve="linear", creep_hold=True)
     smart_cam.set_auto_rack_focus(lambda f: Vector((0.0, 0.44, 1.25)), fstop=2.8)
     smart_cam.bake(sc, motion_blur=motion_blur, shutter=0.16)
 
@@ -243,20 +268,21 @@ def build_act4_p1_sunrise_binos(w=540, h=960, samples=24, motion_blur=False):
 # ==============================================================================
 
 def _make_enamel_coffee_mug(name="V9_EnamelMug"):
-    """Exact `f0765`/`f0781` White Enamel Camp Coffee Mug w/ Bright Cobalt-Blue Rim + 2 Undulating Steam Ribbons!"""
+    """V11 100% Real-GLB White Enamel Camp Coffee Mug (`pf_office_mug` + cobalt-blue rim accent + 2 steam ribbons, `REF f0765`!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
-    white_m = v6.a.make_matte_mat(f"{name}_W", (0.94, 0.94, 0.95), (0.58, 0.60, 0.66), rough=0.22, spec=0.65)
+    white_m = v6.a.make_matte_mat(f"{name}_W", (0.96, 0.96, 0.97), (0.72, 0.74, 0.78), rough=0.22, spec=0.65)
+    bsdf_w = white_m.node_tree.nodes.get("Principled BSDF")
+    if bsdf_w and "Emission Color" in bsdf_w.inputs:
+        bsdf_w.inputs["Emission Color"].default_value = (0.94, 0.95, 0.98, 1.0)
+        bsdf_w.inputs["Emission Strength"].default_value = 0.24
     blue_m = v6.a.make_matte_mat(f"{name}_RimBlue", (0.14, 0.36, 0.86), (0.06, 0.16, 0.42), rough=0.24)
-    coffee_m = v6.a.make_matte_mat(f"{name}_Coffee", (0.08, 0.04, 0.02), (0.03, 0.01, 0.01), rough=0.12)
 
-    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.072, depth=0.145, location=(0, 0, 0))
-    body = bpy.context.active_object; body.parent = root; body.data.materials.append(white_m)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.072, minor_radius=0.009, major_segments=20, minor_segments=8, location=(0, 0, 0.072))
+    v10.spawn_v11_glb_instance("pf_office_mug", f"{name}_GLB", loc=(0, 0, 0), rot_deg=(0, 0, 180),
+                               target_dims=(0.175, 0.145, 0.148), parent=root,
+                               center_z=True, override_mat=white_m)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.068, minor_radius=0.0085, major_segments=20, minor_segments=8, location=(0.012, 0, 0.072))
     rim = bpy.context.active_object; rim.parent = root; rim.data.materials.append(blue_m)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=0.064, depth=0.01, location=(0, 0, 0.064))
-    cf = bpy.context.active_object; cf.parent = root; cf.data.materials.append(coffee_m)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.042, minor_radius=0.009, major_segments=16, minor_segments=6, location=(-0.082, 0, 0.0))
-    hdl = bpy.context.active_object; hdl.parent = root; hdl.rotation_euler = Euler((math.pi / 2, 0, 0), 'XYZ'); hdl.data.materials.append(white_m)
 
     # Two wispy translucent white sinuous steam ribbons rising continuously upward (`f0765` exact!)
     st_m = bpy.data.materials.new(f"{name}_SteamM")
@@ -282,26 +308,13 @@ def _make_enamel_coffee_mug(name="V9_EnamelMug"):
 
 
 def _make_tall_trench_periscope(name, loc, rot_z=0.0, with_optical_mirror=False, mirror_pitch=0.005):
-    """Exact `f0765`/`f0799` Tall Riveted Light-Blue Steel Box Trench Periscope wrapped in Tan Canvas + Ropes!"""
+    """V10 Exact `REF f0765`/`f0805` Tall Riveted Slate-Blue Sheet-Metal Trench Periscope w/ Tan Canvas & X-Laced Hemp Rope!"""
     if with_optical_mirror:
-        # Exact V8.1/V8.4 verified optical mirror studio head (`loc = (-0.22, 0.54, 1.34)`!) — clean unobstructed 45° mirror!
         peri, mir = v7.make_v7_periscope_studio(name, loc=(loc[0], loc[1], loc[2] + 1.34), rot_z=rot_z, mirror_pitch=mirror_pitch)
         return peri, mir
     else:
-        root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
-        root.location = Vector(loc); root.rotation_euler = Euler((0, 0, rot_z), 'XYZ')
-        steel_m = v6.a.make_matte_mat(f"{name}_LightSteel", (0.54, 0.64, 0.74), (0.24, 0.30, 0.38), rough=0.42)
-        canvas_m = v6.a.make_matte_mat(f"{name}_TanWrap", (0.78, 0.70, 0.44), (0.42, 0.36, 0.22), rough=0.86)
-        dark_m = v6.a.make_matte_mat(f"{name}_Head", (0.14, 0.16, 0.20), (0.05, 0.06, 0.08), rough=0.40)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 1.55))
-        s = bpy.context.active_object; s.parent = root; s.scale = (0.24, 0.24, 1.52); s.data.materials.append(steel_m)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 1.88))
-        w = bpy.context.active_object; w.parent = root; w.scale = (0.27, 0.27, 0.36); w.data.materials.append(canvas_m)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.04, 0, 2.38))
-        h = bpy.context.active_object; h.parent = root; h.scale = (0.34, 0.26, 0.28); h.data.materials.append(steel_m)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.16, 0, 1.52))
-        e = bpy.context.active_object; e.parent = root; e.scale = (0.18, 0.12, 0.12); e.data.materials.append(dark_m)
-        return root, None
+        import v10_real3d_kit as v10
+        return v10.make_v10_hero_trench_periscope(name, loc=loc, rot_z=rot_z), None
 
 
 def build_act4_p2_periscope(w=540, h=960, samples=24, motion_blur=False):
@@ -311,25 +324,19 @@ def build_act4_p2_periscope(w=540, h=960, samples=24, motion_blur=False):
     sc.frame_start = F_START; sc.frame_end = F_END
     _setup_cycles_safe(sc, samples=samples, adaptive_thr=0.016, motion_blur=motion_blur)
 
-    # Rich vivid cobalt blue morning sky with crisp white clouds (`glossy_reflects_sky=True` for real Cycles 45° mirror!)
-    w_peri = v6.setup_v6_world("sunrise_band", glossy_reflects_sky=True)
-    for nd in w_peri.node_tree.nodes:
-        if nd.type == 'VALTORGB' and len(nd.color_ramp.elements) == 3:
-            nd.color_ramp.elements[1].position = 0.065
-            nd.color_ramp.elements[2].position = 0.24
-        elif nd.type == 'MAP_RANGE' and abs(nd.inputs["From Min"].default_value - 0.255) < 0.02:
-            nd.inputs["From Min"].default_value = 0.115
-            nd.inputs["From Max"].default_value = 0.068
+    # Rich vivid cobalt blue morning sky with crisp sculptural cel clouds (`glossy_reflects_sky=True` for real Cycles 45° mirror!)
+    v6.setup_v6_world("sunrise_band", glossy_reflects_sky=True)
     v6.add_sun("V9_SunPeri", rot_deg=(54, -14, 52), energy=6.0, col_rgb=(1.0, 0.88, 0.62), angle_deg=2.0)
 
     haze = (0.76, 0.82, 0.92)
-    mud_m = v9env.make_v9_wet_clay_puddle_mat("V9_PeriMud", puddle_z=-0.22, dry_col=(0.36, 0.21, 0.14),
-                                              wet_col=(0.14, 0.09, 0.07), haze_col=haze, haze_amt=0.32)
-    bark_m = v9env.make_v9_crisp_bark_mat("V9_PeriFakeBark", ridge_col=(0.98, 0.84, 0.56), crevice_col=(0.16, 0.12, 0.12))
+    # Matte dark No Man's Land mud inside optical mirror (ZERO blown-out white glare!)
+    mud_m = v6.make_hazed_matte("V9_PeriMud", (0.22, 0.12, 0.08), rough=0.92, haze_col=haze, start_m=18.0, end_m=62.0, haze_amt=0.24)
+    bark_m = v9env.make_v9_crisp_bark_mat("V9_PeriFakeBark", ridge_col=(1.00, 0.86, 0.56), crevice_col=(0.14, 0.10, 0.09))
     bag_m = v6.make_pbr_linen_sandbag_mat("V9_PeriBags", tint=(0.82, 0.74, 0.52), haze_col=haze, haze_amt=0.10)
-    plank_m = v6.make_pbr_planks_mat("V9_PeriTrenchWood", tint=(0.68, 0.52, 0.34))
-    dark_step_m = v6.make_pbr_planks_mat("V9_PeriFireStep", tint=(0.24, 0.16, 0.12))
-    post_m = v6.make_hazed_matte("V9_PeriPost", (0.28, 0.16, 0.10), 0.88, haze, 6, 36, 0.06)
+    # V9.12b Dark weathered WWI timber trench duckboards & slate-charcoal trench revetment wall (`REF f0765` exact!)
+    plank_m = v6.make_pbr_planks_mat("V9_PeriTrenchWood", tint=(0.24, 0.22, 0.20))
+    dark_step_m = v6.make_pbr_planks_mat("V9_PeriFireStep", tint=(0.22, 0.13, 0.08))
+    post_m = v6.make_hazed_matte("V9_PeriPost", (0.22, 0.13, 0.08), 0.88, haze, 6, 36, 0.06)
 
     terrain = v8.make_cratered_battlefield_terrain(
         "V9_PeriTerrain", mat=mud_m, size_x=88.0, size_y=88.0, center=(4.0, -2.0), nx=84, ny=84,
@@ -338,79 +345,80 @@ def build_act4_p2_periscope(w=540, h=960, samples=24, motion_blur=False):
         ridge_y=24.0, ridge_amp=1.0, seed=1915
     )
 
-    # INTERIOR GERMAN TRENCH STAGE (`X = -8..-4`, cleanly separated from optical mirror stage at `X = 0` so ZERO shadow/mesh collision!)
-    # Interior trench runs along Y (`x=-6.0`), bathed in warm sun on upper plank wall & sandbags, cool shadow on duckboards (`f0765` exact!)
+    # V10 HERO INTERIOR CURVED MULTI-PLANK WWI TRENCH + BACK-LEFT STAIRWAY + RIVETED ROPE-LACED PERISCOPES (`REF f0765` 1:1!)
+    import v10_real3d_kit as v10
     t_off = Vector((-6.5, 0.0, 0.0))
-    dk_t = v6.make_slatted_duckboard("V9_PeriDuckboard", loc=tuple(t_off + Vector((-1.15, 1.25, 0.02))), rot_z_deg=90, length=5.2, width=0.92, num_slats=18, wood_mat=plank_m)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=t_off + Vector((-0.28, 1.25, 0.24)))
-    fstep = bpy.context.active_object; fstep.name = "V9_PeriFireStepObj"; fstep.scale = (0.76, 5.2, 0.48); fstep.data.materials.append(dark_step_m)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=t_off + Vector((0.35, 1.25, 0.85)))
-    twall = bpy.context.active_object; twall.name = "V9_PeriPlankWall"; twall.scale = (0.16, 5.4, 1.65); twall.data.materials.append(plank_m)
-    for py in (-0.4, 0.45, 1.35, 2.25, 3.15):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.055, depth=1.70, location=t_off + Vector((0.24, py, 0.85)))
-        bpy.context.active_object.data.materials.append(post_m)
-    bags_main = v6.make_highpoly_sandbag_wall("V9_PeriMainBags", loc=tuple(t_off + Vector((0.62, 1.25, 1.62))), cols_range=range(-5, 6), rows_count=3,
-                                              bag_mat=bag_m, step_x=0.52, step_z=0.175, yaw_base=math.pi / 2, jitter_seed=1915, subsurf_lvl=2)
-    bags_back = v6.make_highpoly_sandbag_wall("V9_PeriBackWall", loc=tuple(t_off + Vector((-0.65, 4.05, 1.25))), cols_range=range(-4, 4), rows_count=4,
-                                              bag_mat=bag_m, step_x=0.54, step_z=0.175, jitter_seed=1918, subsurf_lvl=1)
-    # Two tall riveted canvas-wrapped steel box periscopes inside interior trench (`f0765` exact!)
-    peri_int1, _ = _make_tall_trench_periscope("V9_IntPeriscope1", loc=tuple(t_off + Vector((0.18, 0.52, 0.0))), rot_z=0.0, with_optical_mirror=False)
-    peri_int2, _ = _make_tall_trench_periscope("V9_IntPeriscope2", loc=tuple(t_off + Vector((0.18, 2.22, 0.0))), rot_z=0.0, with_optical_mirror=False)
+    # Warm sunlit bounce fill inside trench corridor + golden sunlight spill hitting curved far-left duckboard corner & stairs (`REF f0765`!)
+    v6.add_point_light("V9_PeriTrenchFill", tuple(t_off + Vector((-0.85, 0.85, 1.48))), energy=82.0, col_rgb=(1.0, 0.88, 0.72), radius=0.95)
+    v6.add_point_light("V10_PeriCornerSunSpill", tuple(t_off + Vector((-1.15, 3.45, 1.38))), energy=185.0, col_rgb=(1.0, 0.72, 0.36), radius=0.65)
+    curved_trench = v10.make_v10_curved_ww1_trench("V10_CurvedPeriTrench", loc=tuple(t_off), bag_mat=bag_m)
+    dk_t = curved_trench; fstep = curved_trench; twall = curved_trench; bags_main = curved_trench; bags_back = curved_trench
+    # Two tall riveted slate-blue sheet-metal / canvas-wrapped / X-laced hemp-rope periscopes (`REF f0765` exact!)
+    peri_int1, _ = _make_tall_trench_periscope("V9_IntPeriscope1", loc=tuple(t_off + Vector((0.20, 0.36, 0.04))), rot_z=0.0, with_optical_mirror=False)
+    peri_int2, _ = _make_tall_trench_periscope("V9_IntPeriscope2", loc=tuple(t_off + Vector((0.20, 2.08, 0.02))), rot_z=0.0, with_optical_mirror=False)
 
-    # HERO OPTICAL MIRROR PERISCOPE MACRO STAGE (`X = 0` — exact V8.1/V8.4 verified 45° optical mirror reflecting Fake Tree on `f0799`!)
-    peri1, mir1 = _make_tall_trench_periscope("V9_HeroPeriscope1", loc=(-0.22, 0.54, 0.0), rot_z=0.26, with_optical_mirror=True, mirror_pitch=0.005)
+    # HERO OPTICAL MIRROR PERISCOPE MACRO STAGE (`X = 0` — pitched gently upward `-0.048` so vivid blue cloudy sky fills top 55% of mirror!)
+    peri1, mir1 = _make_tall_trench_periscope("V9_HeroPeriscope1", loc=(-0.22, 0.54, 0.0), rot_z=0.26, with_optical_mirror=True, mirror_pitch=-0.048)
     trench_w_m = v8.make_riveted_trench_wall("V9_RivetedWallMacro", loc=(0.12, 0.66, 0.0), num_panels=8, panel_w=0.30, height=1.22, rot_z_deg=-4)
     bags_m_r = v6.make_highpoly_sandbag_wall("V9_MacroBagsStack", loc=(1.55, 2.35, 0.22), cols_range=range(-2, 3), rows_count=4,
                                              bag_mat=bag_m, step_x=0.52, step_z=0.175, jitter_seed=1915, subsurf_lvl=2)
-    # Bored German Stahlhelm peeking lower-right behind sandbags on `f0799`!
-    peek_ger = v9.build_v9_char("V9_PeriPeekGerman", loc=(0.48, 0.95, 0.08), uniform_png="uni_german.png",
+    # Bored German Stahlhelm tucked down below right parapet so `f0805` 45° mirror stays unobstructed (`REF f0805`!)
+    peek_ger = v9.build_v9_char("V9_PeriPeekGerman", loc=(1.18, 1.35, -0.18), uniform_png="uni_german.png",
                                 face_png="face_officer_deadpan.png", helmet_style="stahlhelm", scale=0.82, show_legs=False,
                                 ambient_floor=(0.24, 0.26, 0.32), rim_col=(1.0, 0.86, 0.56), rim_str=0.14)
     v9.set_v9_pose(peek_ger, 799, hip_offset=(0, 0, 0.01), hand_l_local=(-0.24, -0.06, 0.85), hand_r_local=(0.24, -0.06, 0.85))
     v9.set_v9_pose(peek_ger, 815, hip_offset=(0, 0, 0.03), hand_l_local=(-0.24, -0.06, 0.85), hand_r_local=(0.24, -0.06, 0.85))
+    # Hide stray right-edge peeking scout cleanly during 45° mirror macro (`REF f0805` clean wooden wall + sky!)
+    v6.key_vis_tree(peek_ger["root"], 749, True)
+    v6.key_vis_tree(peek_ger["root"], 792, False)
 
-    # REFLECTED WORLD BEHIND CAMERA (reflected razor-sharp inside the 45° Cycles mirror on `f0799`!)
-    ref_tree = v6.make_v5_braided_tree("V9_ReflectedFakeTree", bark_m, loc=(18.6, -18.4, 0.0), height=4.1, v_notch=False)
+    # REFLECTED WORLD BEHIND CAMERA (sunlit golden Fake Tree + vivid cloudy sky + dark mud/barbed wire inside 45° mirror on `f0805`!)
+    ref_tree = v6.make_v5_braided_tree("V9_ReflectedFakeTree", bark_m, loc=(18.6, -18.4, 0.25), height=4.9, v_notch=False)
     ref_tree.rotation_euler = Euler((0.0, 0.10, 0.0), 'XYZ')
+    # Dedicated warm golden sunrise bounce lighting the mirror-facing flank of `V9_ReflectedFakeTree` (`REF f0805` glowing golden trunk!)
+    ld_rt = bpy.data.lights.new("V9_RefTreeSunBounce", type='AREA')
+    ld_rt.energy = 3200.0; ld_rt.color = (1.0, 0.86, 0.54); ld_rt.size = 2.6
+    try: ld_rt.spread = math.radians(48.0)
+    except Exception: pass
+    lo_rt = bpy.data.objects.new("V9_RefTreeSunBounce", ld_rt); bpy.context.collection.objects.link(lo_rt)
+    lo_rt.location = Vector((12.4, -12.8, 4.4))
+    lo_rt.rotation_euler = (Vector((18.6, -18.4, 2.4)) - lo_rt.location).to_track_quat('-Z', 'Y').to_euler()
     rng_p = random.Random(1915)
     for row_d in (11.2, 13.8, 16.2):
-        for k in range(-5, 5):
-            px = row_d + k * 0.74 + rng_p.uniform(-0.22, 0.22)
-            py = -row_d + k * 0.74 + rng_p.uniform(-0.22, 0.22)
-            sh = rng_p.uniform(0.95, 1.45)
-            bpy.ops.mesh.primitive_cylinder_add(vertices=7, radius=0.048, depth=sh, location=(px, py, sh * 0.45))
-            po = bpy.context.active_object; po.rotation_euler = Euler((rng_p.uniform(-0.18, 0.18), rng_p.uniform(-0.18, 0.18), 0), 'XYZ')
-            po.data.materials.append(post_m)
+        for k in range(-2, 3):
+            px = row_d + k * 2.2
+            py = -row_d + k * 2.2
+            v10.spawn_v11_glb_instance("pf_barbed_fence", f"V11_RefWireRow_{int(row_d)}_{k}",
+                                       loc=(px, py, 0.0), rot_deg=(0, 0, 45.0),
+                                       target_dims=(3.2, 0.95, 1.15), override_mat=post_m)
     bw1 = v6.make_concertina_barbed_wire("V9_RefWire1", loc=(12.4, -12.2, 0.0), length=11.5, n_coils=28, radius=0.38)
     bw1.rotation_euler = Euler((0, 0, math.radians(45.0)), 'XYZ')
-    # Crisp Sculpted White WWI Observation Kite Balloon floating prominently in upper cobalt sky above periscope hood (`REF f0799` exact!)
+    # V11 REAL Polyfork `pf_barrage_balloon` White WWI Observation Kite Balloon (`REF f0799` — ZERO UV spheres!)
     bln_m = v6.a.make_emis_mat("V9_PeriSkyBalloonM", (0.98, 0.98, 1.0), strength=1.15)
-    p_bln = bpy.data.objects.new("V9_PeriKiteBalloon", None); bpy.context.collection.objects.link(p_bln)
-    p_bln.location = (6.0, 16.5, 9.2); p_bln.rotation_euler = Euler((0.08, 0.14, -0.52), 'XYZ')
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=0.62, location=(0, 0, 0))
-    bh = bpy.context.active_object; bh.parent = p_bln; bh.scale = (1.36, 0.88, 0.90)
-    for p in bh.data.polygons: p.use_smooth = True
-    bh.data.materials.append(bln_m)
-    for fp in [(0.65, 0.0, -0.30), (0.65, 0.26, 0.0), (0.65, -0.26, 0.0)]:
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.24, location=fp)
-        bf = bpy.context.active_object; bf.parent = p_bln; bf.scale = (1.25, 0.65, 0.65)
-        for p in bf.data.polygons: p.use_smooth = True
-        bf.data.materials.append(bln_m)
+    p_bln = v10.load_v10_isolated_asset(
+        "pf_barrage_balloon", "V9_PeriKiteBalloon", loc=(6.0, 16.5, 9.2), rot_deg=(5, 8, -120),
+        keep_submeshes=["balloon"], target_dims=(1.2, 2.5, 1.2), center_z=True,
+        override_mat=bln_m, preferred_skf_id="skf_caquot_balloon",
+    )
+    # Keep cobalt sky above the 45° mirror hood pure & uncluttered at `f0792..f0815` (`REF f0805`!)
+    v6.key_vis_tree(p_bln, 749, True)
+    v6.key_vis_tree(p_bln, 792, False)
     v9env.make_v9_farmland_horizon_band("V9_PeriFarmlandHorizon", y_start=34.0, y_end=240.0, x_half=220.0, z_base=0.40, z_rise=2.2, side=1, haze_col=haze)
-    v9env.make_v9_european_horizon_village("V9_PeriGothicVillage", loc=(1.8, 30.0, 0.48), rot_z_deg=-10.0, scale=0.78, include_church=True, haze_col=haze)
-    v7.load_v7_asset("ammo_box", "V9_PeriTrenchAmmo", loc=tuple(t_off + Vector((-0.82, 1.35, 0.0))), rot_deg=(0, 0, 12), target_height=0.34, darken_mult=0.65)
+    # Distant misty ruined Gothic cathedral town silhouette softly hazed on far right horizon (`REF f0805`!)
+    v9env.make_v9_european_horizon_village("V9_PeriGothicVillage", loc=(11.8, 44.0, 0.55), rot_z_deg=-12.0, scale=0.86, include_church=True, haze_col=haze)
+    # Keep interior trench clean (V10 curved trench already places isolated `old_military_crate`, `metal_jerrycan_green`, `old_gas_mask`, `stick_grenade`!)
     v7.load_v7_asset("rusted_spade_01", "V9_PeriTrenchSpade", loc=tuple(t_off + Vector((0.08, 1.70, 0.48))), rot_deg=(0, 0, -18), target_height=0.92, darken_mult=0.68)
 
-    # TWO V9DynamicRig BORED GERMAN SOLDIERS INSIDE INTERIOR TRENCH (`rot_z = -48°` -> facing camera/right cleanly toward periscope!)
+    # TWO V9DynamicRig BORED GERMAN SOLDIERS TURNED 3/4 RIGHT (`+34°/+38°`) SO DEADPAN EYE PRESSES DIRECTLY AGAINST EYEPIECE & SHOWS CLEARLY TO CAMERA (`REF f0765` 1:1!)
     fg_ger = v9.build_v9_char(
-        "V9_PeriGermanFG", loc=tuple(t_off + Vector((-0.34, 0.50, 0.48))), uniform_png="uni_german.png",
-        face_png="face_officer_deadpan.png", helmet_style="stahlhelm", scale=0.88, rot_z=math.radians(-48.0),
+        "V9_PeriGermanFG", loc=tuple(t_off + Vector((-0.24, 0.34, 0.48))), uniform_png="uni_german.png",
+        face_png="face_officer_deadpan.png", helmet_style="stahlhelm", scale=0.88, rot_z=math.radians(34.0),
         ambient_floor=(0.28, 0.30, 0.35), rim_col=(1.0, 0.86, 0.56), rim_str=0.16,
         extra_faces=["face_officer_deadpan.png", "face_comedic_ooo.png"],
     )
     mg_ger = v9.build_v9_char(
-        "V9_PeriGermanMG", loc=tuple(t_off + Vector((-0.34, 2.20, 0.48))), uniform_png="uni_german.png",
-        face_png="face_officer_deadpan.png", helmet_style="stahlhelm", scale=0.84, rot_z=math.radians(-48.0),
+        "V9_PeriGermanMG", loc=tuple(t_off + Vector((-0.24, 2.06, 0.48))), uniform_png="uni_german.png",
+        face_png="face_officer_deadpan.png", helmet_style="stahlhelm", scale=0.84, rot_z=math.radians(38.0),
         ambient_floor=(0.28, 0.30, 0.35), rim_col=(1.0, 0.86, 0.56), rim_str=0.14,
     )
     mug, steam_ribbons = _make_enamel_coffee_mug("V9_BoredCoffeeMug")
@@ -418,9 +426,9 @@ def build_act4_p2_periscope(w=540, h=960, samples=24, motion_blur=False):
 
     for f in range(F_START, F_END + 1):
         sip_u = v9.interp_track(f, [(F_START, 0.0, "hold"), (777, 0.0, "smooth"), (781, 1.0, "hold"), (785, 1.0, "smooth"), (790, 0.0, "hold"), (F_END, 0.0)])
-        mug_w = (t_off + Vector((-0.38, 0.24, 1.34))).lerp(t_off + Vector((-0.30, 0.34, 1.60)), sip_u)
+        mug_w = (t_off + Vector((-0.18, 0.08, 1.20))).lerp(t_off + Vector((-0.16, 0.16, 1.56)), sip_u)
         mug.location = mug_w
-        mug.rotation_euler = Euler((0.0, math.radians(-22.0 * sip_u), math.radians(-48.0)), 'XYZ')
+        mug.rotation_euler = Euler((0.0, math.radians(-22.0 * sip_u), math.radians(34.0)), 'XYZ')
         mug.keyframe_insert("location", frame=f); mug.keyframe_insert("rotation_euler", frame=f)
         for ro, sp, rx, ri in steam_ribbons:
             for k in range(4):
@@ -428,32 +436,36 @@ def build_act4_p2_periscope(w=540, h=960, samples=24, motion_blur=False):
                 sp.points[k].co = (rx + wob, 0.0, 0.09 + k * 0.11, 1.0)
                 sp.points[k].keyframe_insert("co", frame=f)
 
+        # Lean torso gently toward periscope eyepiece (+X) while keeping boots planted firmly on beveled timber fire-step!
         v9.set_v9_pose(
             fg_ger, f,
-            hip_offset=(0.0, 0.0, 0.01 * math.sin(f * 0.14)),
-            hand_l_world=mug_w + Vector((-0.05, -0.05, 0.0)),
-            hand_r_world=t_off + Vector((0.06, 0.56, 1.28)),
+            hip_offset=(0.07 - 0.04 * sip_u, 0.0, -0.05 + 0.01 * math.sin(f * 0.14)),
+            hip_rot=(0.06 * (1.0 - sip_u), 0.04 * (1.0 - sip_u), 0.0),
+            head_rot=(-0.03 * (1.0 - sip_u), 0.0, 0.0),
+            hand_l_world=mug_w + Vector((-0.07, -0.04, 0.0)),
+            hand_r_world=t_off + Vector((0.06, 0.36, 1.24)) if sip_u < 0.3 else (mug_w + Vector((0.06, -0.02, 0.0))),
             elbow_pole_l=Vector((-0.95, -0.45, -0.20)),
             elbow_pole_r=Vector((0.85, -0.45, -0.20)),
             expected_ground_z=0.48,
         )
         v9.set_v9_pose(
             mg_ger, f,
-            hip_offset=(0.0, 0.0, 0.008 * math.sin(f * 0.13 + 1.0)),
-            hand_l_world=t_off + Vector((0.04, 2.12, 1.25)),
-            hand_r_world=t_off + Vector((0.06, 2.30, 1.25)),
+            hip_offset=(0.06, 0.0, -0.04 + 0.008 * math.sin(f * 0.13 + 1.0)),
+            hip_rot=(0.06, 0.04, 0.0),
+            hand_l_world=t_off + Vector((0.04, 1.98, 1.22)),
+            hand_r_world=t_off + Vector((0.06, 2.18, 1.22)),
             expected_ground_z=0.48,
         )
 
-    # CAMERA: Interior Trench (`f0749..f0782`, exact `f0765`!) -> Smooth Whip/Crane -> Exact V8.1 Optical 45° Mirror Macro (`f0795..f0815`, exact `f0799`!)
+    # CAMERA: Tighter Deeper Diagonal 1-Point Perspective INSIDE Trench Corridor showing FULL foreground X-laced periscope + stairs (`REF f0765` exact!)
     smart_cam = sd.SmartRicksCamera("Cam_Act4P2", f_start=F_START, f_end=F_END)
-    c_int0 = tuple(t_off + Vector((-1.95, -1.75, 1.66)))
-    c_int1 = tuple(t_off + Vector((-1.90, -1.68, 1.68)))
-    t_int0 = tuple(t_off + Vector((-0.28,  1.05, 1.48)))
-    smart_cam.add_segment(749, 782, c_int0, c_int1, t_int0, t_int0, 27.5, 28.0, curve="linear", creep_hold=True)
-    smart_cam.add_segment(782, 795, c_int1, (-0.82, -2.08, 1.62), t_int0, (0.14, 0.50, 1.48), 28.0, 32.0, curve="smootherstep")
-    smart_cam.add_segment(795, 815, (-0.82, -2.08, 1.62), (-0.64, -1.85, 1.60), (0.14, 0.50, 1.48), (0.16, 0.50, 1.48), 32.0, 34.0, curve="linear", creep_hold=True)
-    smart_cam.set_auto_rack_focus(lambda f: (t_off + Vector((-0.34, 0.50, 1.55))) if f < 788 else Vector((-0.18, 0.42, 1.58)), fstop=3.2)
+    c_int0 = tuple(t_off + Vector((-1.26, -1.96, 1.48)))
+    c_int1 = tuple(t_off + Vector((-1.20, -1.86, 1.50)))
+    t_int0 = tuple(t_off + Vector((-0.18,  1.45, 1.42)))
+    smart_cam.add_segment(749, 787, c_int0, c_int1, t_int0, t_int0, 26.0, 27.0, curve="linear", creep_hold=True)
+    smart_cam.add_segment(787, 798, c_int1, (-0.76, -2.04, 1.66), t_int0, (0.04, 0.50, 1.50), 25.5, 33.0, curve="smootherstep")
+    smart_cam.add_segment(798, 815, (-0.76, -2.04, 1.66), (-0.60, -1.84, 1.64), (0.04, 0.50, 1.50), (0.06, 0.50, 1.50), 33.0, 34.5, curve="linear", creep_hold=True)
+    smart_cam.set_auto_rack_focus(lambda f: (t_off + Vector((-0.24, 0.36, 1.50))) if f < 792 else Vector((-0.18, 0.42, 1.58)), fstop=3.4)
     smart_cam.bake(sc, motion_blur=motion_blur, shutter=0.16)
 
     v8.audit_set_dressing_density([dk_t, fstep, peri1, trench_w_m], [twall, bags_main, peri_int1, peri_int2, bags_m_r], [bags_back, ref_tree, bw1, p_bln], terrain_obj=terrain, label="Act4P2_Periscope")
@@ -466,61 +478,50 @@ def build_act4_p2_periscope(w=540, h=960, samples=24, motion_blur=False):
 # ==============================================================================
 
 def _make_mini_tin_soldier(name, loc, coat_col=(0.28, 0.34, 0.42), helm_col=(0.18, 0.22, 0.28), with_flag=False):
-    """Individual animatable 3D carved tin soldier chess piece on round brass-rimmed base (can jump, spin & topple!)."""
+    """V11.3 100% Real-GLTF Carved Tactical War-Table Chess Figurine (`chess_set` verified object names + crisp ink rim!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
     root.location = Vector(loc)
-    coat_m = v6.a.make_matte_mat(f"{name}_Coat", coat_col, tuple(c * 0.45 for c in coat_col), rough=0.45)
-    helm_m = v6.a.make_metal_mat(f"{name}_Helm", helm_col, 0.55, 0.34)
-    skin_m = v6.a.make_matte_mat(f"{name}_Skin", (0.92, 0.88, 0.82), (0.60, 0.56, 0.50), rough=0.65)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.026, depth=0.012, location=(0, 0, 0.006))
-    bs = bpy.context.active_object; bs.parent = root; bs.data.materials.append(helm_m)
-    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.018, radius2=0.013, depth=0.078, location=(0, 0, 0.050))
-    bd = bpy.context.active_object; bd.parent = root; bd.data.materials.append(coat_m)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.016, location=(0, 0, 0.100))
-    hd = bpy.context.active_object; hd.parent = root; hd.data.materials.append(skin_m)
-    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.024, radius2=0.012, depth=0.016, location=(0, 0, 0.114))
-    hm = bpy.context.active_object; hm.parent = root; hm.data.materials.append(helm_m)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.0036, depth=0.095, location=(0.013, -0.008, 0.076))
-    rf = bpy.context.active_object; rf.parent = root; rf.rotation_euler = Euler((0, -0.28, 0), 'XYZ')
-    rf.data.materials.append(v6.get_limb_ink_mat())
-    if with_flag:
-        flag_m = v6.a.make_matte_mat(f"{name}_RedPennant", (0.86, 0.14, 0.12), (0.45, 0.06, 0.05), rough=0.45)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.0042, depth=0.165, location=(-0.024, 0.012, 0.084))
-        fp = bpy.context.active_object; fp.parent = root; fp.data.materials.append(v6.get_limb_ink_mat())
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.008, 0.012, 0.148))
-        fl = bpy.context.active_object; fl.parent = root; fl.scale = (0.064, 0.006, 0.038); fl.data.materials.append(flag_m)
+    coat_m = v6.a.make_matte_mat(f"{name}_Coat", coat_col, tuple(c * 0.45 for c in coat_col), rough=0.72, spec=0.14)
+    sub_k = "piece_king_black" if with_flag else "piece_pawn_black_01"
+    pc = v10.spawn_v11_glb_instance(
+        "chess_set", f"{name}_Piece", loc=(0, 0, 0), rot_deg=(0, 0, 0),
+        target_height=0.145 if with_flag else 0.115, parent=root,
+        keep_submeshes=[sub_k], override_mat=coat_m, cache_key=f"war_chess_{sub_k}_{coat_m.name}",
+    )
+    if pc:
+        v6.add_solidify_ink(pc, thickness=0.024)
     return root
 
 
 def make_interactive_war_board(name, tz, hide_legacy=True):
-    """Build a COMPLETE 100% ANIMATABLE 3D WAR-TABLE CHESS SET sitting flush on the bright ivory war map:
-    - Hides legacy static V7 tabletop toys cleanly so ZERO overlapping static pieces remain!
-    - Returns dict of individually keyframeable 3D pieces (`mini_tree`, `patrol_piece`, `blue_block`,
-      `red_block`, `soldiers`, `blocks`, `rulers`, `inkwell`) so the General can PHYSICALLY GRAB,
-      SLIDE, BOUNCE, AND TOPPLE them across the 3D tactical board!"""
+    """V11 100% Real-GLTF/GLB Animatable 3D War-Table Chess Set (`chess_set`, `pf_oak_plank_tile`, `pf_office_mug`):
+    - Returns identical dict keys so the General can physically grab, slide, bounce & topple pieces!"""
+    import v10_real3d_kit as v10
     if hide_legacy:
         for obj in list(bpy.data.objects):
-            if any(k in obj.name for k in ("_MiniTree", "_ToySquad", "_TacBlock", "_Pointer", "_Inkwell")):
+            if any(k in obj.name for k in ("_MiniTree", "_ToySquad", "_TacBlock", "_TacPiece", "_Pointer", "_Inkwell", "_TableMug")):
                 if not obj.name.startswith(name):
                     v6.key_vis_tree(obj, 1, False)
                     obj.hide_render = True; obj.hide_viewport = True
 
     z0 = tz + 0.008
-    # 1. Hero 3D Carved Miniature Fake-Tree Chess Piece (round green & gold pedestal!)
+    # 1. Hero Carved Miniature Fake-Tree Chess Piece (`dead_tree_trunk_02` on `chess_set` pedestal!)
     mini_tree = _make_mini_fake_tree_chess_piece(f"{name}_MiniTree", loc=(-0.34, 0.06, z0))
 
-    # 2. Hero Movable 3D German Patrol Squad Piece (3 feldgrau soldiers + crimson command pennant on beveled base!)
+    # 2. Hero Movable 3D German Patrol Squad Piece (3 real `chess_set` figurines on real `pf_oak_plank_tile` red base!)
     patrol_root = bpy.data.objects.new(f"{name}_PatrolSquadHero", None); bpy.context.collection.objects.link(patrol_root)
     patrol_root.location = Vector((0.24, 0.04, z0))
     base_m = v6.a.make_matte_mat(f"{name}_PatrolBase", (0.76, 0.14, 0.12), (0.38, 0.06, 0.05), rough=0.38)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0.009))
-    pb = bpy.context.active_object; pb.parent = patrol_root; pb.scale = (0.145, 0.088, 0.018); pb.data.materials.append(base_m)
+    v10.spawn_v11_glb_instance("pf_oak_plank_tile", f"{name}_PatrolPlinth", loc=(0, 0, 0.009),
+                               rot_deg=(0, 0, 0), target_dims=(0.145, 0.088, 0.018),
+                               parent=patrol_root, center_z=True, override_mat=base_m)
     for pi, px in enumerate((-0.042, 0.0, 0.042)):
         ps = _make_mini_tin_soldier(f"{name}_PatrolMan_{pi}", (px, 0.0, 0.016),
                                     coat_col=(0.24, 0.30, 0.38), helm_col=(0.14, 0.18, 0.24), with_flag=(pi == 1))
         ps.parent = patrol_root
 
-    # 3. Individually Animatable 3D Tin Soldiers (4 Allied left + 4 German right — each can jump & topple independently!)
+    # 3. Individually Animatable Real `chess_set` Figurines (4 Allied left + 4 German right!)
     soldiers = []
     soldier_specs = [
         (-0.62, -0.02, (0.48, 0.44, 0.24), (0.32, 0.34, 0.16), False),
@@ -536,13 +537,12 @@ def make_interactive_war_board(name, tz, hide_legacy=True):
         s_obj = _make_mini_tin_soldier(f"{name}_Soldier_{si}", (sx, sy, z0), coat_col=cc, helm_col=hc, with_flag=flg)
         soldiers.append((s_obj, Vector((sx, sy, z0))))
 
-    # 4. Glossy Red & Blue 3D Wooden Tactical Command Blocks (individually slidable & bounceable!)
+    # 4. Real `pf_oak_plank_tile` Red & Blue Tactical Command Blocks (individually slidable & bounceable!)
     red_m = v6.a.make_matte_mat(f"{name}_RedBlkM", (0.82, 0.14, 0.12), (0.40, 0.06, 0.05), rough=0.32)
     blu_m = v6.a.make_matte_mat(f"{name}_BluBlkM", (0.16, 0.34, 0.78), (0.07, 0.16, 0.42), rough=0.32)
     def _mk_blk(bnm, loc_b, mat_b):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc_b)
-        o = bpy.context.active_object; o.name = bnm; o.scale = (0.078, 0.046, 0.026); o.data.materials.append(mat_b)
-        return o
+        return v10.spawn_v11_glb_instance("pf_oak_plank_tile", bnm, loc=loc_b, rot_deg=(0, 0, 0),
+                                          target_dims=(0.078, 0.046, 0.026), center_z=True, override_mat=mat_b)
     blue_hero = _mk_blk(f"{name}_HeroBlueBlock", (-0.22, -0.14, z0 + 0.013), blu_m)
     red_hero  = _mk_blk(f"{name}_HeroRedBlock",  (0.12, -0.16, z0 + 0.013), red_m)
     extra_blocks = [
@@ -551,16 +551,16 @@ def make_interactive_war_board(name, tz, hide_legacy=True):
         (_mk_blk(f"{name}_Blk_2", ( 0.16,  0.16, z0 + 0.013), red_m), Vector(( 0.16,  0.16, z0 + 0.013))),
     ]
 
-    # 5. Twin Wooden Map Pointer Rulers + Blue Glass Inkwell (bounceable on table slam!)
+    # 5. Real `pf_oak_plank_tile` Pointer Rulers + Real `pf_office_mug` Blue Inkwell Cup!
     ruler_m = v6.a.make_matte_mat(f"{name}_MapRuler", (0.76, 0.62, 0.38), (0.42, 0.32, 0.16), rough=0.55)
     rulers = []
     for ri, ry in enumerate((-0.34, -0.30)):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, ry, z0 + 0.006))
-        rl = bpy.context.active_object; rl.name = f"{name}_Ruler_{ri}"; rl.scale = (0.76, 0.022, 0.012); rl.data.materials.append(ruler_m)
+        rl = v10.spawn_v11_glb_instance("pf_oak_plank_tile", f"{name}_Ruler_{ri}", loc=(0.0, ry, z0 + 0.006),
+                                        rot_deg=(0, 0, 0), target_dims=(0.76, 0.024, 0.012), center_z=True, override_mat=ruler_m)
         rulers.append((rl, Vector((0.0, ry, z0 + 0.006))))
     ink_m = v6.a.make_matte_mat(f"{name}_BlueInkwell", (0.08, 0.16, 0.42), (0.02, 0.05, 0.16), rough=0.18, spec=0.8)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.042, depth=0.075, location=(0.74, 0.12, z0 + 0.038))
-    ink = bpy.context.active_object; ink.name = f"{name}_Inkwell"; ink.data.materials.append(ink_m)
+    ink = v10.spawn_v11_glb_instance("pf_office_mug", f"{name}_Inkwell", loc=(0.74, 0.12, z0 + 0.038),
+                                     rot_deg=(0, 0, -25), target_dims=(0.085, 0.085, 0.078), center_z=True, override_mat=ink_m)
 
     return {
         "z0": z0, "mini_tree": mini_tree, "patrol_piece": patrol_root,
@@ -571,26 +571,22 @@ def make_interactive_war_board(name, tz, hide_legacy=True):
 
 
 def _make_mini_fake_tree_chess_piece(name, loc):
-    """Exact `f0948` Carved 3D Wooden Miniature Fake-Tree Chess Piece on Round Green-and-Gold Pedestal!"""
+    """V11.3 Upright Carved Miniature Fake-Tree Chess Piece (upright braided tree atop verified `piece_rook_black_01` pedestal, `REF f0948/f1058`!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
     root.location = Vector(loc)
-    green_m = v6.a.make_matte_mat(f"{name}_GreenBase", (0.14, 0.42, 0.24), (0.05, 0.18, 0.10), rough=0.36)
-    gold_m = v6.a.make_metal_mat(f"{name}_GoldRim", (0.86, 0.68, 0.22), 0.88, 0.26)
-    wood_m = v6.a.make_matte_mat(f"{name}_CarvedWood", (0.56, 0.38, 0.20), (0.24, 0.15, 0.07), rough=0.62)
-
-    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.068, depth=0.022, location=(0, 0, 0.011))
-    b1 = bpy.context.active_object; b1.parent = root; b1.data.materials.append(gold_m)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.058, depth=0.026, location=(0, 0, 0.028))
-    b2 = bpy.context.active_object; b2.parent = root; b2.data.materials.append(green_m)
-    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.042, radius2=0.028, depth=0.22, location=(0, 0, 0.145))
-    tr = bpy.context.active_object; tr.parent = root; tr.data.materials.append(wood_m)
-    for bi in range(5):
-        ang = bi * (math.tau / 5.0)
-        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.014, radius2=0.005, depth=0.065,
-                                        location=(0.022 * math.cos(ang), 0.022 * math.sin(ang), 0.255))
-        br = bpy.context.active_object; br.parent = root
-        br.rotation_euler = Euler((0.45 * math.sin(ang), -0.45 * math.cos(ang), 0.0), 'XYZ')
-        br.data.materials.append(wood_m)
+    green_m = v6.a.make_matte_mat(f"{name}_GreenBase", (0.14, 0.44, 0.24), (0.05, 0.18, 0.10), rough=0.72, spec=0.14)
+    wood_m = v6.a.make_matte_mat(f"{name}_CarvedWood", (0.58, 0.38, 0.20), (0.24, 0.15, 0.07), rough=0.80, spec=0.10)
+    bs = v10.spawn_v11_glb_instance("chess_set", f"{name}_Base", loc=(0, 0, 0), rot_deg=(0, 0, 0),
+                                    target_dims=(0.125, 0.125, 0.042), parent=root,
+                                    keep_submeshes=["piece_rook_black_01"], override_mat=green_m,
+                                    cache_key=f"war_pedestal_{green_m.name}")
+    if bs:
+        v6.add_solidify_ink(bs, thickness=0.024)
+    tr = v6.make_v5_braided_tree(f"{name}_Trunk", wood_m, loc=(0, 0, 0.036), height=1.2, v_notch=False)
+    tr.parent = root
+    tr.scale = (0.095, 0.095, 0.175)
+    v6.add_solidify_ink(tr, thickness=0.028)
     return root
 
 
@@ -611,7 +607,7 @@ def build_act4_p3_bunker(w=540, h=960, samples=24, motion_blur=False):
     tz = bk["table_top_z"]
     if "lamp_pivot" in bk and bk["lamp_pivot"] is not None:
         bk["lamp_pivot"].location.x -= 0.44
-        bk["lamp_pivot"].location.z += 0.14
+        bk["lamp_pivot"].location.z += 0.34
     bpy.context.view_layer.update()
     for obj in list(bpy.data.objects):
         if obj.type == 'MESH' and not obj.name.startswith("V9_Strata") and not obj.name.startswith("V9_Cutaway"):
@@ -628,58 +624,82 @@ def build_act4_p3_bunker(w=540, h=960, samples=24, motion_blur=False):
     mwv = mnt.nodes.new("ShaderNodeTexWave"); mwv.wave_type = 'RINGS'; mwv.inputs["Scale"].default_value = 5.5
     mwv.inputs["Distortion"].default_value = 3.5; mwv.inputs["Detail"].default_value = 3.0
     mnt.links.new(mtc.outputs["Object"], mwv.inputs["Vector"])
-    mcr = mnt.nodes.new("ShaderNodeValToRGB"); mcr.color_ramp.elements[0].position = 0.0; mcr.color_ramp.elements[0].color = (0.42, 0.36, 0.28, 1.0)
-    mcr.color_ramp.elements[1].position = 0.12; mcr.color_ramp.elements[1].color = (0.94, 0.91, 0.83, 1.0)
+    mcr = mnt.nodes.new("ShaderNodeValToRGB"); mcr.color_ramp.elements[0].position = 0.0; mcr.color_ramp.elements[0].color = (0.16, 0.14, 0.11, 1.0)
+    mcr.color_ramp.elements[1].position = 0.09; mcr.color_ramp.elements[1].color = (0.96, 0.94, 0.88, 1.0)
     mnt.links.new(mwv.outputs["Fac"], mcr.inputs["Fac"])
-    mmx = mnt.nodes.new("ShaderNodeMix"); mmx.data_type = 'RGBA'; mmx.inputs["Factor"].default_value = 0.16
+    mmx = mnt.nodes.new("ShaderNodeMix"); mmx.data_type = 'RGBA'; mmx.inputs["Factor"].default_value = 0.08
     mnt.links.new(mcr.outputs["Color"], mmx.inputs["A"])
-    mmx.inputs["B"].default_value = (0.84, 0.79, 0.68, 1.0)
+    mmx.inputs["B"].default_value = (0.88, 0.84, 0.74, 1.0)
     mnt.links.new(mmx.outputs["Result"], mb.inputs["Base Color"])
     mb.inputs["Roughness"].default_value = 0.84
     mnt.links.new(mb.outputs["BSDF"], mo.inputs["Surface"])
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.04, tz + 0.004))
     wmap = bpy.context.active_object; wmap.name = "V9_HeroWarMap"; wmap.scale = (1.76, 0.96, 0.006); wmap.data.materials.append(map_m)
 
-    # Organic Sculpted 4-Layer Geological Cutaway Wall w/ wavy strata, fine gravel speckles & right trench V-notch (`f0835` exact!)
+    # V9.13 Sculpted 4-Layer Geological Cutaway Wall w/ Polygonal Dried-Earth Crack Webs (`Voronoi DISTANCE_TO_EDGE`),
+    # Pale Limestone Pebble Inclusions & Organic Wavy Strata (`REF f0832 / f0895` 1:1!)
     strata_m = bpy.data.materials.new("V9_OrganicStrata_M"); strata_m.use_nodes = True; snt = strata_m.node_tree; snt.nodes.clear()
     so = snt.nodes.new("ShaderNodeOutputMaterial"); sb = snt.nodes.new("ShaderNodeBsdfPrincipled")
     stc = snt.nodes.new("ShaderNodeTexCoord"); ssep = snt.nodes.new("ShaderNodeSeparateXYZ")
     snt.links.new(stc.outputs["Object"], ssep.inputs["Vector"])
-    # Wavy horizontal undulation driven by large X-stretched Noise
     smp = snt.nodes.new("ShaderNodeMapping"); smp.inputs["Scale"].default_value = (0.28, 0.28, 0.12)
     snt.links.new(stc.outputs["Object"], smp.inputs["Vector"])
     swv_n = snt.nodes.new("ShaderNodeTexNoise"); swv_n.inputs["Scale"].default_value = 1.6; swv_n.inputs["Detail"].default_value = 4.0
     snt.links.new(smp.outputs["Vector"], swv_n.inputs["Vector"])
-    swv_amp = snt.nodes.new("ShaderNodeMath"); swv_amp.operation = 'MULTIPLY'; swv_amp.inputs[1].default_value = 0.32
+    swv_amp = snt.nodes.new("ShaderNodeMath"); swv_amp.operation = 'MULTIPLY'; swv_amp.inputs[1].default_value = 0.28
     snt.links.new(swv_n.outputs["Fac"], swv_amp.inputs[0])
     sz_wavy = snt.nodes.new("ShaderNodeMath"); sz_wavy.operation = 'ADD'
     snt.links.new(ssep.outputs["Z"], sz_wavy.inputs[0]); snt.links.new(swv_amp.outputs["Value"], sz_wavy.inputs[1])
-    # Map Z in [2.65, 6.95] -> [0, 1] for crisp 3-band geological ramp (olive-tan subsoil 65%, warm rust-ochre loam 15%, dark topsoil 20%)
+    # Map Z in [2.65, 6.95] -> [0, 1]: sandy ochre subsoil -> warm golden clay -> caramel loam -> dark chocolate topsoil
     smr = snt.nodes.new("ShaderNodeMapRange"); smr.inputs["From Min"].default_value = 2.65; smr.inputs["From Max"].default_value = 7.02
     snt.links.new(sz_wavy.outputs["Value"], smr.inputs["Value"])
     srmp = snt.nodes.new("ShaderNodeValToRGB"); srmp.color_ramp.interpolation = 'LINEAR'
-    el0 = srmp.color_ramp.elements[0]; el0.position = 0.00; el0.color = (0.145, 0.128, 0.068, 1.0)  # Deep olive-khaki subsoil
-    el1 = srmp.color_ramp.elements[1]; el1.position = 0.72; el1.color = (0.175, 0.152, 0.080, 1.0)  # Upper olive-tan subsoil
-    el2 = srmp.color_ramp.elements.new(0.75); el2.color = (0.34, 0.155, 0.036, 1.0)                # Rich warm ochre-caramel loam
-    el3 = srmp.color_ramp.elements.new(0.87); el3.color = (0.28, 0.120, 0.030, 1.0)                # Upper rust-amber loam
-    el4 = srmp.color_ramp.elements.new(0.90); el4.color = (0.068, 0.034, 0.016, 1.0)               # Dark wet chocolate topsoil
-    el5 = srmp.color_ramp.elements.new(1.00); el5.color = (0.050, 0.024, 0.012, 1.0)
+    el0 = srmp.color_ramp.elements[0]; el0.position = 0.00; el0.color = (0.42, 0.34, 0.18, 1.0)
+    el1 = srmp.color_ramp.elements[1]; el1.position = 0.70; el1.color = (0.56, 0.42, 0.20, 1.0)
+    el2 = srmp.color_ramp.elements.new(0.74); el2.color = (0.58, 0.30, 0.08, 1.0)
+    el3 = srmp.color_ramp.elements.new(0.87); el3.color = (0.44, 0.20, 0.055, 1.0)
+    el4 = srmp.color_ramp.elements.new(0.90); el4.color = (0.14, 0.068, 0.030, 1.0)
+    el5 = srmp.color_ramp.elements.new(1.00); el5.color = (0.09, 0.045, 0.022, 1.0)
     snt.links.new(smr.outputs["Result"], srmp.inputs["Fac"])
-    # Fine pebble/gravel speckles & organic soil mottling across the whole cross-section!
-    sp_n = snt.nodes.new("ShaderNodeTexNoise"); sp_n.inputs["Scale"].default_value = 18.0; sp_n.inputs["Detail"].default_value = 10.0; sp_n.inputs["Roughness"].default_value = 0.72
+    # Delicate hair-thin polygonal dried-earth clay cracks strictly localized in a soft patch (`REF f0895` — ZERO heavy giraffe mosaic!)
+    vor_cr = snt.nodes.new("ShaderNodeTexVoronoi"); vor_cr.feature = 'DISTANCE_TO_EDGE'
+    vor_cr.inputs["Scale"].default_value = 3.2; vor_cr.inputs["Randomness"].default_value = 0.88
+    snt.links.new(stc.outputs["Object"], vor_cr.inputs["Vector"])
+    cr_mr = snt.nodes.new("ShaderNodeMapRange"); cr_mr.interpolation_type = 'SMOOTHSTEP'
+    cr_mr.inputs["From Min"].default_value = 0.004; cr_mr.inputs["From Max"].default_value = 0.018
+    cr_mr.inputs["To Min"].default_value = 0.34; cr_mr.inputs["To Max"].default_value = 0.0; cr_mr.clamp = True
+    snt.links.new(vor_cr.outputs["Distance"], cr_mr.inputs["Value"])
+    # Mask cracks softly by macro noise so only natural dry patches show faint hairline cracks (clean warm sandy subsoil elsewhere!)
+    cr_patch = snt.nodes.new("ShaderNodeTexNoise"); cr_patch.inputs["Scale"].default_value = 0.42; cr_patch.inputs["Detail"].default_value = 2.0
+    snt.links.new(stc.outputs["Object"], cr_patch.inputs["Vector"])
+    cp_mr = snt.nodes.new("ShaderNodeMapRange"); cp_mr.interpolation_type = 'SMOOTHSTEP'
+    cp_mr.inputs["From Min"].default_value = 0.50; cp_mr.inputs["From Max"].default_value = 0.66; cp_mr.clamp = True
+    snt.links.new(cr_patch.outputs["Fac"], cp_mr.inputs["Value"])
+    cr_fac = snt.nodes.new("ShaderNodeMath"); cr_fac.operation = 'MULTIPLY'
+    snt.links.new(cr_mr.outputs["Result"], cr_fac.inputs[0]); snt.links.new(cp_mr.outputs["Result"], cr_fac.inputs[1])
+
+    # Fine dark mineral dust speckles & subtle painterly clay mottling (ZERO white Voronoi polka dots!)
+    sp_n = snt.nodes.new("ShaderNodeTexNoise"); sp_n.inputs["Scale"].default_value = 20.0; sp_n.inputs["Detail"].default_value = 6.0; sp_n.inputs["Roughness"].default_value = 0.65
     snt.links.new(stc.outputs["Object"], sp_n.inputs["Vector"])
-    sp_cr = snt.nodes.new("ShaderNodeValToRGB"); sp_cr.color_ramp.elements[0].position = 0.28; sp_cr.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    sp_cr.color_ramp.elements[1].position = 0.44; sp_cr.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
-    snt.links.new(sp_n.outputs["Fac"], sp_cr.inputs["Fac"])
-    smix_sp = snt.nodes.new("ShaderNodeMix"); smix_sp.data_type = 'RGBA'
-    snt.links.new(sp_cr.outputs["Color"], smix_sp.inputs["Factor"])
-    smix_sp.inputs["A"].default_value = (0.045, 0.035, 0.020, 1.0)
-    snt.links.new(srmp.outputs["Color"], smix_sp.inputs["B"])
-    snt.links.new(smix_sp.outputs["Result"], sb.inputs["Base Color"])
-    sb.inputs["Roughness"].default_value = 0.92
-    sbmp = snt.nodes.new("ShaderNodeBump"); sbmp.inputs["Strength"].default_value = 0.24; sbmp.inputs["Distance"].default_value = 0.04
-    snt.links.new(sp_n.outputs["Fac"], sbmp.inputs["Height"]); snt.links.new(sbmp.outputs["Normal"], sb.inputs["Normal"])
-    snt.links.new(sb.outputs["BSDF"], so.inputs["Surface"])
+    sp_mr = snt.nodes.new("ShaderNodeMapRange"); sp_mr.interpolation_type = 'SMOOTHSTEP'
+    sp_mr.inputs["From Min"].default_value = 0.24; sp_mr.inputs["From Max"].default_value = 0.38
+    sp_mr.inputs["To Min"].default_value = 0.22; sp_mr.inputs["To Max"].default_value = 0.0; sp_mr.clamp = True
+    snt.links.new(sp_n.outputs["Fac"], sp_mr.inputs["Value"])
+
+    nt_l = snt.links
+    mx_cr = snt.nodes.new("ShaderNodeMix"); mx_cr.data_type = 'RGBA'
+    nt_l.new(cr_fac.outputs["Value"], mx_cr.inputs["Factor"])
+    nt_l.new(srmp.outputs["Color"], mx_cr.inputs["A"])
+    mx_cr.inputs["B"].default_value = (0.14, 0.08, 0.04, 1.0)
+    mx_pb = snt.nodes.new("ShaderNodeMix"); mx_pb.data_type = 'RGBA'
+    nt_l.new(sp_mr.outputs["Result"], mx_pb.inputs["Factor"])
+    nt_l.new(mx_cr.outputs["Result"], mx_pb.inputs["A"])
+    mx_pb.inputs["B"].default_value = (0.16, 0.12, 0.07, 1.0)
+    nt_l.new(mx_pb.outputs["Result"], sb.inputs["Base Color"])
+    sb.inputs["Roughness"].default_value = 0.94
+    sbmp = snt.nodes.new("ShaderNodeBump"); sbmp.inputs["Strength"].default_value = 0.14; sbmp.inputs["Distance"].default_value = 0.02
+    nt_l.new(sp_n.outputs["Fac"], sbmp.inputs["Height"]); nt_l.new(sbmp.outputs["Normal"], sb.inputs["Normal"])
+    nt_l.new(sb.outputs["BSDF"], so.inputs["Surface"])
 
     # Build subdivided cutaway vertical wall (`y = -2.85`, `z = 2.65..6.86`) w/ organic top lip & right-side trench cutaway notch!
     bm = bmesh.new()
@@ -709,11 +729,32 @@ def build_act4_p3_bunker(w=540, h=960, samples=24, motion_blur=False):
     for p in strata_obj.data.polygons: p.use_smooth = True
     strata_obj.data.materials.append(strata_m)
 
-    # Corrugated zigzag steel bunker ceiling edge lip right at `z = 2.62` (`f0930` iconic silhouette!)
-    corr_m = v6.a.make_metal_mat("V9_CorrugatedSteel", (0.52, 0.55, 0.60), 0.78, 0.34)
-    for ci in range(-18, 19):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.068, depth=2.6, location=(ci * 0.145, -0.35, 2.58))
-        cr = bpy.context.active_object; cr.rotation_euler = Euler((math.pi / 2, 0.0, 0.0), 'XYZ'); cr.data.materials.append(corr_m)
+    # V11 REAL Poly Haven `stone_01` Geological Stones embedded flush across cutaway earth face (ZERO ico-spheres!)
+    import v10_real3d_kit as v10
+    rng_st = random.Random(1917)
+    peb_lt = v6.a.make_matte_mat("V9_StrataPebLight", (0.76, 0.68, 0.54), (0.42, 0.36, 0.28), rough=0.88)
+    peb_dk = v6.a.make_matte_mat("V9_StrataPebDark",  (0.24, 0.16, 0.10), (0.10, 0.06, 0.04), rough=0.90)
+    st_aid = "stone_01" if v10.has_3d_asset("stone_01") else "namaqualand_boulder_02"
+    for pi in range(36):
+        px = rng_st.uniform(-4.4, 4.4)
+        pz = rng_st.uniform(2.85, 6.45)
+        rs = rng_st.uniform(0.11, 0.25)
+        v10.spawn_v11_glb_instance(
+            st_aid, f"V9_StrataPeb_{pi}", loc=(px, -2.81, pz),
+            rot_deg=(rng_st.uniform(0, 180), rng_st.uniform(-35, 35), rng_st.uniform(0, 180)),
+            target_dims=(rs * rng_st.uniform(1.1, 1.7), rs * 0.20, rs * rng_st.uniform(0.5, 0.85)),
+            center_z=True, override_mat=(peb_lt if pi % 3 != 0 else peb_dk),
+        )
+    # V11.1 Real Sculpted Geological Boulders flush-embedded in strata (`y=-2.82`, thin flat depth -> ZERO floating shadows!)
+    for nm_b, lp_b, rd_b, td_b in [
+        ("V10_StrataRockL", (-2.65, -2.81, 5.45), (14, 18, 28), (0.48, 0.14, 0.28)),
+        ("V10_StrataRockR", ( 2.40, -2.81, 4.15), (-12, 24, 65), (0.52, 0.14, 0.30)),
+    ]:
+        v10.load_v10_isolated_asset("namaqualand_boulder_02", nm_b, loc=lp_b, rot_deg=rd_b,
+                                    target_dims=td_b, darken_mult=0.55, override_mat=peb_dk, center_z=True)
+    v10.load_v10_isolated_asset("dead_tree_trunk_02", "V10_SurfDeadLog", loc=(4.2, 10.5, 6.84),
+                                rot_deg=(0, 8, -28), target_max_dim=3.8, darken_mult=0.52)
+    # (Redundant coarse cylinder pipes removed — `make_v7_bunker_studio` fine 46-rib rusted corrugated ceiling shines cleanly!)
 
     # Surface Battlefield Roof (`z = 6.84`, starting cleanly at `y = -2.85`!) w/ wet dark mud, distant gothic spire & 3 crisp smoke plumes (`f0835` exact!)
     surf_m = v9env.make_v9_wet_clay_puddle_mat("V9_SurfaceMud", puddle_z=6.78, dry_col=(0.16, 0.095, 0.062),
@@ -727,9 +768,9 @@ def build_act4_p3_bunker(w=540, h=960, samples=24, motion_blur=False):
     v9env.make_v9_european_horizon_village("V9_SurfEuroVillage", loc=(-10.5, 54.0, 7.35), rot_z_deg=12.0, scale=0.42, include_church=True, haze_col=(0.68, 0.76, 0.88))
     v9env.make_v9_connected_telegraph_line("V9_SurfCC0Tele", pts_xyz=[(-12, 18, 6.86), (-4, 18.2, 6.88), (4, 18.0, 6.88), (12, 17.8, 6.86)], height=3.8, darken_mult=0.52)
     for si, (sx, sy, tilt, col, dens, rad) in enumerate([
-        (-2.8, 22.0, 26.0, (0.95, 0.96, 0.99), 2.4, 1.35),
-        (-1.4, 27.0, 32.0, (0.28, 0.30, 0.36), 1.8, 1.15),
-        ( 1.4, 22.0, 28.0, (0.95, 0.96, 0.99), 2.4, 1.35),
+        (-2.8, 22.0, 26.0, (0.95, 0.96, 0.99), 2.3, 1.35),
+        (-1.4, 27.0, 32.0, (0.88, 0.90, 0.96), 2.0, 1.15),
+        ( 1.4, 22.0, 28.0, (0.95, 0.96, 0.99), 2.3, 1.35),
     ]):
         v9env.make_v9_diagonal_smoke_plume(f"V9_SurfSmoke_{si}", loc=(sx, sy, 9.8), length=7.2, radius=rad,
                                            tilt_deg=tilt, col_rgb=col, density=dens, f_start=F_START, f_end=F_END)
@@ -805,12 +846,13 @@ def build_act4_p3_bunker(w=540, h=960, samples=24, motion_blur=False):
                        hand_l_local=(-0.34, -0.14, 0.90), hand_r_local=(0.22, -0.10, 0.86), expected_ground_z=0.02)
         v9.set_v9_pose(grd, f, hip_offset=(0, 0, br), head_rot=(0, 0, -0.55 + 0.72 * turn_grd), expected_ground_z=0.02)
 
-    # CONTINUOUS CRANE-DOWN (`f0835` ABOVE surface lip showing mud plane + 3 organic strata!) -> BUNKER WIDE (`f0930`) -> HIGH-ANGLE GENERAL MAP (`f0948`!)
+    # CONTINUOUS CRANE-DOWN (`f0832` surface) -> BUNKER WIDE (`f0928`) -> MID PUSH-IN (`f0938`) -> TIGHT GENERAL MAP (`f0948`!)
     smart_cam = sd.SmartRicksCamera("Cam_Act4P3", f_start=F_START, f_end=F_END)
     smart_cam.add_segment(816, 842, (0.0, -7.8, 8.20), (0.0, -7.8, 7.22), (0.0, 0.0, 6.20), (0.0, 0.0, 5.10), 31.0, 31.5, curve="linear")
     smart_cam.add_segment(842, 895, (0.0, -7.8, 7.22), (0.0, -6.9, 1.62), (0.0, 0.0, 5.10), (0.0, 0.0, 1.50), 31.5, 33.5, curve="smootherstep")
-    smart_cam.add_segment(895, 932, (0.0, -6.9, 1.62), (0.0, -6.1, 1.56), (0.0, 0.0, 1.50), (0.0, 0.35, 1.44), 33.5, 34.5, curve="ease_in_out")
-    smart_cam.add_segment(932, 955, (0.0, -6.1, 1.56), (0.0, -1.68, 1.98),(0.0, 0.35, 1.44),(0.0, 0.25, 1.06), 34.5, 40.0, curve="smootherstep")
+    smart_cam.add_segment(895, 926, (0.0, -6.9, 1.62), (0.0, -6.1, 1.56), (0.0, 0.0, 1.50), (0.0, 0.35, 1.44), 33.5, 34.5, curve="ease_in_out")
+    smart_cam.add_segment(926, 948, (0.0, -6.1, 1.56), (0.0, -2.32, 1.90),(0.0, 0.35, 1.44),(0.0, 0.28, 1.24), 34.5, 34.0, curve="smootherstep")
+    smart_cam.add_segment(948, 955, (0.0, -2.32, 1.90),(0.0, -2.24, 1.91),(0.0, 0.28, 1.24),(0.0, 0.28, 1.23), 34.0, 34.4, curve="linear", creep_hold=True)
     smart_cam.set_auto_rack_focus(lambda f: Vector((0.0, 0.35, 1.25)) if f > 860 else Vector((0.0, 6.0, 6.8)), fstop=9.5)
     smart_cam.bake(sc, motion_blur=motion_blur, shutter=0.16)
 

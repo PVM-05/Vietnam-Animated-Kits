@@ -1,0 +1,45 @@
+{
+  "grade": "illustrated",
+  "cues": [
+    {
+      "frame": 21,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 29,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 37,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 44,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 52,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 60,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 68,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 76,
+      "sfx": "synth:step",
+      "volume_db": -24
+    }
+  ]
+}

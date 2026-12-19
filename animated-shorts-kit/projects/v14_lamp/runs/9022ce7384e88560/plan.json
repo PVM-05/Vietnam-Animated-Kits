@@ -1,0 +1,203 @@
+{
+  "title": "Ngọn đèn trong xưởng",
+  "scenes": [
+    {
+      "id": "xuong",
+      "world": "workshop",
+      "light": "interior_warm",
+      "cast": {
+        "tho": {
+          "role": "worker",
+          "at": [
+            -0.34,
+            0.22,
+            0.0
+          ],
+          "scale": 0.96
+        }
+      },
+      "props": {
+        "den": {
+          "kind": "lantern",
+          "at": [
+            0.36,
+            -0.12,
+            0.24
+          ],
+          "radius": 0.24,
+          "grounded": true
+        }
+      },
+      "beats": [
+        {
+          "seconds": 1.6,
+          "line": "Ai để đèn ở đây?",
+          "caption": "Ai|để đèn|ở đây?",
+          "shot": "insert",
+          "focus": "den",
+          "camera": {
+            "span": 2.4
+          },
+          "actions": {
+            "tho": {
+              "pose": "bend",
+              "emotion": "skeptical",
+              "look": "den"
+            }
+          },
+          "move": {},
+          "first": 0,
+          "frames": 48,
+          "last": 47,
+          "whip": 0,
+          "actor_focus": false,
+          "lens": {
+            "pos": [
+              -0.313763945206585,
+              -3.289810143299891,
+              1.2307586692219308
+            ],
+            "target": [
+              0.36,
+              -0.12,
+              0.24
+            ],
+            "drift_pos": [
+              -0.27333810849418994,
+              -3.099621534701898,
+              1.1713131490686148
+            ],
+            "drift_target": [
+              0.36,
+              -0.12,
+              0.24
+            ],
+            "fov_deg": 39.0,
+            "roll_deg": 0.0,
+            "whip_frames": 0
+          },
+          "follow": true
+        },
+        {
+          "seconds": 1.6,
+          "line": "Bác thợ giật mình.",
+          "shot": "reaction",
+          "focus": "tho",
+          "actions": {
+            "tho": {
+              "pose": "recoil",
+              "emotion": "surprised",
+              "look": "den"
+            }
+          },
+          "impact": true,
+          "sounds": [
+            {
+              "sfx": "synth:ding",
+              "at": 0.15,
+              "db": -18
+            }
+          ],
+          "move": {},
+          "first": 48,
+          "frames": 48,
+          "last": 95,
+          "whip": 8,
+          "actor_focus": true,
+          "lens": {
+            "pos": [
+              -1.139566444647568,
+              -2.764022595451932,
+              1.8126972017669343
+            ],
+            "target": [
+              -0.34,
+              0.22,
+              1.488
+            ],
+            "drift_pos": [
+              -1.091592457968714,
+              -2.584981239724816,
+              1.7932153696609183
+            ],
+            "drift_target": [
+              -0.34,
+              0.22,
+              1.488
+            ],
+            "fov_deg": 39.0,
+            "roll_deg": 0.0,
+            "whip_frames": 8
+          },
+          "follow": true
+        }
+      ],
+      "start": 0,
+      "transition": "end",
+      "pad": 0,
+      "frames": 96,
+      "checks": [
+        0,
+        24,
+        40,
+        44,
+        47,
+        48,
+        72,
+        95
+      ]
+    }
+  ],
+  "fps": 30,
+  "resolution": [
+    1080,
+    1920
+  ],
+  "frames": 96,
+  "caps": [
+    {
+      "text": "Ai",
+      "start": 0.0,
+      "end": 0.3333333333333333
+    },
+    {
+      "text": "để đèn",
+      "start": 0.3333333333333333,
+      "end": 0.9666666666666667
+    },
+    {
+      "text": "ở đây?",
+      "start": 0.9666666666666667,
+      "end": 1.6
+    },
+    {
+      "text": "Bác thợ",
+      "start": 1.6,
+      "end": 2.4
+    },
+    {
+      "text": "giật mình.",
+      "start": 2.4,
+      "end": 3.2
+    }
+  ],
+  "cues": [
+    {
+      "frame": 40,
+      "sfx": "synth:swish",
+      "volume_db": -23
+    },
+    {
+      "frame": 55,
+      "sfx": "synth:ding",
+      "volume_db": -18
+    },
+    {
+      "frame": 72,
+      "sfx": "synth:thud",
+      "volume_db": -14
+    }
+  ],
+  "warnings": [],
+  "version": 14
+}

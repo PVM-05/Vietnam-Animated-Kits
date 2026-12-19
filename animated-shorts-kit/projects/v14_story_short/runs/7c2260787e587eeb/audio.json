@@ -1,0 +1,15 @@
+{
+  "grade": "soft_day",
+  "cues": [
+    {
+      "frame": 42,
+      "sfx": "synth:swish",
+      "volume_db": -23
+    },
+    {
+      "frame": 64,
+      "sfx": "synth:thud",
+      "volume_db": -14
+    }
+  ]
+}

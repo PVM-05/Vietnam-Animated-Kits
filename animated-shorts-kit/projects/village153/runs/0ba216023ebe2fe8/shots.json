@@ -1,0 +1,17 @@
+{
+  "shots": [
+    {
+      "id": "trail",
+      "f_start": 0,
+      "f_end": 53,
+      "transition_out": "end",
+      "transition_frames": 0,
+      "check_frames": [
+        0,
+        27,
+        36,
+        53
+      ]
+    }
+  ]
+}

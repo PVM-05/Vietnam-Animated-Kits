@@ -1,0 +1,21 @@
+{
+  "shots": [
+    {
+      "id": "xuong",
+      "f_start": 0,
+      "f_end": 95,
+      "transition_out": "end",
+      "transition_frames": 0,
+      "check_frames": [
+        0,
+        24,
+        40,
+        44,
+        47,
+        48,
+        72,
+        95
+      ]
+    }
+  ]
+}

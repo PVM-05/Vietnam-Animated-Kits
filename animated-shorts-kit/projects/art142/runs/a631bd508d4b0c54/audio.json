@@ -1,0 +1,15 @@
+{
+  "grade": "illustrated",
+  "cues": [
+    {
+      "frame": 40,
+      "sfx": "synth:swish",
+      "volume_db": -23
+    },
+    {
+      "frame": 64,
+      "sfx": "synth:thud",
+      "volume_db": -14
+    }
+  ]
+}

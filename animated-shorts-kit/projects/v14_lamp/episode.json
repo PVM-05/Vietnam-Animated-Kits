@@ -1,0 +1,72 @@
+{
+  "title": "Ngọn đèn trong xưởng",
+  "scenes": [
+    {
+      "id": "xuong",
+      "world": "workshop",
+      "light": "interior_warm",
+      "cast": {
+        "tho": {
+          "role": "worker",
+          "at": [
+            -0.34,
+            0.22,
+            0
+          ]
+        }
+      },
+      "props": {
+        "den": {
+          "kind": "lantern",
+          "at": [
+            0.36,
+            -0.12,
+            0.24
+          ],
+          "radius": 0.24,
+          "grounded": true
+        }
+      },
+      "beats": [
+        {
+          "seconds": 1.6,
+          "line": "Ai để đèn ở đây?",
+          "caption": "Ai|để đèn|ở đây?",
+          "shot": "insert",
+          "focus": "den",
+          "camera": {
+            "span": 2.4
+          },
+          "actions": {
+            "tho": {
+              "pose": "bend",
+              "emotion": "skeptical",
+              "look": "den"
+            }
+          }
+        },
+        {
+          "seconds": 1.6,
+          "line": "Bác thợ giật mình.",
+          "shot": "reaction",
+          "focus": "tho",
+          "actions": {
+            "tho": {
+              "pose": "recoil",
+              "emotion": "surprised",
+              "look": "den"
+            }
+          },
+          "impact": true,
+          "sounds": [
+            {
+              "sfx": "synth:ding",
+              "at": 0.15,
+              "db": -18
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

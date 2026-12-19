@@ -1,0 +1,20 @@
+{
+  "grade": "reference",
+  "cues": [
+    {
+      "frame": 40,
+      "sfx": "synth:swish",
+      "volume_db": -23
+    },
+    {
+      "frame": 55,
+      "sfx": "synth:ding",
+      "volume_db": -18
+    },
+    {
+      "frame": 72,
+      "sfx": "synth:thud",
+      "volume_db": -14
+    }
+  ]
+}

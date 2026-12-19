@@ -2,7 +2,8 @@ const {existsSync} = require('node:fs');
 const {join} = require('node:path');
 const {spawnSync} = require('node:child_process');
 
-const video = process.env.VIDEO ?? '03_piggly_wiggly_vi';
+const video = process.env.VIDEO || require('./default_video.json').video;
+if (video === '_template_long') process.env.PVM_FORMAT = 'long';
 const config = join('src', 'videos', video, 'tsconfig.json');
 if (!/^[a-zA-Z0-9_-]+$/.test(video) || !existsSync(config)) {
   console.error('VIDEO must name an existing project in src/videos.');

@@ -1,7 +1,7 @@
 """
 PVM Studio — Toon World (`toon_world.py`): hand-painted flat 3D world like @RicksClips3000.
 
-Why this exists (measured in reference/kit-reports, NOT guessed):
+Why this exists (measured in reference/mromidev-repo/references/reports, NOT guessed):
   - Surfaces are a few FLAT colour fields, thin dark painted lines, no photographic grain/PBR.
   - 74% of geometry edges carry a ~3px near-black ink line (#0b0a0c); characters are NOT inked by the world.
   - Light is two/three-tone (lit / shade tinted violet-blue), sky is a 4-stop gradient + 3-tone flat clouds.

@@ -138,10 +138,10 @@ def make_cratered_battlefield_terrain(name="V8_CraterTerrain", mat=None, size_x=
 
 def make_ruined_gothic_cathedral(name="V8_GothicCathedral", loc=(6.5, 19.0, 0.0), scale=1.0,
                                  stone_mat=None, tree_mat=None, seed=1916):
-    """Authentic WW1 ruined European Gothic Cathedral skyline + cluster of 18 shattered dead forest trunks (f0805 REF!):
-    - Central tall pointed Gothic bell tower with lancet window recesses, buttresses & jagged spire
-    - Twin flanking ruined nave bays with stepped broken rooflines & vertical buttress ribs
-    - Cluster of 18 gaunt splintered bare trees/trunks framing the ruins along the horizon!"""
+    """V11 100% Real-GLB/GLTF WW1 Ruined European Gothic Cathedral Skyline + Shattered Dead Forest (`REF f0805`):
+    - Real Polyfork `pf_brick_church` + `pf_ruined_nave` + `pf_ruined_gable` (ZERO cube/cone church towers!)
+    - Real Poly Haven `dead_tree_trunk_02` + `tree_stump_01` shattered dead trunks framing the horizon!"""
+    import v10_real3d_kit as v10
     rng = random.Random(seed)
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
@@ -157,64 +157,32 @@ def make_ruined_gothic_cathedral(name="V8_GothicCathedral", loc=(6.5, 19.0, 0.0)
     if tree_mat is None:
         tree_mat = stone_mat
 
-    dark_win = bpy.data.materials.new(f"{name}_WindowVoid")
-    dark_win.use_nodes = True
-    dark_win.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.36, 0.42, 0.56, 1.0)
+    # 1. Central Real Polyfork Gothic Brick Church Spire + Flanking Ruined Nave & Ruined Gable Walls!
+    if v10.has_3d_asset("skf_ruined_church"):
+        v10.load_v10_isolated_asset("skf_ruined_church", f"{name}_SKFChurch", loc=(0, 0, 0),
+                                    rot_deg=(0, 0, -12), target_height=10.2, override_mat=stone_mat).parent = root
+    else:
+        v10.spawn_v11_glb_instance("pf_brick_church", f"{name}_ChurchMain",
+                                   loc=(0.0, 0.0, 0.0), rot_deg=(0, 0, -18.0),
+                                   target_height=10.2, parent=root, override_mat=stone_mat)
+        v10.spawn_v11_glb_instance("pf_ruined_nave", f"{name}_RuinedNaveL",
+                                   loc=(-3.4, 0.4, 0.0), rot_deg=(0, 0, 12.0),
+                                   target_height=4.4, parent=root, override_mat=stone_mat)
+        v10.spawn_v11_glb_instance("pf_ruined_gable", f"{name}_RuinedGableR",
+                                   loc=(3.6, 0.6, 0.0), rot_deg=(0, 0, -24.0),
+                                   target_height=4.8, parent=root, override_mat=stone_mat)
 
-    def box(nm, pl, ps, mat, rot=(0, 0, 0)):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=pl)
-        o = bpy.context.active_object; o.name = f"{name}_{nm}"; o.parent = root
-        o.scale = ps; o.rotation_euler = Euler(rot, 'XYZ'); o.data.materials.append(mat)
-        return o
-
-    # Main central Gothic tower + stepped buttresses + pointed bell-tower spire
-    box("MainTower", (0.0, 0.0, 2.65), (1.45, 1.45, 5.30), stone_mat)
-    for bx in (-0.78, 0.78):
-        box(f"Buttress_{bx:+.1f}", (bx, -0.35, 2.05), (0.32, 0.85, 4.10), stone_mat)
-        # Pinnacle turret tips
-        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.18, radius2=0.02, depth=1.15, location=(bx, -0.35, 4.65))
-        pn = bpy.context.active_object; pn.parent = root; pn.data.materials.append(stone_mat)
-    # Tall Gothic spire + finial cross
-    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.72, radius2=0.03, depth=4.85, location=(0.0, 0.0, 7.70))
-    sp = bpy.context.active_object; sp.name = f"{name}_Spire"; sp.parent = root; sp.data.materials.append(stone_mat)
-    box("Finial", (0.0, 0.0, 10.25), (0.06, 0.06, 0.55), stone_mat)
-
-    # Recessed Gothic lancet window slits on tower front (-Y)
-    for wx in (-0.28, 0.0, 0.28):
-        box(f"WinTop_{wx:+.2f}", (wx, -0.73, 3.85), (0.14, 0.08, 1.35), dark_win)
-    for wx in (-0.24, 0.24):
-        box(f"WinBot_{wx:+.2f}", (wx, -0.73, 1.95), (0.18, 0.08, 1.25), dark_win)
-
-    # Ruined flanking side nave walls with jagged broken rooflines + arched window bays!
-    for side in (-1, 1):
-        for bi in range(3):
-            bx = side * (1.35 + bi * 0.92)
-            bh = max(1.6, 3.6 - bi * 0.65 + rng.uniform(-0.35, 0.45))
-            box(f"Nave_{side}_{bi}", (bx, 0.15, bh * 0.5), (0.86, 1.15, bh), stone_mat)
-            # Vertical Gothic wall ribs
-            box(f"Rib_{side}_{bi}", (bx + side * 0.42, -0.42, bh * 0.52), (0.14, 0.24, bh * 1.04), stone_mat)
-            # Lancet slit
-            box(f"NWin_{side}_{bi}", (bx, -0.44, bh * 0.52), (0.20, 0.08, bh * 0.52), dark_win)
-
-    # Cluster of 18 shattered bare/splintered dead WW1 forest trunks around cathedral ruins (EXACT f0805 REF!)
-    for ti in range(18):
-        tx = rng.uniform(-4.6, 4.6)
+    # 2. Cluster of 16 Real Scanned Upright Shattered Stumps (`tree_stump_01` — NEVER horizontal fallen logs!)
+    for ti in range(16):
+        tx = rng.uniform(-4.8, 4.8)
         ty = rng.uniform(-1.8, 1.6)
-        th = rng.uniform(1.8, 4.4)
-        tr = rng.uniform(0.055, 0.105)
-        bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=tr * 1.35, radius2=tr * 0.45, depth=th, location=(tx, ty, th * 0.5))
-        tk = bpy.context.active_object; tk.name = f"{name}_DeadTree_{ti}"; tk.parent = root
-        tk.rotation_euler = Euler((rng.uniform(-0.08, 0.08), rng.uniform(-0.14, 0.14), 0), 'XYZ')
-        tk.data.materials.append(tree_mat)
-        # 2-3 broken jagged dead branches sticking out asymmetrically
-        for b_idx in range(rng.randint(1, 3)):
-            bh_p = rng.uniform(th * 0.45, th * 0.90)
-            blen = rng.uniform(0.45, 1.15)
-            bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=tr * 0.45, radius2=0.012, depth=blen,
-                                            location=(tx + rng.choice((-1, 1)) * blen * 0.35, ty, bh_p))
-            br = bpy.context.active_object; br.parent = root
-            br.rotation_euler = Euler((0, rng.choice((-1, 1)) * rng.uniform(0.55, 1.15), rng.uniform(0, 3.14)), 'XYZ')
-            br.data.materials.append(tree_mat)
+        th = rng.uniform(1.8, 3.8)
+        tr_w = rng.uniform(0.32, 0.54)
+        v10.spawn_v11_glb_instance(
+            "tree_stump_01", f"{name}_DeadTree_{ti}", loc=(tx, ty, -0.08),
+            rot_deg=(rng.uniform(-6, 6), rng.uniform(-9, 9), rng.uniform(0, 360)),
+            target_dims=(tr_w, tr_w, th), parent=root, override_mat=tree_mat,
+        )
     return root
 
 
@@ -222,143 +190,65 @@ def make_ruined_gothic_cathedral(name="V8_GothicCathedral", loc=(6.5, 19.0, 0.0)
 
 def make_riveted_trench_wall(name="V8_RivetedTrenchWall", loc=(0.0, 0.62, 0.0), num_panels=8,
                              panel_w=0.34, height=1.22, rot_z_deg=0.0):
-    """High-craft bolted/riveted modular WW1 corrugated steel trench revetment panels with
-    recessed seams, vertical bolts, dark timber backing cap & subtle rust wear! (EXACT f0805 REF!)"""
+    """V11.1 100% Real-GLTF Riveted Sheet-Metal Trench Revetment Wall (`utility_box_01` solid steel panel backs —
+    clean bolted sheet-piling look matching `REF f0805` with ZERO keyhole cutouts or flat cubes!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = loc
     root.rotation_euler = Euler((0, 0, math.radians(rot_z_deg)), 'XYZ')
 
-    # Weathered corrugated steel with subtle rust streaks
-    plate_m = bpy.data.materials.new(f"{name}_SteelPlate")
-    plate_m.use_nodes = True; nt = plate_m.node_tree; nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial"); bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    n1 = nt.nodes.new("ShaderNodeTexNoise"); n1.inputs["Scale"].default_value = 5.0; n1.inputs["Detail"].default_value = 7.0
-    nt.links.new(tc.outputs["Object"], n1.inputs["Vector"])
-    rmp = nt.nodes.new("ShaderNodeValToRGB")
-    rmp.color_ramp.elements[0].position = 0.25; rmp.color_ramp.elements[0].color = (0.32, 0.20, 0.14, 1.0)
-    em = rmp.color_ramp.elements.new(0.42); em.color = (0.46, 0.44, 0.44, 1.0)
-    rmp.color_ramp.elements[-1].position = 0.80; rmp.color_ramp.elements[-1].color = (0.60, 0.58, 0.58, 1.0)
-    nt.links.new(n1.outputs["Fac"], rmp.inputs["Fac"])
-    nt.links.new(rmp.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.62; bsdf.inputs["Roughness"].default_value = 0.42
-    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Strength"].default_value = 0.05
-    nt.links.new(n1.outputs["Fac"], bmp.inputs["Height"]); nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    # V11.2 Clean Stylized Matte-Toon Riveted Trench Steel (ZERO gritty PBR rust noise!)
+    plate_m = v10._make_riveted_steel_patina_mat(f"{name}_SteelPlate", col_lo=(0.42, 0.44, 0.48), col_hi=(0.54, 0.56, 0.60))
 
     seam_m = bpy.data.materials.new(f"{name}_DarkSeam")
     seam_m.use_nodes = True
     seam_m.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.14, 0.11, 0.09, 1.0)
-    seam_m.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = 0.78
+    seam_m.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = 0.80
 
-    bolt_m = bpy.data.materials.new(f"{name}_Bolt")
-    bolt_m.use_nodes = True
-    bs = bolt_m.node_tree.nodes.get("Principled BSDF")
-    bs.inputs["Base Color"].default_value = (0.34, 0.36, 0.40, 1.0); bs.inputs["Metallic"].default_value = 0.85
-
-    for i in range(num_panels):
-        px = i * panel_w
+    total_w = max(0.6, num_panels * panel_w)
+    n_plates = max(4, int(round(total_w / 0.44)))
+    pw = total_w / float(n_plates)
+    x_start = -panel_w * 0.5
+    for i in range(n_plates):
+        px = x_start + (i + 0.5) * pw
         h_var = height + (0.04 if i % 2 == 0 else -0.02)
-        y_off = 0.028 if (i % 2 == 0) else -0.018
-        # Main beveled steel sheet panel
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(px, y_off, h_var * 0.5))
-        pl = bpy.context.active_object; pl.name = f"{name}_Panel_{i}"; pl.parent = root
-        pl.scale = (panel_w - 0.022, 0.042, h_var)
-        bv = pl.modifiers.new("Bevel", 'BEVEL'); bv.width = 0.008; bv.segments = 2
-        pl.data.materials.append(plate_m)
-        # Vertical dark timber/iron seam rib between panels
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(px + panel_w * 0.5, 0.005, h_var * 0.5))
-        sm = bpy.context.active_object; sm.name = f"{name}_Seam_{i}"; sm.parent = root
-        sm.scale = (0.036, 0.075, h_var + 0.02); sm.data.materials.append(seam_m)
-        # Horizontal brace bar + physical hex rivets on front face!
-        for bz in (h_var * 0.25, h_var * 0.72):
-            bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.016, depth=0.02, location=(px, y_off - 0.025, bz))
-            rv = bpy.context.active_object; rv.parent = root
-            rv.rotation_euler = Euler((math.pi / 2, 0, 0), 'XYZ'); rv.data.materials.append(bolt_m)
-    # Dark horizontal timber backing stringer behind panels
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=((num_panels - 1) * panel_w * 0.5, 0.075, height * 0.78))
-    br = bpy.context.active_object; br.name = f"{name}_BackBeam"; br.parent = root
-    br.scale = (num_panels * panel_w + 0.1, 0.09, 0.11); br.data.materials.append(seam_m)
+        y_off = 0.018 if (i % 2 == 0) else -0.014
+        # `utility_box_01` rotated 180° Z presents its clean flanged riveted sheet-metal panel face!
+        v10.spawn_v11_glb_instance("utility_box_01", f"{name}_Plate_{i}",
+                                   loc=(px, y_off, 0.0), rot_deg=(0, 0, 180),
+                                   target_dims=(pw - 0.012, 0.12, h_var), parent=root,
+                                   override_mat=plate_m)
+    v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_BackBeam",
+                               loc=(x_start + total_w * 0.5, 0.09, height * 0.78), rot_deg=(90, 0, 0),
+                               target_dims=(total_w + 0.12, 0.14, 0.10), parent=root,
+                               center_z=True, override_mat=seam_m)
     return root
 
 
 # ==================== 4. CHEVAUX-DE-FRISE X-BARRICADES, CROOKED STAKES & TELEGRAPH POLES ====================
 
 def make_chevaux_de_frise(name="V8_XBarricade", loc=(0, 0, 0), length=2.4, rot_z_deg=0.0, wood_mat=None):
-    """Authentic WW1 wooden X-frame barbed-wire barricade (chevaux-de-frise) with cross beam & coiled wire!"""
+    """V11 100% Real-GLB WWI Barbed-Wire Wooden Field Barricade (`pf_field_barricade` — ZERO cylinder sticks!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = loc
     root.rotation_euler = Euler((0, 0, math.radians(rot_z_deg)), 'XYZ')
-    if wood_mat is None:
-        wood_mat = bpy.data.materials.new(f"{name}_Timber")
-        wood_mat.use_nodes = True
-        wood_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.16, 0.13, 0.11, 1.0)
-        wood_mat.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = 0.88
-
-    # Central horizontal timber spine
-    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.045, depth=length, location=(0, 0, 0.44))
-    sp = bpy.context.active_object; sp.parent = root
-    sp.rotation_euler = Euler((0, math.pi / 2, 0), 'XYZ'); sp.data.materials.append(wood_mat)
-
-    # 3 sets of sturdy crossed X-stakes along spine (grounded flush at Z=0.0!)
-    for sx in (-length * 0.42, 0.0, length * 0.42):
-        for tilt in (-0.52, 0.52):
-            bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.036, depth=1.18, location=(sx, 0, 0.44))
-            st = bpy.context.active_object; st.parent = root
-            st.rotation_euler = Euler((tilt, 0, 0), 'XYZ'); st.data.materials.append(wood_mat)
+    v10.spawn_v11_glb_instance("pf_field_barricade", f"{name}_GLB",
+                               loc=(0.0, 0.0, 0.0), rot_deg=(0, 0, 0),
+                               target_dims=(length, 0.88, 1.18), parent=root,
+                               override_mat=wood_mat, darken_mult=0.66)
     return root
 
 
 def make_telegraph_line(name="V8_TelegraphLine", pts=None, height=3.8, wood_mat=None, wire_mat=None):
-    """Row of crooked WW1 wooden telegraph poles with crossbars & sagging catenary wires!"""
+    """V11 Real-GLTF Telegraph Pole Line — delegates to Poly Haven `modular_electricity_poles` (`preset_02`)!"""
+    import v9_env_lookdev as v9
     if pts is None:
         pts = [(-6.5, 13.5), (-1.5, 14.2), (3.8, 13.0), (8.5, 14.5)]
-    root = bpy.data.objects.new(name, None)
-    bpy.context.collection.objects.link(root)
-
-    if wood_mat is None:
-        wood_mat = bpy.data.materials.new(f"{name}_PoleWood")
-        wood_mat.use_nodes = True
-        wood_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.14, 0.12, 0.12, 1.0)
-        wood_mat.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = 0.88
-    if wire_mat is None:
-        wire_mat = wood_mat
-
-    rng = random.Random(1914)
-    tops = []
-    for i, (px, py) in enumerate(pts):
-        tilt_x = rng.uniform(-0.08, 0.08)
-        tilt_y = rng.uniform(-0.10, 0.10)
-        h_i = height + rng.uniform(-0.35, 0.35)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.055, depth=h_i, location=(px, py, h_i * 0.5))
-        pl = bpy.context.active_object; pl.name = f"{name}_Pole_{i}"; pl.parent = root
-        pl.rotation_euler = Euler((tilt_x, tilt_y, 0), 'XYZ'); pl.data.materials.append(wood_mat)
-        # Crossbar
-        tx = px + math.sin(tilt_y) * (h_i * 0.44)
-        ty = py - math.sin(tilt_x) * (h_i * 0.44)
-        tz = h_i * 0.90
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(tx, ty, tz))
-        cb = bpy.context.active_object; cb.parent = root; cb.scale = (0.68, 0.05, 0.055)
-        cb.rotation_euler = Euler((0, 0, rng.uniform(-0.2, 0.2)), 'XYZ'); cb.data.materials.append(wood_mat)
-        tops.append(Vector((tx, ty, tz)))
-
-    # Twin sagging catenary telegraph wires between consecutive poles
-    cd = bpy.data.curves.new(f"{name}_Wires", 'CURVE'); cd.dimensions = '3D'; cd.bevel_depth = 0.008
-    for i in range(len(tops) - 1):
-        p0, p1 = tops[i], tops[i + 1]
-        for off_x, sag in [(-0.24, 0.42), (0.24, 0.55)]:
-            sp = cd.splines.new('POLY'); n_seg = 10; sp.points.add(n_seg)
-            for s in range(n_seg + 1):
-                t = s / float(n_seg)
-                pt = p0.lerp(p1, t)
-                pt.x += off_x
-                pt.z -= sag * 4.0 * t * (1.0 - t)
-                sp.points[s].co = (pt.x, pt.y, pt.z, 1.0)
-    wo = bpy.data.objects.new(f"{name}_WireObj", cd); bpy.context.collection.objects.link(wo)
-    wo.parent = root; wo.data.materials.append(wire_mat)
-    return root
+    pts_xyz = [(p[0], p[1], p[2] if len(p) > 2 else 0.0) for p in pts]
+    return v9.make_v9_connected_telegraph_line(name=name, pts_xyz=pts_xyz, height=height, darken_mult=0.52)
 
 
 # ==================== 5. GROUND RUBBLE / MUD CLODS / SPARKLING SAWDUST SCATTERER ====================
@@ -449,28 +339,28 @@ def ensure_bunker_wall_papers():
 
 def make_beveled_plank_wall(name="V8_PlankWall", loc=(0, 2.16, 1.48), width=7.2, height=3.1,
                             num_planks=14, wood_mat=None):
-    """Real individual beveled horizontal wooden planks with dark shadow grooves (NOT a flat single box!)."""
+    """V11.1 100% Real-GLB Horizontal Timber Plank Bunker Wall (`pf_boardwalk_plank` — authentic horizontal planks!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = loc
-    rng = random.Random(1918)
-    ph = height / float(num_planks)
-    for i in range(num_planks):
-        pz = -height * 0.5 + (i + 0.5) * ph
-        py = rng.uniform(-0.008, 0.008)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, py, pz))
-        pl = bpy.context.active_object; pl.name = f"{name}_P_{i}"; pl.parent = root
-        pl.scale = (width, 0.09, ph - 0.012)
-        bv = pl.modifiers.new("Bevel", 'BEVEL'); bv.width = 0.009; bv.segments = 2
-        if wood_mat:
-            pl.data.materials.append(wood_mat)
-    # Vertical structural timber posts framing left, mid-left, mid-right & right
+    cols = max(3, int(round(width / 2.4)))
+    rows = max(2, int(round(height / 1.55)))
+    cw = width / float(cols)
+    ch = height / float(rows)
+    for r in range(rows):
+        pz = -height * 0.5 + (r + 0.5) * ch
+        for c in range(cols):
+            px = -width * 0.5 + (c + 0.5) * cw
+            v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_Tile_{r}_{c}",
+                                       loc=(px, 0.0, pz), rot_deg=(90, 90, 0),
+                                       target_dims=(ch + 0.02, cw + 0.02, 0.095),
+                                       parent=root, center_z=True, override_mat=wood_mat)
     for px in (-2.75, -1.65, 1.65, 2.75):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(px, -0.06, 0.0))
-        po = bpy.context.active_object; po.name = f"{name}_Post_{px:+.1f}"; po.parent = root
-        po.scale = (0.14, 0.14, height)
-        if wood_mat:
-            po.data.materials.append(wood_mat)
+        v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_Post_{px:+.1f}",
+                                   loc=(px, -0.06, 0.0), rot_deg=(90, 0, 0),
+                                   target_dims=(0.14, height, 0.14),
+                                   parent=root, center_z=True, override_mat=wood_mat)
     return root
 
 

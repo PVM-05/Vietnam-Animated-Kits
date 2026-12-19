@@ -1,0 +1,50 @@
+{
+  "bgm_track": "bgm-five-armies.mp3",
+  "bgm_volume_db": -16.5,
+  "silence_windows": [
+    [
+      16.45,
+      22.5
+    ]
+  ],
+  "ambience": "night_wind.wav",
+  "ambience_db": -22.0,
+  "cues": [
+    {
+      "frame": 12,
+      "sfx": "distant_explosion.wav",
+      "volume_db": -17.0,
+      "desc": "Distant Dien Bien Phu artillery rumble"
+    },
+    {
+      "frame": 160,
+      "sfx": "rope_snap.wav",
+      "volume_db": -3.5,
+      "desc": "Braided hemp winch cable SNAPS at phựt!"
+    },
+    {
+      "frame": 164,
+      "sfx": "shock.wav",
+      "volume_db": -11.0,
+      "desc": "Sudden jolt as cable parts"
+    },
+    {
+      "frame": 212,
+      "sfx": "whoosh.wav",
+      "volume_db": -10.5,
+      "desc": "2.1-ton 61-K cannon surging backward down slope"
+    },
+    {
+      "frame": 366,
+      "sfx": "heavy_impact.wav",
+      "volume_db": -13.0,
+      "desc": "Boot slamming firmly into rugged tree stump"
+    },
+    {
+      "frame": 493,
+      "sfx": "heavy_impact.wav",
+      "volume_db": -4.0,
+      "desc": "Outer trail wedges deep into left rocky cliff — cannon halts!"
+    }
+  ]
+}

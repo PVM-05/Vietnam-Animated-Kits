@@ -1,18 +1,7 @@
-# Quy trình Sản xuất & Cổng kiểm PVM
-> **Ưu tiên:** Quy tắc `.agents/rules/pvm-*.md` luôn thắng tài liệu kit gốc. Sửa lỗi hệ thống ở engine chung (sao lưu trước khi sửa), không vá riêng từng video. Sao chép từ `_template_short/` hoặc `_template_long/` (cấm chép `01_example/`).
+# Sản xuất PVM V15
 
-## Quy trình 8 bước bắt buộc
-1. **Nguồn (`sources.md`):** Kiểm chứng sự thật cho lịch sử, nhân vật có thật, khoa học, tin tức.
-2. **Triple Hook (3–5 phương án) + Kịch bản có `|`:** 3 giây đầu đủ 3 bước (bối cảnh → tò mò → snapback), Frame 0 đang hành động ngay, nhịp 2 ở `2.5s`. Trình duyệt trước khi thu giọng (trừ khi chủ kênh yêu cầu chạy auto).
-3. **`beats.json`:** Viết trước khi dựng 3D (`type`, `location`, `time`, `must_show`, `action`, `shot`, `camera`, `forbidden`, `muted_meaning`). Quy tắc **"Kể gì chiếu nấy"**: chỉ `dialogue`/`reaction` dùng cận mặt; `event`/`place`/`quantity`/`abstract` chiếu sự việc/toàn cảnh/vật đếm/sơ đồ 3D; đám đông dùng `Crowd.tsx` (10–100 người).
-4. **Giọng đọc và âm thanh (`code/tools/pvm_voice.py` và `fetch_cc0_sfx.py`):** Dùng một giọng dẫn OmniVoice, ước lượng lời Việt ở 4,9 âm tiết/giây và thay đổi độ dài câu theo nhịp kể. Khi cắt lặng, dùng ngưỡng `-58 dB` và đệm `90ms`. Gain nhạc nền mặc định `-15 dB` trước ducking. Đo bản phối cuối theo mục tiêu `-14 LUFS`. Tìm Foley CC0/Public Domain theo từng hành động bằng `fetch_cc0_sfx.py --get <tên> "<từ khóa>"` và ghi nguồn vào `CREDITS.md`.
-5. **Dựng cảnh, Camera thông minh & Hành động (`V8.4 Studio Cinema`):** Chọn một hành động chính dễ đọc theo quy tắc **"đọc gì chiếu nấy"** (nhân vật phải thực sự tương tác 3D với đạo cụ, cấm sa bàn đứng yên). **0% Lip-Sync nhân vật:** chỉ 1 giọng dẫn truyện duy nhất, nhân vật đổi mặt cứng trong 1 frame khớp hành động vật lý (`WordSyncActionDirector`). Dùng `SmartRicksCamera` (chuyển động `91–97%` thời lượng, creep `~0,14%/f`, Impact Kick 6–7f đảo dấu, auto rack-focus Optical DOF, Motion Blur `shutter=0,16`). Short dọc xuất 30fps, nhắm 56–66 giây (định dạng ngắn 31–54s, dài 68–78s khi chuyện cần), 6–8 frame Cross-Dissolve giữa các cảnh (tối đa 0–1 Hard Cut ở cú lật đỉnh cao).
-6. **Kiểm định 5 Cổng Tự động & Duyệt 1:1 Trước Khi Render Hàng Loạt:** Với Remotion chạy `npm run gates` (`PVM_STRICT_STORY=1`). Với nhánh Blender V8.4 và mọi đợt nâng cấp (`V(n) → V(n+1)`), bắt buộc tuân thủ vòng lặp 6 giai đoạn trong `.agents/rules/pvm-version-upgrade-loop.md`: chạy đủ **5 cổng tự động** (`GATE_P1_GROUND`, `GATE_P2_ANATOMY` cấm mất chân dưới bàn/ghế, `GATE_P3_CLIP & ORIENT`, `GATE_P4_DENSITY` 3 lớp + độ nổi địa hình, `GATE_P5_CAMERA_PATH`) kèm `--python-exit-code 1`, duyệt đủ khung tĩnh `1080×1920` + soi ảnh zoom gốc 1:1 rồi mới chạy render full 30fps (chế độ resume tự động, Zero-Grain OIDN).
-7. **Look-Dev & Blind Muted Check:** Đo 6 chỉ số Ricks bằng `code/tools/look_compare.py --measure` hoặc `v84_audit_all20.py`; xem bảng 1fps/10fps toàn phim và kiểm tra bản tắt tiếng xem có đọc hiểu trọn vẹn hành động không.
-8. **Xuất video và ảnh thu nhỏ:** Dùng **Blender 5.3 Cycles RTX OPTIX V8.4** (`code/v6_full_movie/`) cho video hero chất lượng điện ảnh cao nhất, hoặc **Three.js / Remotion** cho quy trình dựng nhanh. Ghép H.264 `CRF 16`, `30fps`, `AAC 192k`, phụ đề 1–2 từ cứng chuẩn `70,5%` chiều cao, âm lượng `-14 LUFS`. Nếu cần ảnh thu nhỏ, xuất `1280 × 720` và kiểm tra độ rõ ở cỡ nhỏ.
+Dùng [skill chính](../../animated-shorts-kit/SKILL.md) và [quy trình V15](../../animated-shorts-kit/code/pvm_engine/V15.md). Mọi ví dụ sản xuất đời trước chỉ để đối chiếu. Mặc định duyệt hình không tiếng.
 
-## Long-form (`1920×1080`, `PVM_FORMAT=long`)
-- Bắt buộc **> 8 phút (`≥ 480s`, khuyến nghị 8–12 phút / 8–12 chương)**; mỗi chương `50–90s` có câu hỏi mở & móc nối chương sau; **15 giây đầu** vào thẳng cao trào; đổi nhịp liên tục (`≤ 30s`/kiểu cảnh); bố cục riêng `16:9`.
+Đọc learnings.md và kiểm chứng nguồn cho lịch sử, khoa học, người thật và thời sự. Ghi sources.md, kiểm kê CATALOG.md, ghi giấy phép trong CREDITS.md. Dùng tài sản tự dựng, Polyfork, CC0 hoặc CC BY có quyền phù hợp. Loại NC và không đẩy GLB lên Git. Chuẩn bị 3–5 phương án mở khi viết tập mới. Khung đầu có hành động. Xem lại mọi chỉ dẫn review trong direction.json.
 
-## Tài nguyên 3D & Giấy phép
-- Tra cứu `CATALOG.md`, ghi `CREDITS.md` (chỉ dùng `Polyfork`, `CC0`, `CC BY`; cấm `NC`; không push `.glb`).
+Nếu cần âm thanh, chọn nhạc qua BGM Picker, ghi nguồn Foley, dùng quy chuẩn phát hành trong pvm-style.md. Không tự chuyển giọng sang dịch vụ khác.

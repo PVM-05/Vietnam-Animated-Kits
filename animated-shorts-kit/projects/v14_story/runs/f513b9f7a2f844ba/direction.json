@@ -1,0 +1,260 @@
+[
+  {
+    "scene": "xuong",
+    "frame": 0,
+    "line": "Người thợ cúi nhìn chiếc đèn.",
+    "decision": {
+      "intent": "inspect",
+      "actor": "tho",
+      "object": "den",
+      "focus": "den",
+      "shot": "insert",
+      "explicit_camera": false,
+      "mentioned": [
+        "tho",
+        "den"
+      ],
+      "review": false
+    },
+    "actions": {
+      "tho": {
+        "pose": "bend",
+        "emotion": "skeptical",
+        "look": "den"
+      }
+    },
+    "camera": {
+      "pos": [
+        0.13404869596277091,
+        -2.702635223022658,
+        0.9576069353775445
+      ],
+      "target": [
+        0.36,
+        -0.12,
+        0.16499999999999998
+      ],
+      "drift_pos": [
+        -0.29412758492369095,
+        -2.019724447523199,
+        0.7792703749175971
+      ],
+      "drift_target": [
+        0.36,
+        -0.12,
+        0.16499999999999998
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 0
+    },
+    "effects": [],
+    "sounds": [
+      {
+        "frame": 50,
+        "sfx": "synth:swish",
+        "volume_db": -23
+      }
+    ]
+  },
+  {
+    "scene": "xuong",
+    "frame": 58,
+    "line": "Một tiếng nổ làm anh giật mình!",
+    "decision": {
+      "intent": "reaction",
+      "actor": "tho",
+      "object": "den",
+      "focus": "tho",
+      "shot": "reaction",
+      "explicit_camera": false,
+      "mentioned": [],
+      "review": false
+    },
+    "actions": {
+      "tho": {
+        "pose": "recoil",
+        "emotion": "surprised",
+        "look": "den"
+      }
+    },
+    "camera": {
+      "pos": [
+        -1.6924461550238492,
+        -3.495815271956251,
+        1.8236124182616757
+      ],
+      "target": [
+        -0.34,
+        0.22,
+        1.408
+      ],
+      "drift_pos": [
+        -0.8013462666329072,
+        -2.396424694503711,
+        1.6872395935195634
+      ],
+      "drift_target": [
+        -0.34,
+        0.22,
+        1.408
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 8
+    },
+    "effects": [],
+    "sounds": [
+      {
+        "frame": 78,
+        "sfx": "synth:crack",
+        "volume_db": -15
+      },
+      {
+        "frame": 78,
+        "sfx": "synth:thud",
+        "volume_db": -14
+      }
+    ]
+  },
+  {
+    "scene": "rung",
+    "frame": 122,
+    "line": "Ngoài rừng, du khách bước tới.",
+    "decision": {
+      "intent": "walk",
+      "actor": "khach",
+      "object": null,
+      "focus": "khach",
+      "shot": "track",
+      "explicit_camera": false,
+      "mentioned": [
+        "khach"
+      ],
+      "review": false
+    },
+    "actions": {
+      "khach": {
+        "pose": "walk",
+        "emotion": "neutral",
+        "look": "khach",
+        "period": 0.82,
+        "stride": 0.2,
+        "lift": 0.157
+      }
+    },
+    "camera": {
+      "pos": [
+        0.6074615922054977,
+        -4.581621968412526,
+        1.437474329186013
+      ],
+      "target": [
+        0.0,
+        0.75,
+        0.968
+      ],
+      "drift_pos": [
+        2.055841621647112,
+        -3.560161592603306,
+        1.3857890819361767
+      ],
+      "drift_target": [
+        0.0,
+        0.75,
+        0.968
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 0
+    },
+    "effects": [],
+    "sounds": [
+      {
+        "frame": 140,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 149,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 157,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 166,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 175,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 174,
+        "sfx": "synth:swish",
+        "volume_db": -23
+      }
+    ]
+  },
+  {
+    "scene": "rung",
+    "frame": 185,
+    "line": "Nghe tiếng nổ, anh nhảy lên!",
+    "decision": {
+      "intent": "jump",
+      "actor": "khach",
+      "object": null,
+      "focus": "all",
+      "shot": "wide",
+      "explicit_camera": false,
+      "mentioned": [],
+      "review": false
+    },
+    "actions": {
+      "khach": {
+        "pose": "jump",
+        "emotion": "determined",
+        "look": "khach"
+      }
+    },
+    "camera": {
+      "pos": [
+        -3.3005653717165115,
+        -5.727724272637338,
+        2.315311691283588
+      ],
+      "target": [
+        0.0,
+        0.75,
+        0.77
+      ],
+      "drift_pos": [
+        -0.3329275928658234,
+        -5.6026369065891055,
+        2.122147729873139
+      ],
+      "drift_target": [
+        0.0,
+        0.75,
+        0.77
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 11
+    },
+    "effects": [],
+    "sounds": [
+      {
+        "frame": 237,
+        "sfx": "synth:thud",
+        "volume_db": -21
+      }
+    ]
+  }
+]

@@ -39,8 +39,47 @@ make_pbr_wet_mud_mat = bench.make_pbr_wet_mud_mat
 make_pbr_planks_mat = bench.make_pbr_planks_mat
 make_pbr_bark_mat = bench.make_pbr_bark_mat
 make_hazed_matte = bench.make_hazed_matte
-make_highpoly_sandbag_wall = bench.make_highpoly_sandbag_wall
 make_concertina_barbed_wire = bench.make_concertina_barbed_wire
+
+
+def make_highpoly_sandbag_wall(name, loc, cols_range, rows_count, bag_mat,
+                               step_x=0.58, step_z=0.185, yaw_base=0.0, jitter_seed=1918,
+                               subsurf_lvl=2, end_on=False):
+    """V10 Real-3D Sculpted Sandbag Wall: instances REAL artist-sculpted `cement_bag` / `skf_sandbag_single`
+    meshes across ALL 6 Acts with stylized Ricks Clips `bag_mat` (falls back to procedural if missing!)."""
+    try:
+        import v10_real3d_kit as v10
+        variants = v10.get_sculpted_sandbag_variants(
+            bag_mat, tag=f"{name}_W", num_variants=6, seed=jitter_seed,
+            w_range=(0.56, 0.64), d_range=(0.36, 0.43), h_range=(0.20, 0.24),
+        )
+    except Exception:
+        variants = None
+    if not variants:
+        return bench.make_highpoly_sandbag_wall(
+            name, loc, cols_range, rows_count, bag_mat,
+            step_x=step_x, step_z=step_z, yaw_base=yaw_base,
+            jitter_seed=jitter_seed, subsurf_lvl=subsurf_lvl, end_on=end_on,
+        )
+    rng = random.Random(jitter_seed)
+    root = bpy.data.objects.new(name, None)
+    bpy.context.collection.objects.link(root)
+    root.location = loc
+    root.rotation_euler = Euler((0.0, 0.0, yaw_base), 'XYZ')
+    for rz in range(rows_count):
+        for sx in cols_range:
+            bm_v = variants[rng.randint(0, len(variants) - 1)]
+            o = bpy.data.objects.new(f"{name}_{rz}_{sx}", bm_v)
+            bpy.context.collection.objects.link(o)
+            o.parent = root
+            ox = sx * step_x + (rz % 2) * (step_x * 0.48) + rng.uniform(-0.025, 0.025)
+            oy = rng.uniform(-0.04, 0.04)
+            oz = rz * step_z + 0.095 + rng.uniform(-0.008, 0.008)
+            o.location = (ox, oy, oz)
+            bag_yaw = (math.pi / 2 if end_on else 0.0) + rng.uniform(-0.10, 0.10)
+            o.rotation_euler = Euler((rng.uniform(-0.05, 0.05), rng.uniform(-0.06, 0.06), bag_yaw), 'XYZ')
+            o.scale = (rng.uniform(0.95, 1.06), rng.uniform(0.94, 1.06), rng.uniform(0.94, 1.05))
+    return root
 make_european_timber_barn = bench.make_european_timber_barn
 make_v5_braided_tree = bench.make_v5_braided_tree
 make_cartoon_steam_puff = bench.make_cartoon_steam_puff
@@ -462,6 +501,19 @@ def key_vis_tree(obj, frame, visible=True):
         o.hide_viewport = hide
         o.keyframe_insert(data_path="hide_render", frame=frame)
         o.keyframe_insert(data_path="hide_viewport", frame=frame)
+        act = o.animation_data.action if (o.animation_data and o.animation_data.action) else None
+        if act is not None:
+            fcs = []
+            for lay in getattr(act, "layers", []):
+                for st in getattr(lay, "strips", []):
+                    for cb in getattr(st, "channelbags", []):
+                        fcs.extend(cb.fcurves)
+            if not fcs and hasattr(act, "fcurves"):
+                fcs = list(act.fcurves)
+            for fc in fcs:
+                if fc.data_path in ("hide_render", "hide_viewport"):
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = 'CONSTANT'
 
 
 def key_camera_pose(cam, frame, loc, target, lens=34.0, roll_deg=0.0):
@@ -480,86 +532,43 @@ def key_camera_pose(cam, frame, loc, target, lens=34.0, roll_deg=0.0):
 # ==================== 4. HIGH-CRAFT V6 3D WW1 PROPS ====================
 
 def make_v6_blimp(name="V6_GiantBlimp", loc=(-0.5, 4.0, 9.2), scale=1.0, rot_deg=(0, 8, -22)):
-    """V8.4 Studio WW1 Observation Blimp:
-    - 16-gore longitudinally ribbed fabric hull with stitched seam ridges + nose mooring cap!
-    - Beveled stabilizer tail fins with dark rudder seams + braced wooden winch gondola & 10 taut cables!"""
+    """V11 100% Real-GLB/GLTF WW1 Observation Barrage Balloon (`pf_barrage_balloon` / `skf_caquot_balloon`):
+    - Drops `ground-anchor` sub-mesh so ONLY the real sculpted Caquot barrage balloon hull & fins float cleanly!
+    - Real Poly Haven `wooden_crate_01` observation winch gondola suspended by 10 taut rigging wires!"""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = loc
     root.scale = (scale, scale, scale)
     root.rotation_euler = Euler(tuple(math.radians(v) for v in rot_deg), 'XYZ')
 
-    hull_m = make_hazed_matte(f"{name}_TanHull", (0.76, 0.52, 0.24), rough=0.44, haze_col=(0.82, 0.85, 0.92), start_m=18, end_m=95, haze_amt=0.14)
-    seam_m = make_hazed_matte(f"{name}_SeamDark", (0.48, 0.30, 0.14), rough=0.58, haze_col=(0.82, 0.85, 0.92), start_m=18, end_m=95, haze_amt=0.14)
-    crate_m = make_pbr_planks_mat(f"{name}_WinchCrate", tint=(0.56, 0.34, 0.14))
-    iron_m = a.make_metal_mat(f"{name}_Iron", (0.20, 0.22, 0.26), 0.82, 0.32)
+    hull_m = make_hazed_matte(f"{name}_TanHull", (0.76, 0.52, 0.24), rough=0.46, haze_col=(0.82, 0.85, 0.92), start_m=18, end_m=95, haze_amt=0.14)
     rope_m = get_limb_ink_mat()
 
-    # 1. Sculpted 16-Gore Ribbed Airship Hull (bmesh with crisp longitudinal fabric lobes!)
-    bm = bmesh.new()
-    n_u, n_v = 48, 28
-    rings = []
-    for iv in range(n_v + 1):
-        v = iv / float(n_v)
-        phi = (v - 0.5) * math.pi  # -pi/2 (tail) .. +pi/2 (nose)
-        # Teardrop aerodynamic blimp taper (fuller nose, sleeker tail)
-        sx = math.sin(phi)
-        r_lat = math.cos(phi) * (1.06 + 0.14 * sx)
-        x = sx * 4.85
-        ring = []
-        for iu in range(n_u):
-            th = iu / float(n_u) * math.tau
-            gore = 1.0 + 0.022 * abs(math.sin(th * 8.0))
-            y = r_lat * 1.88 * gore * math.cos(th)
-            z = r_lat * 1.96 * gore * math.sin(th)
-            ring.append(bm.verts.new((x, y, z)))
-        rings.append(ring)
-    for iv in range(n_v):
-        for iu in range(n_u):
-            iu2 = (iu + 1) % n_u
-            bm.faces.new((rings[iv][iu], rings[iv + 1][iu], rings[iv + 1][iu2], rings[iv][iu2]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    hm = bpy.data.meshes.new(f"{name}_HullMesh"); bm.to_mesh(hm); bm.free()
-    hull = bpy.data.objects.new(f"{name}_Hull", hm); bpy.context.collection.objects.link(hull)
-    hull.parent = root
-    for p in hull.data.polygons: p.use_smooth = True
-    hull.data.materials.append(hull_m)
+    # 1. Real Sculpted Polyfork `pf_barrage_balloon` (or Sketchfab `skf_caquot_balloon`) — nose pointing forward-right (+X) & fins tail-left (-X)!
+    blimp = v10.load_v10_isolated_asset(
+        "pf_barrage_balloon", f"{name}_Hull", loc=(0.0, 0.0, 0.0), rot_deg=(0, 0, 90),
+        keep_submeshes=["balloon"], target_dims=(4.4, 9.4, 4.2),
+        center_z=True, override_mat=hull_m, preferred_skf_id="skf_caquot_balloon",
+    )
+    if blimp:
+        blimp.parent = root
 
-    # Metallic nose mooring cone + 3 circumferential girth bands
-    bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=0.38, radius2=0.06, depth=0.42, location=(4.85, 0, 0))
-    nc = bpy.context.active_object; nc.parent = root; nc.rotation_euler = Euler((0, math.pi / 2, 0), 'XYZ')
-    for p in nc.data.polygons: p.use_smooth = True
-    nc.data.materials.append(iron_m)
-    for gx, gr in [(-2.2, 1.72), (0.0, 1.98), (2.2, 1.78)]:
-        bpy.ops.mesh.primitive_torus_add(major_segments=32, minor_segments=8, major_radius=gr, minor_radius=0.032, location=(gx, 0, 0))
-        gb = bpy.context.active_object; gb.parent = root; gb.rotation_euler = Euler((0, math.pi / 2, 0), 'XYZ')
-        gb.scale = (1.03, 0.96, 1.0); gb.data.materials.append(seam_m)
+    # 2. Real Poly Haven `wooden_crate_01` Winch Gondola hanging beneath belly (`z=-3.15`)!
+    gon = v10.load_v10_isolated_asset(
+        "wooden_crate_01", f"{name}_WinchCrate", loc=(0.0, 0.0, -3.45), rot_deg=(0, 0, 0),
+        target_dims=(1.05, 0.82, 0.84), darken_mult=0.78,
+    )
+    if gon:
+        gon.parent = root
 
-    # 2. 4 Aerodynamic Stabilizer Fins at tail (-X) with rudder control hinges
-    for dy, dz, sy, sz in [(0, 1.38, 0.30, 1.32), (0, -1.38, 0.30, 1.32), (1.38, 0, 1.32, 0.30), (-1.38, 0, 1.32, 0.30)]:
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=1.0, location=(-3.45, dy, dz))
-        fn = bpy.context.active_object; fn.parent = root; fn.scale = (2.05, sy, sz)
-        for p in fn.data.polygons: p.use_smooth = True
-        fn.data.materials.append(hull_m)
-
-    # 3. Braced Wooden Winch Gondola + Iron Pulley Wheel underneath
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, -3.15))
-    gon = bpy.context.active_object; gon.parent = root; gon.scale = (0.96, 0.78, 0.84)
-    gon.data.materials.append(crate_m)
-    for bx in (-0.44, 0.44):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(bx, 0.0, -3.15))
-        br = bpy.context.active_object; br.parent = root; br.scale = (0.08, 0.84, 0.90); br.data.materials.append(iron_m)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.18, depth=0.14, location=(0.0, 0.0, -3.65))
-    pul = bpy.context.active_object; pul.parent = root; pul.rotation_euler = Euler((math.pi / 2, 0, 0), 'XYZ')
-    pul.data.materials.append(iron_m)
-
-    # 4. 10 Taut Rigging Suspension Wires from hull belly girth bands to gondola corners
+    # 3. 10 Taut Rigging Suspension Wires from hull belly down to gondola corners
     cd = bpy.data.curves.new(f"{name}_Rigging", 'CURVE'); cd.dimensions = '3D'; cd.bevel_depth = 0.018
     for sx, sy in [(-2.4, 0.55), (-1.2, 0.72), (0.0, 0.78), (1.2, 0.72), (2.4, 0.55),
                    (-2.4, -0.55), (-1.2, -0.72), (0.0, -0.78), (1.2, -0.72), (2.4, -0.55)]:
         sp = cd.splines.new('POLY'); sp.points.add(1)
-        sp.points[0].co = (sx, sy, -1.58, 1.0)
-        sp.points[1].co = (sx * 0.16, sy * 0.42, -2.75, 1.0)
+        sp.points[0].co = (sx, sy, -1.35, 1.0)
+        sp.points[1].co = (sx * 0.16, sy * 0.42, -2.72, 1.0)
     ro = bpy.data.objects.new(f"{name}_RiggingObj", cd); bpy.context.collection.objects.link(ro)
     ro.parent = root; ro.data.materials.append(rope_m)
     return root
@@ -664,21 +673,33 @@ def make_curved_sandbag_arc(name="V6_SandbagArc", center=(0, 0, 0), radius=2.6,
     bpy.context.collection.objects.link(root)
     root.location = center
 
-    # Create pinched pillow sandbag template mesh cleanly
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=2, use_grid_fill=True)
-    for v in bm.verts:
-        x, y, z = v.co.x, v.co.y, v.co.z
-        pinch = 1.0 - 0.32 * (x * x * 4.0)
-        v.co.x = x * 0.56
-        v.co.y = y * 0.30 * max(0.55, pinch)
-        v.co.z = z * 0.185 * max(0.45, pinch * (1.0 - 0.22 * y * y * 4.0))
-    bm_m = bpy.data.meshes.new(f"{name}_BagProto")
-    bm.to_mesh(bm_m); bm.free()
-    for p in bm_m.polygons: p.use_smooth = True
-    if bag_mat:
-        bm_m.materials.append(bag_mat)
+    # V10 Real-3D Artist-Sculpted Sandbag Variants (`skf_sandbag_single` or Poly Haven `cement_bag` 538v!)
+    variants = None
+    try:
+        import v10_real3d_kit as v10
+        variants = v10.get_sculpted_sandbag_variants(
+            bag_mat, tag=f"{name}_Arc", num_variants=6, seed=jitter_seed,
+            w_range=(0.54, 0.62), d_range=(0.32, 0.38), h_range=(0.185, 0.22),
+        )
+    except Exception:
+        variants = None
+
+    if not variants:
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=2, use_grid_fill=True)
+        for v in bm.verts:
+            x, y, z = v.co.x, v.co.y, v.co.z
+            pinch = 1.0 - 0.32 * (x * x * 4.0)
+            v.co.x = x * 0.56
+            v.co.y = y * 0.30 * max(0.55, pinch)
+            v.co.z = z * 0.185 * max(0.45, pinch * (1.0 - 0.22 * y * y * 4.0))
+        bm_m = bpy.data.meshes.new(f"{name}_BagProto")
+        bm.to_mesh(bm_m); bm.free()
+        for p in bm_m.polygons: p.use_smooth = True
+        if bag_mat:
+            bm_m.materials.append(bag_mat)
+        variants = [bm_m]
 
     for row in range(rows_count):
         n_b = bags_per_row
@@ -690,41 +711,32 @@ def make_curved_sandbag_arc(name="V6_SandbagArc", center=(0, 0, 0), radius=2.6,
             bx = r_row * math.cos(ang)
             by = r_row * math.sin(ang)
             bz = 0.085 + row * step_z + rng.uniform(-0.008, 0.008)
+            bm_m = variants[rng.randint(0, len(variants) - 1)]
             bo = bpy.data.objects.new(f"{name}_B_{row}_{bi}", bm_m)
             bpy.context.collection.objects.link(bo)
             bo.parent = root
             bo.location = (bx, by, bz)
             bo.rotation_euler = Euler((rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05),
                                        ang + math.pi / 2 + rng.uniform(-0.08, 0.08)), 'XYZ')
+            bo.scale = (rng.uniform(0.95, 1.05), rng.uniform(0.94, 1.06), rng.uniform(0.94, 1.05))
     return root
 
 
 def make_slatted_duckboard(name="V6_Duckboard", loc=(0, 0, 0), rot_z_deg=0.0,
                            length=2.1, width=0.88, num_slats=11, wood_mat=None):
-    """Flush-grounded WW1 slatted wooden duckboard walkway / trench pallet (ZERO floating or edge clipping!)."""
+    """V11 100% Real-GLB WWI Slatted Wooden Duckboard (`pf_duckboard_walkway` / `pf_timber_pallet`, ZERO flat cubes!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = loc
     root.rotation_euler = Euler((0, 0, math.radians(rot_z_deg)), 'XYZ')
     if wood_mat is None:
         wood_mat = make_pbr_planks_mat(f"{name}_Wood", tint=(0.24, 0.17, 0.12))
-
-    # 2 heavy underside stringer rails resting flush on z=0.0..0.055
-    for sy in (-width * 0.34, width * 0.34):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, sy, 0.028))
-        r = bpy.context.active_object; r.name = f"{name}_Rail"; r.parent = root
-        r.scale = (length, 0.075, 0.056); r.data.materials.append(wood_mat)
-
-    # Top transverse wooden slats resting flush on stringers (z=0.056..0.086)
-    step = length / max(1, num_slats)
-    slat_w = step * 0.68
-    for i in range(num_slats):
-        sx = -length * 0.5 + (i + 0.5) * step
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx, 0.0, 0.071))
-        sl = bpy.context.active_object; sl.name = f"{name}_Slat_{i}"; sl.parent = root
-        sl.scale = (slat_w, width, 0.030)
-        bv = sl.modifiers.new("Bevel", 'BEVEL'); bv.width = 0.005; bv.segments = 2
-        sl.data.materials.append(wood_mat)
+    # `pf_duckboard_walkway` runs along Y (1.0 x 4.0 x 0.17m) -> rotate +90° Z so `length` runs along local X!
+    v10.spawn_v11_glb_instance("pf_duckboard_walkway", f"{name}_GLB",
+                               loc=(0.0, 0.0, 0.0), rot_deg=(0, 0, 90.0),
+                               target_dims=(width, length, 0.10), parent=root,
+                               override_mat=wood_mat)
     return root
 
 
@@ -784,24 +796,33 @@ def make_storm_cloud_bank(name="V6_StormClouds", loc=(1.5, 9.5, 2.5), seed=42):
 
 
 def make_v6_oil_lantern(name="V6_Lantern", loc=(0, 0, 0), light_energy=55.0, scale=1.0):
-    """3D brass oil lantern with glowing glass core + real Cycles warm amber POINT light! (f0420 & f0528 REF!)"""
+    """V11 100% Real-GLTF Oil Lantern (`wooden_lantern_01` / `Lantern_01`) + warm Cycles amber POINT light!"""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = loc
     root.scale = (scale, scale, scale)
 
-    brass_m = a.make_metal_mat(f"{name}_Brass", (0.45, 0.30, 0.10), 0.78, 0.32)
-    glow_m = a.make_emis_mat(f"{name}_GlassGlow", (1.0, 0.80, 0.38), strength=14.0)
-
-    bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=0.12, depth=0.06, location=(0, 0, 0.03))
-    b = bpy.context.active_object; b.parent = root; b.data.materials.append(brass_m)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=0.088, depth=0.18, location=(0, 0, 0.15))
-    g = bpy.context.active_object; g.parent = root; g.visible_shadow = False; g.data.materials.append(glow_m)
-    bpy.ops.mesh.primitive_cone_add(vertices=18, radius1=0.12, radius2=0.04, depth=0.09, location=(0, 0, 0.285))
-    c = bpy.context.active_object; c.parent = root; c.data.materials.append(brass_m)
+    aid = "wooden_lantern_01" if v10.has_3d_asset("wooden_lantern_01") else "Lantern_01"
+    ln = v10.load_v10_isolated_asset(aid, f"{name}_GLTF", loc=(0, 0, 0), rot_deg=(0, 0, 0),
+                                     target_height=0.38, darken_mult=0.82)
+    if ln:
+        ln.parent = root
+        # Make glass panes glow warm amber like a lit wick!
+        glow_m = a.make_emis_mat(f"{name}_GlassGlow", (1.0, 0.80, 0.38), strength=14.0)
+        def _walk(o):
+            out_l = [o]
+            for c in o.children: out_l.extend(_walk(c))
+            return out_l
+        for o in _walk(ln):
+            if o.type == 'MESH':
+                for sl in o.material_slots:
+                    if sl.material and "glass" in sl.material.name.lower():
+                        sl.material = glow_m
+                        o.visible_shadow = False
 
     if light_energy > 0:
-        pt = add_point_light(f"{name}_Light", (0, 0, 0.16), energy=light_energy, col_rgb=(1.0, 0.72, 0.34), radius=0.14)
+        pt = add_point_light(f"{name}_Light", (0, 0, 0.18), energy=light_energy, col_rgb=(1.0, 0.72, 0.34), radius=0.14)
         pt.parent = root
     return root
 
@@ -898,7 +919,11 @@ def make_v6_periscope_mirror(name="V6_Periscope", loc=(0, 0, 0)):
 
 
 def make_v6_toilet_plunger(name="V6_Plunger", parent=None, loc=(0, 0, 0), rot_deg=(0, 0, 0)):
-    """Cartoon red-cupped wooden toilet plunger with Solidify ink (f1012 REF!)."""
+    """V11.2 100% Real-GLTF Poly Haven Sculpted Toilet Plunger (`plunger`) + Clean 2-Tone Stylized Toon Shader!
+    - Preserves 100% real sculpted Poly Haven plunger bell & turned handle geometry (ZERO primitive sphere/cyl).
+    - Replaces photoreal mottled PBR rubber texture with clean cartoon crimson rubber cup (`z < 0.090`) & warm
+      golden cartoon wood handle (`z >= 0.090`) + crisp Solidify ink outline matching `REF f1012` 1:1!"""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     if parent:
@@ -906,19 +931,38 @@ def make_v6_toilet_plunger(name="V6_Plunger", parent=None, loc=(0, 0, 0), rot_de
     root.location = loc
     root.rotation_euler = Euler(tuple(math.radians(v) for v in rot_deg), 'XYZ')
 
-    wood_m = a.make_matte_mat(f"{name}_Wood", (0.86, 0.64, 0.34), (0.45, 0.30, 0.14), rough=0.65)
-    red_m = rig.make_helmet_mat(f"{name}_Rubber", (0.76, 0.14, 0.12), patina_scale=28.0, sheen=0.58)
+    # Clean 2-tone stylized toon material splitting cup (local Z < 0.090) vs handle (local Z >= 0.090)!
+    toon_m = bpy.data.materials.new(f"{name}_ToonMat")
+    toon_m.use_nodes = True; nt = toon_m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial"); bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.clamp = True
+    mr.inputs["From Min"].default_value = 0.085; mr.inputs["From Max"].default_value = 0.095
+    nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
+    cm = nt.nodes.new("ShaderNodeMix"); cm.data_type = 'RGBA'
+    cm.inputs["A"].default_value = (0.78, 0.14, 0.12, 1.0)  # Crisp stylized cartoon crimson cup!
+    cm.inputs["B"].default_value = (0.84, 0.62, 0.32, 1.0)  # Warm golden cartoon wood handle!
+    nt.links.new(mr.outputs["Result"], cm.inputs["Factor"])
+    nt.links.new(cm.outputs["Result"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.66
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.18
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
-    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.028, depth=1.18, location=(0, 0, 0.55))
-    hdl = bpy.context.active_object; hdl.parent = root
-    for p in hdl.data.polygons: p.use_smooth = True
-    hdl.data.materials.append(wood_m); add_solidify_ink(hdl, thickness=0.009)
-
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=0.17, location=(0, 0, 1.18))
-    cup = bpy.context.active_object; cup.parent = root
-    cup.scale = (1.05, 1.05, 0.78)
-    for p in cup.data.polygons: p.use_smooth = True
-    cup.data.materials.append(red_m); add_solidify_ink(cup, thickness=0.012)
+    pl = v10.load_v10_isolated_asset(
+        "plunger", f"{name}_GLTF", loc=(0, 0, 1.02), rot_deg=(180, 0, 0),
+        target_dims=(0.19, 0.19, 1.02), override_mat=toon_m,
+    )
+    if pl:
+        pl.parent = root
+        def _walk(o):
+            out_l = [o]
+            for c in o.children: out_l.extend(_walk(c))
+            return out_l
+        for o in _walk(pl):
+            if o.type == 'MESH':
+                add_solidify_ink(o, thickness=0.009)
     return root
 
 
@@ -1235,24 +1279,18 @@ def make_v6_brass_bullet(name="V6_BrassBullet", loc=(0, 0, 0), scale=1.0):
 
 
 def make_v6_windmill_horizon(name="V6_HorizonSet", loc=(0, 26.0, 0.8), haze_col=(0.86, 0.86, 0.90)):
-    """European windmill + conical army tents + telegraph poles for Patrol Inspect scene (f1170 REF!)."""
+    """V11 100% Real-GLB European Horizon Encampment (`pf_bell_tower` + `pf_soldiers_tent` — ZERO cone tents!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = loc
     sil_m = make_hazed_matte(f"{name}_Sil", (0.48, 0.44, 0.40), rough=0.92, haze_col=haze_col, start_m=12, end_m=48, haze_amt=0.45)
 
-    # Windmill tower + 4 blades on left
-    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.95, radius2=0.52, depth=3.6, location=(-5.6, 0, 1.8))
-    wt = bpy.context.active_object; wt.parent = root; wt.data.materials.append(sil_m)
-    for ang in (0.4, 1.97):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-5.6, -0.6, 3.2))
-        bl = bpy.context.active_object; bl.parent = root; bl.scale = (0.14, 0.06, 3.6)
-        bl.rotation_euler = Euler((0, ang, 0), 'XYZ'); bl.data.materials.append(sil_m)
-
-    # 5 conical army camp tents along horizon
-    for tx in (-1.2, -0.1, 1.0, 2.1, 3.2):
-        bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.62, radius2=0.04, depth=1.05, location=(tx, 3.5, 0.52))
-        tn = bpy.context.active_object; tn.parent = root; tn.data.materials.append(sil_m)
+    v10.spawn_v11_glb_instance("pf_bell_tower", f"{name}_Tower", loc=(-5.6, 0.0, 0.0),
+                               rot_deg=(0, 0, 14), target_height=5.2, parent=root, override_mat=sil_m)
+    for ti, tx in enumerate((-1.6, -0.2, 1.2, 2.6, 4.0)):
+        v10.spawn_v11_glb_instance("pf_soldiers_tent", f"{name}_Tent_{ti}", loc=(tx, 3.5, 0.0),
+                                   rot_deg=(0, 0, -10 + ti * 8), target_height=1.55, parent=root, override_mat=sil_m)
     return root
 
 

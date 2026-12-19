@@ -1,0 +1,115 @@
+[
+  {
+    "scene": "xuong",
+    "frame": 0,
+    "line": "Người thợ cúi nhìn đèn.",
+    "decision": {
+      "intent": "inspect",
+      "actor": "tho",
+      "object": "den",
+      "focus": "den",
+      "shot": "insert",
+      "explicit_camera": false,
+      "mentioned": [
+        "tho",
+        "den"
+      ],
+      "review": false
+    },
+    "actions": {
+      "tho": {
+        "pose": "bend",
+        "emotion": "skeptical",
+        "look": "den"
+      }
+    },
+    "camera": {
+      "pos": [
+        0.13404869596277091,
+        -2.702635223022658,
+        0.9576069353775445
+      ],
+      "target": [
+        0.36,
+        -0.12,
+        0.16499999999999998
+      ],
+      "drift_pos": [
+        -0.29412758492369095,
+        -2.019724447523199,
+        0.7792703749175971
+      ],
+      "drift_target": [
+        0.36,
+        -0.12,
+        0.16499999999999998
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 0
+    },
+    "effects": [],
+    "sounds": [
+      {
+        "frame": 42,
+        "sfx": "synth:swish",
+        "volume_db": -23
+      }
+    ]
+  },
+  {
+    "scene": "xuong",
+    "frame": 50,
+    "line": "Bác thợ giật mình!",
+    "decision": {
+      "intent": "reaction",
+      "actor": "tho",
+      "object": "den",
+      "focus": "tho",
+      "shot": "reaction",
+      "explicit_camera": false,
+      "mentioned": [],
+      "review": false
+    },
+    "actions": {
+      "tho": {
+        "pose": "recoil",
+        "emotion": "surprised",
+        "look": "den"
+      }
+    },
+    "camera": {
+      "pos": [
+        -1.6924461550238492,
+        -3.495815271956251,
+        1.8236124182616757
+      ],
+      "target": [
+        -0.34,
+        0.22,
+        1.408
+      ],
+      "drift_pos": [
+        -0.8013462666329072,
+        -2.396424694503711,
+        1.6872395935195634
+      ],
+      "drift_target": [
+        -0.34,
+        0.22,
+        1.408
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 8
+    },
+    "effects": [],
+    "sounds": [
+      {
+        "frame": 64,
+        "sfx": "synth:thud",
+        "volume_db": -14
+      }
+    ]
+  }
+]

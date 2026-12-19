@@ -27,9 +27,9 @@ Chạy `npm run gates` với `VIDEO` trỏ đúng video. Bộ kiểm định ch�
 | Mã | Nội dung kiểm tra | Video ngắn (`1080×1920`) | Video dài (`1920×1080`) |
 |---|---|---|---|
 | `S1_MISSING` | Required `must_show` tag missing count, wrong state, or visible `< 60%` of beat frames | `>= 60%` | `>= 60%` |
-| `S2_TINY` | **Cảnh báo** khi chủ thể chính hiện diện nhưng nhỏ hơn mốc tham khảo | 12% chiều cao khung | 18% chiều cao khung |
+| `S2_TINY` | **Cảnh báo** khi chủ thể chính hiện diện nhưng nhỏ hơn mốc tham khảo | 5% chiều cao khung (`0.05`, đồng bộ `C-59`) | 18% chiều cao khung (`0.18`) |
 | `S3_STATIC` | Too long without new action, movement `> 0.25m`, new prop/state, or shot/location change | `<= 2.5s` | `<= 4.0s` |
-| `S4_REPEAT` | **Cảnh báo** khi một tổ hợp nơi chốn, dàn nhân vật và cỡ cảnh chiếm tỷ lệ cao hoặc có ít nơi chốn | Mốc 25% và 3 nơi | Mốc 20% và 2 nơi mỗi phút |
+| `S4_REPEAT` | **Cảnh báo** khi một tổ hợp nơi chốn, dàn nhân vật và cỡ cảnh chiếm tỷ lệ cao hoặc có ít nơi chốn | Mốc 40% (`0.40`) và tối thiểu 1 nơi (`minLocationsShort = 1`, đồng bộ `C-52`, `C-58`) | Mốc 20% (`0.20`) và 2 nơi mỗi phút |
 | `S5_SPOILER` | Any `forbidden` tag visible in frame before its reveal beat | `0` frames | `0` frames |
 | `S6_CAPTION` | Caption splits Vietnamese compound/name/number+unit/tag, or covers main subject | `0` splits | `0` splits |
 | `S7_OVERLAY` | Kiểm lớp phủ `Caption`, `StoryHUD`, `Watermark` và chặn lời dẫn đặt lên biển hiệu | Cùng quy tắc | Cùng quy tắc |

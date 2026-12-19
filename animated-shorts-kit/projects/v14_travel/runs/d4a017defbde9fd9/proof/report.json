@@ -1,0 +1,167 @@
+{
+  "revision": "d4a017defbde9fd9",
+  "mode": "proof",
+  "ok": true,
+  "editorial": {
+    "timeline": "PASS",
+    "total_joins": 1,
+    "dissolves": 1,
+    "ratio_status": "INSUFFICIENT_SAMPLE",
+    "caption_timing": "planned beat timing; compare with recorded narration",
+    "total_frames": 105
+  },
+  "scenes": [
+    {
+      "label": "rung",
+      "gates": {
+        "G1_GROUND": [],
+        "G2_ANATOMY": [],
+        "G3_CLIP": [],
+        "G4_DENSITY": [],
+        "G5_CAMERA_CLEAR": [],
+        "G6_ANIM_IK": [],
+        "G7_CRISP_SHADOW": [],
+        "G8_FACE_TRANSITION": [],
+        "G9_RICKS_PROFILE": []
+      },
+      "status": {
+        "G1_GROUND": "NOT_APPLICABLE",
+        "G2_ANATOMY": "PASS",
+        "G3_CLIP": "PASS",
+        "G4_DENSITY": "PASS",
+        "G5_CAMERA_CLEAR": "PASS",
+        "G6_ANIM_IK": "PASS",
+        "G7_CRISP_SHADOW": "PASS",
+        "G8_FACE_TRANSITION": "PASS",
+        "G9_RICKS_PROFILE": "PASS"
+      },
+      "total": 9,
+      "passed": 8,
+      "ok": true,
+      "samples": [
+        {
+          "frame": 0,
+          "key": "ban",
+          "xy": [
+            0.676,
+            0.288
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 0,
+          "key": "bong",
+          "xy": [
+            0.389,
+            0.604
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 27,
+          "key": "ban",
+          "xy": [
+            0.714,
+            0.244
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 27,
+          "key": "bong",
+          "xy": [
+            0.352,
+            0.568
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 53,
+          "key": "ban",
+          "xy": [
+            0.645,
+            0.191
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 53,
+          "key": "bong",
+          "xy": [
+            0.29,
+            0.618
+          ],
+          "blocked": false,
+          "outside": false
+        }
+      ],
+      "camera_frames": 61
+    },
+    {
+      "label": "ben",
+      "gates": {
+        "G1_GROUND": [],
+        "G2_ANATOMY": [],
+        "G3_CLIP": [],
+        "G4_DENSITY": [],
+        "G5_CAMERA_CLEAR": [],
+        "G6_ANIM_IK": [],
+        "G7_CRISP_SHADOW": [],
+        "G8_FACE_TRANSITION": [],
+        "G9_RICKS_PROFILE": []
+      },
+      "status": {
+        "G1_GROUND": "NOT_APPLICABLE",
+        "G2_ANATOMY": "PASS",
+        "G3_CLIP": "PASS",
+        "G4_DENSITY": "PASS",
+        "G5_CAMERA_CLEAR": "PASS",
+        "G6_ANIM_IK": "PASS",
+        "G7_CRISP_SHADOW": "PASS",
+        "G8_FACE_TRANSITION": "PASS",
+        "G9_RICKS_PROFILE": "PASS"
+      },
+      "total": 9,
+      "passed": 8,
+      "ok": true,
+      "samples": [
+        {
+          "frame": 0,
+          "key": "bs",
+          "xy": [
+            0.422,
+            0.423
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 25,
+          "key": "bs",
+          "xy": [
+            0.457,
+            0.445
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 50,
+          "key": "bs",
+          "xy": [
+            0.529,
+            0.489
+          ],
+          "blocked": false,
+          "outside": false
+        }
+      ],
+      "camera_frames": 51
+    }
+  ]
+}

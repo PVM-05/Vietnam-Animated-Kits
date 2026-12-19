@@ -1,0 +1,65 @@
+{
+  "title": "Bậc cửa cũ",
+  "fps": 30,
+  "director": true,
+  "scenes": [
+    {
+      "id": "trail",
+      "world": "forest",
+      "light": "day_crisp",
+      "seed": 41,
+      "cast": {},
+      "beats": [
+        {
+          "seconds": 1,
+          "focus": "box",
+          "line": "Thùng gỗ cạnh bậc cửa.",
+          "shot": "insert",
+          "follow": false,
+          "camera": {
+            "pos": [
+              -1.35,
+              4.38,
+              1.17
+            ],
+            "target": [
+              -0.74,
+              7.48,
+              0.85
+            ],
+            "end_pos": [
+              -0.87,
+              4.84,
+              0.98
+            ],
+            "end_target": [
+              -0.74,
+              7.48,
+              0.76
+            ],
+            "fov": 45
+          }
+        }
+      ],
+      "rack_focus": 11,
+      "backdrop": {
+        "kind": "village"
+      },
+      "props": {
+        "box": {
+          "kind": "crate",
+          "at": [
+            -0.814,
+            7.0,
+            0.187
+          ],
+          "radius": 0.187,
+          "grounded": true
+        }
+      }
+    }
+  ],
+  "audio": {
+    "grade": "sunlit"
+  }
+}

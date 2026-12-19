@@ -16,8 +16,8 @@ import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
 
-const require = createRequire(import.meta.url);
-const pw = require('e:/Animation/animated-shorts-kit/code/node_modules/playwright-core');
+const require = createRequire(new URL('../package.json', import.meta.url));
+const pw = require('playwright-core');
 
 const args = process.argv.slice(2);
 const getArg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };

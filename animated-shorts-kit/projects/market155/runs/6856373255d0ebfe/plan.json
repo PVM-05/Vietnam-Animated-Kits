@@ -1,0 +1,251 @@
+{
+  "title": "Quả cam đầu phiên",
+  "fps": 30,
+  "director": true,
+  "scenes": [
+    {
+      "id": "trail",
+      "world": "forest",
+      "light": "day_crisp",
+      "seed": 41,
+      "cast": {
+        "mai": {
+          "role": "worker",
+          "background": true,
+          "chore": "sweep",
+          "at": [
+            -0.742,
+            3.79,
+            0.0
+          ],
+          "scale": 0.86,
+          "yaw": 14,
+          "start_at": 0,
+          "exchange": {
+            "release": 1.3,
+            "catch": 1.8666666666666667,
+            "from_point": [
+              0.41474252756371227,
+              3.539453256046086,
+              1.1475
+            ],
+            "to_point": [
+              -0.36044462434215047,
+              3.557191182927714,
+              0.9975999999999999
+            ],
+            "sender": false
+          }
+        },
+        "ba": {
+          "role": "boss",
+          "background": true,
+          "chore": "sort",
+          "at": [
+            0.716,
+            3.84,
+            0.0
+          ],
+          "scale": 0.9,
+          "yaw": -14,
+          "exchange": {
+            "release": 1.3,
+            "catch": 1.8666666666666667,
+            "from_point": [
+              0.41474252756371227,
+              3.539453256046086,
+              1.1475
+            ],
+            "to_point": [
+              -0.36044462434215047,
+              3.557191182927714,
+              0.9975999999999999
+            ],
+            "sender": true,
+            "receiver": {
+              "at": [
+                -0.742,
+                3.79,
+                0.0
+              ],
+              "scale": 0.86,
+              "yaw": 14
+            }
+          }
+        }
+      },
+      "beats": [
+        {
+          "seconds": 3.15,
+          "focus": "all",
+          "line": "Một quả cam cho bạn.",
+          "shot": "wide",
+          "follow": false,
+          "camera": {
+            "pos": [
+              -0.41,
+              -2.62,
+              1.32
+            ],
+            "target": [
+              0,
+              3.82,
+              1.08
+            ],
+            "end_pos": [
+              0.17,
+              -2.12,
+              1.15
+            ],
+            "end_target": [
+              0,
+              3.82,
+              1
+            ],
+            "fov": 42
+          },
+          "actions": {
+            "mai": {
+              "pose": "idle",
+              "look": "mai",
+              "emotion": "neutral"
+            },
+            "ba": {
+              "pose": "idle",
+              "look": "ba",
+              "emotion": "neutral"
+            }
+          },
+          "direction": {
+            "intent": "establish",
+            "actor": null,
+            "object": null,
+            "focus": "all",
+            "shot": "wide",
+            "explicit_camera": true,
+            "mentioned": [],
+            "review": true
+          },
+          "move": {},
+          "first": 0,
+          "frames": 94,
+          "last": 93,
+          "whip": 0,
+          "actor_focus": false,
+          "lens": {
+            "pos": [
+              -0.41,
+              -2.62,
+              1.32
+            ],
+            "target": [
+              0.0,
+              3.82,
+              1.08
+            ],
+            "drift_pos": [
+              0.17,
+              -2.12,
+              1.15
+            ],
+            "drift_target": [
+              0.0,
+              3.82,
+              1.0
+            ],
+            "fov_deg": 42.0,
+            "roll_deg": 0.0,
+            "whip_frames": 0
+          },
+          "environment": {
+            "kind": "village",
+            "layers": [
+              "terraces",
+              "houses",
+              "power line"
+            ],
+            "residents": {
+              "mai": {
+                "chore": "sweep",
+                "start": 0
+              },
+              "ba": {
+                "chore": "sort",
+                "start": 0
+              }
+            },
+            "pass_fruit": {
+              "pair": [
+                "ba",
+                "mai"
+              ],
+              "release": 39,
+              "catch": 56
+            }
+          }
+        }
+      ],
+      "rack_focus": 11,
+      "backdrop": {
+        "kind": "village"
+      },
+      "pass_fruit": [
+        "ba",
+        "mai"
+      ],
+      "director": true,
+      "start": 0,
+      "transition": "end",
+      "pad": 0,
+      "props": {},
+      "frames": 94,
+      "checks": [
+        0,
+        4,
+        13,
+        20,
+        28,
+        39,
+        42,
+        46,
+        47,
+        56,
+        68,
+        70,
+        74,
+        93
+      ]
+    }
+  ],
+  "audio": {
+    "grade": "sunlit"
+  },
+  "resolution": [
+    1080,
+    1920
+  ],
+  "max_cuts": 2,
+  "frames": 94,
+  "caps": [
+    {
+      "text": "Một quả",
+      "start": 0.0,
+      "end": 1.2666666666666666
+    },
+    {
+      "text": "cam cho",
+      "start": 1.2666666666666666,
+      "end": 2.5
+    },
+    {
+      "text": "bạn.",
+      "start": 2.5,
+      "end": 3.1333333333333333
+    }
+  ],
+  "cues": [],
+  "warnings": [
+    "trail/0: confirm inferred subject or prop"
+  ],
+  "version": 15
+}

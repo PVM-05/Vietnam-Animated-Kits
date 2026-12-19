@@ -1,0 +1,24 @@
+[
+  {
+    "scene": "trench",
+    "frame": 0,
+    "line": "",
+    "decision": {
+      "source": [
+        190,
+        269
+      ],
+      "style": "clay",
+      "accent": 226
+    },
+    "backdrop": null,
+    "profile": null,
+    "contacts": [],
+    "actions": {},
+    "camera": {
+      "profile": "1b"
+    },
+    "effects": [],
+    "sounds": []
+  }
+]

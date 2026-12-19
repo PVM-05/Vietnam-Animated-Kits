@@ -25,7 +25,10 @@ jobs:
         run: npm run test
       - name: TypeScript typecheck across all video projects
         run: npm run typecheck
-      - name: Story & geometric gates on templates
+      - name: Strict gates on templates and benchmark
+        env:
+          PVM_STRICT_STORY: '1'
         run: |
-          npx tsx --tsconfig src/videos/_template_short/tsconfig.json src/engine/check/gates.ts || true
-          PVM_FORMAT=long npx tsx --tsconfig src/videos/_template_long/tsconfig.json src/engine/check/gates.ts || true
+          VIDEO=_template_short npm run gates
+          VIDEO=_template_long npm run gates
+          VIDEO=07_fake_tree_benchmark npm run gates

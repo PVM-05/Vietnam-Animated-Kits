@@ -1,0 +1,30 @@
+{
+  "grade": "illustrated",
+  "cues": [
+    {
+      "frame": 49,
+      "sfx": "synth:pop",
+      "volume_db": -14
+    },
+    {
+      "frame": 17,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 26,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 36,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 45,
+      "sfx": "synth:step",
+      "volume_db": -24
+    }
+  ]
+}

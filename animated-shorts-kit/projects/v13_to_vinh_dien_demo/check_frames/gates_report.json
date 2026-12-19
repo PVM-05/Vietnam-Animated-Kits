@@ -1,0 +1,59 @@
+{
+  "project": "v13_to_vinh_dien_demo",
+  "engine": "PVM Studio Engine V13.1",
+  "elapsed_s": 203.58,
+  "beats": {
+    "b1": {
+      "label": "DBP_b1",
+      "passed": 9,
+      "total": 9,
+      "gates": {
+        "G1_GROUND": [],
+        "G2_ANATOMY": [],
+        "G3_CLIP": [],
+        "G4_DENSITY": [],
+        "G5_CAMERA_CLEAR": [],
+        "G6_ANIM_IK": [],
+        "G7_CRISP_SHADOW": [],
+        "G8_FACE_TRANSITION": [],
+        "G9_RICKS_PROFILE": []
+      },
+      "ok": true
+    },
+    "b2": {
+      "label": "DBP_b2",
+      "passed": 9,
+      "total": 9,
+      "gates": {
+        "G1_GROUND": [],
+        "G2_ANATOMY": [],
+        "G3_CLIP": [],
+        "G4_DENSITY": [],
+        "G5_CAMERA_CLEAR": [],
+        "G6_ANIM_IK": [],
+        "G7_CRISP_SHADOW": [],
+        "G8_FACE_TRANSITION": [],
+        "G9_RICKS_PROFILE": []
+      },
+      "ok": true
+    },
+    "b3": {
+      "label": "DBP_b3",
+      "passed": 9,
+      "total": 9,
+      "gates": {
+        "G1_GROUND": [],
+        "G2_ANATOMY": [],
+        "G3_CLIP": [],
+        "G4_DENSITY": [],
+        "G5_CAMERA_CLEAR": [],
+        "G6_ANIM_IK": [],
+        "G7_CRISP_SHADOW": [],
+        "G8_FACE_TRANSITION": [],
+        "G9_RICKS_PROFILE": []
+      },
+      "ok": true
+    }
+  },
+  "all_passed": true
+}

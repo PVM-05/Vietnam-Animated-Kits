@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PVM · Phòng duyệt V10</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f6c580;--dim:#a3afb4;--line:#334047}
+body{margin:0;background:#11171b;color:#edf1ef;font:15px/1.45 "Segoe UI",sans-serif}
+header,nav,section,article,footer,aside{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;padding:15px 4vw;border-bottom:1px solid var(--line);flex-wrap:wrap}
+b{font-weight:650}header b{font-size:17px}header b span{color:var(--gold);margin-right:16px;letter-spacing:2px}
+small,footer,aside{color:var(--dim);font-size:13px}
+button,select,a.action{cursor:pointer;padding:8px 13px;background:#212b31;border:1px solid var(--line);border-radius:7px;color:inherit;font:inherit;text-decoration:none}
+button:hover,select:hover,a.action:hover{border-color:var(--gold)}
+header a{color:var(--gold);text-underline-offset:4px}
+button[aria-pressed=true],button.primary{background:var(--gold);color:#13222a;border-color:transparent}
+button:disabled{opacity:.44;cursor:default}
+main{max-width:1440px;margin:auto;display:grid;grid-template-columns:285px 1fr;gap:22px;padding:20px 3vw}
+nav{display:block;max-height:calc(100vh - 106px);overflow-y:auto;padding-right:12px;scrollbar-width:thin}
+h3{color:var(--gold);font-size:11px;letter-spacing:1.8px;font-weight:650;text-transform:uppercase;margin:16px 0 6px}
+h3:first-child{margin-top:0}
+nav button{display:flex;text-align:left;align-items:center;gap:12px;width:100%;padding:6px 8px;border:1px solid transparent;background:none;margin-bottom:2px;font-size:14px}
+nav img{width:35px;height:45px;object-fit:cover;border-radius:4px}
+nav small{display:block;font-size:12px}
+nav button[aria-pressed=true]{background:#3a3328;color:#fff4df;border-color:#a08257}
+article{justify-content:center;align-items:flex-start}
+figure{margin:0;min-width:0}
+figure img{display:block;height:min(58vh,52vw);aspect-ratio:9/16;max-width:100%;object-fit:contain;background:#1a2429;border-radius:5px}
+figcaption{display:flex;justify-content:space-between;gap:5px;align-items:center;margin-bottom:6px}
+section,aside,footer{justify-content:center;flex-wrap:wrap}
+section{margin:12px auto}
+output{font:14px Consolas,monospace;color:var(--gold)}
+input{accent-color:var(--gold);width:min(52%,440px)}
+h1{margin:0;text-align:center;font-size:21px;font-weight:600}p{margin:4px 0 14px;color:#b6c3c8;text-align:center}
+a{color:var(--gold)}
+footer{margin-top:12px;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:880px){main{display:flex;flex-direction:column;padding:10px;gap:12px}nav{display:flex;overflow:auto;flex-wrap:nowrap;padding:0 0 8px;gap:4px}nav h3{display:none}nav button{min-width:178px}figure img{height:auto;width:44vw}figcaption{font-size:12px}figcaption small{display:none}header{gap:3px}section{gap:6px}button,select{font-size:13px;padding:7px}p{font-size:13px}}
+</style></head>
+<body><header><b><span>PVM / V10</span>Hồ sơ dựng hình</b><small id="total"></small><a href="review-17-scenes.mp4">Xem 17 cảnh · 22 giây · 0,25×</a></header>
+<main><nav id="nav" aria-label="Chọn cảnh"></nav>
+<div>
+<h1 id="title"></h1><p id="note"></p>
+<article>
+<figure><figcaption id="label">Tham chiếu <small>270 × 480</small></figcaption><img id="source" alt="Ảnh tham chiếu"></figure>
+<figure><figcaption>V10 <small>1080 × 1920</small></figcaption><a id="full" target="_blank"><img id="final" alt="Khung hình đã xử lý"></a></figure>
+</article>
+<section id="ranges"></section>
+<section><button id="last">←</button><button class="primary" id="play">Phát lặp</button><button id="next">→</button>
+<select id="speed" aria-label="Tốc độ"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select>
+<select id="compare" aria-label="So sánh"><option value="ref">So với bản gốc</option><option value="raw">So trước chỉnh màu</option></select>
+<a class="action" id="clip" target="_blank">Mở MP4 ↗</a></section>
+<aside><input type="range" id="scrub" aria-label="Từng khung"><output id="count"></output></aside>
+<footer id="hint"></footer>
+</div></main>
+<script>
+const shots=__SHOTS__;
+const $=id=>document.getElementById(id);
+const cache=new Map();
+function img(url){
+ if(!cache.has(url)){const pic=new Image();pic.src=url;cache.set(url,pic);if(cache.size>65)cache.delete(cache.keys().next().value)}
+ return cache.get(url)
+}
+const key=f=>String(f).padStart(4,'0');
+function paths(f){
+ const k=key(f);
+ return [$('compare').value==='ref'?'file:///E:/remotion-tmp/study_tree/all_frames/f_'+k+'.jpg':'raw/f'+k+'.png','frames/f'+k+'.png'];
+}
+let index,part,frames,cur=0,playing=false,anchor,when,anim;
+function stop(){playing=false;cancelAnimationFrame(anim);$('play').textContent='Phát lặp'}
+function display(i){
+ cur=i;const f=frames[i];const [left,right]=paths(f);
+ $('source').src=left;$('final').src=right;$('full').href=right;
+ $('count').textContent='f'+key(f)+' · '+(f/30).toFixed(2)+' s';
+ $('scrub').value=i;
+}
+function pick(j){
+ stop();part=j;const shot=shots[index];frames=shot.blocks[j];
+ for(const [k,b] of [...$('ranges').children].entries())b.setAttribute('aria-pressed',k===j);
+ $('scrub').min=0;$('scrub').max=frames.length-1;
+ const still=frames.length===1;
+ for(const id of ['play','last','next','speed','scrub','clip'])$(id).hidden=still;
+ $('clip').href='clips/'+shot.id+'_'+key(frames[0])+'.mp4';
+ $('hint').textContent=still?'Ảnh kiểm tra bố cục. Chọn ảnh bên phải để xem kích thước gốc.':'Dùng ← → để xem từng khung. Chọn ảnh bên phải để mở bản Full HD.';
+ display(Math.floor(frames.length/2));
+ for(const f of frames)for(const url of paths(f))img(url);
+}
+function select(i){
+ index=i;const shot=shots[index];
+ $('title').textContent=shot.id.toUpperCase()+' · '+shot.name;$('note').textContent=shot.note;
+ [...document.querySelectorAll('nav button')].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+ $('ranges').replaceChildren();
+ shot.blocks.forEach((block,j)=>{const b=document.createElement('button');b.textContent='f'+key(block[0])+(block.length>1?' – '+key(block.at(-1)):'');b.onclick=()=>pick(j);$('ranges').append(b)});
+ pick(shot.blocks.findIndex(block=>block.length===Math.max(...shot.blocks.map(x=>x.length))));
+}
+function tick(t){
+ if(!playing)return;
+ const i=(anchor+Math.floor(Math.max(0,t-when)*.03*Number($('speed').value)))%frames.length;
+ if(i!==cur)display(i);anim=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{if(playing)return stop();playing=true;anchor=cur;when=performance.now();$('play').textContent='Tạm dừng';anim=requestAnimationFrame(tick)};
+$('speed').onchange=()=>{anchor=cur;when=performance.now()};
+$('compare').onchange=()=>{stop();$('label').innerHTML=$('compare').value==='ref'?'Tham chiếu <small>270 × 480</small>':'Render thô <small>1080 × 1920</small>';display(cur)};
+$('scrub').oninput=()=>{stop();display(+$('scrub').value)};
+function step(n){stop();display((cur+n+frames.length)%frames.length)}
+$('last').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}};
+let act='';
+shots.forEach((shot,i)=>{
+ if(shot.id[0]!==act){act=shot.id[0];const h=document.createElement('h3');h.textContent='Hồi 0'+act;$('nav').append(h)}
+ const b=document.createElement('button');b.innerHTML='<img alt="" src="thumbs/'+shot.id+'.jpg"><span>'+shot.name+'<small>'+shot.blocks.flat().length+' khung · '+shot.id.toUpperCase()+'</small></span>';
+ b.onclick=()=>select(i);$('nav').append(b)
+});
+$('total').textContent='6 hồi  /  '+shots.length+' cảnh  /  '+shots.flatMap(s=>s.blocks.flat()).length+' khung chọn lọc  /  30 fps';
+select(1);
+</script></body></html>

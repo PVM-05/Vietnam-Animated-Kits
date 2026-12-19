@@ -1,0 +1,98 @@
+[
+  {
+    "scene": "trail",
+    "frame": 0,
+    "line": "Du khách bước qua lối rừng.",
+    "decision": {
+      "intent": "walk",
+      "actor": "linh",
+      "object": null,
+      "focus": "linh",
+      "shot": "track",
+      "explicit_camera": false,
+      "mentioned": [
+        "linh"
+      ],
+      "review": false
+    },
+    "profile": "2a",
+    "contacts": [],
+    "actions": {
+      "linh": {
+        "pose": "walk",
+        "stride": 0.188,
+        "lift": 0.138,
+        "period": 0.92,
+        "emotion": "soft_smile",
+        "glance": {
+          "at": 0.63,
+          "degrees": -25
+        },
+        "look": "linh"
+      }
+    },
+    "camera": {
+      "pos": [
+        -3.2060214939732044,
+        -2.4881673319899904,
+        1.3655956409984722
+      ],
+      "target": [
+        -0.42,
+        2.27,
+        0.8832
+      ],
+      "drift_pos": [
+        0.405122219758929,
+        -1.731948515165612,
+        1.2406896268113679
+      ],
+      "drift_target": [
+        -0.42,
+        2.27,
+        0.8832
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 0
+    },
+    "effects": [],
+    "sounds": [
+      {
+        "frame": 24,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 33,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 43,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 52,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 62,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 71,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 81,
+        "sfx": "synth:step",
+        "volume_db": -24
+      }
+    ]
+  }
+]

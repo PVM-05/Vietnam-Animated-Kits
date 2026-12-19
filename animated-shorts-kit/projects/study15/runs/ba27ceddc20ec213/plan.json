@@ -1,0 +1,56 @@
+{
+  "title": "V15 take",
+  "scenes": [
+    {
+      "id": "tree",
+      "antigravity": "3",
+      "in_frame": 535,
+      "out_frame": 536,
+      "world": "antigravity",
+      "director": false,
+      "frames": 2,
+      "checks": [
+        0,
+        1
+      ],
+      "beats": [
+        {
+          "first": 0,
+          "last": 1,
+          "frames": 2,
+          "line": "",
+          "actions": {},
+          "lens": {
+            "profile": "3"
+          },
+          "direction": {
+            "source": [
+              535,
+              536
+            ],
+            "style": "moon",
+            "accent": 622
+          }
+        }
+      ],
+      "light": "day_crisp",
+      "start": 0,
+      "transition": "end",
+      "pad": 0
+    }
+  ],
+  "fps": 30,
+  "resolution": [
+    1080,
+    1920
+  ],
+  "audio": {
+    "grade": "off"
+  },
+  "max_cuts": 2,
+  "frames": 2,
+  "caps": [],
+  "cues": [],
+  "warnings": [],
+  "version": 15
+}

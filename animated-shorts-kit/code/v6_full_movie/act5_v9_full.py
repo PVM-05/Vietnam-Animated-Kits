@@ -103,10 +103,11 @@ def build_act5a_v9(w=540, h=960, samples=24, motion_blur=False):
     v6.add_sun("V9_SunPlung", rot_deg=(54, 16, -44), energy=6.2, col_rgb=(1.0, 0.90, 0.68), angle_deg=2.2)
 
     haze = (0.84, 0.86, 0.92)
-    bag_dark = v6.make_pbr_linen_sandbag_mat("V9_PlungBags", tint=(0.44, 0.48, 0.40), haze_col=haze, haze_amt=0.08)
-    mud_m = v9env.make_v9_wet_clay_puddle_mat("V9_PlungMud", puddle_z=0.14, dry_col=(0.36, 0.24, 0.18),
-                                              wet_col=(0.14, 0.10, 0.08), haze_col=haze, haze_amt=0.40)
-    dark_w = v6.make_hazed_matte("V9_PlungWood", (0.24, 0.16, 0.10), 0.88, haze, 10, 48, 0.32)
+    # V9.13 Richer weathered dark olive-slate trench sandbags & damp trench walls (`REF f1012/1029` exact contrast!)
+    bag_dark = v6.make_pbr_linen_sandbag_mat("V9_PlungBags", tint=(0.24, 0.28, 0.22), haze_col=haze, haze_amt=0.06)
+    mud_m = v9env.make_v9_wet_clay_puddle_mat("V9_PlungMud", puddle_z=0.14, dry_col=(0.22, 0.13, 0.09),
+                                              wet_col=(0.08, 0.055, 0.048), haze_col=haze, haze_amt=0.38)
+    dark_w = v6.make_hazed_matte("V9_PlungWood", (0.14, 0.09, 0.06), 0.88, haze, 10, 48, 0.30)
 
     fg_list, mg_list, bg_list = [], [], []
     terrain = v8.make_cratered_battlefield_terrain(
@@ -116,13 +117,28 @@ def build_act5a_v9(w=540, h=960, samples=24, motion_blur=False):
     )
     terrain.location.z = 0.25
 
-    mg_list.append(v8.make_riveted_trench_wall("V9_PlungTrenchWall", loc=(-0.25, 0.15, -0.75), num_panels=12, panel_w=0.36, height=1.35, rot_z_deg=24))
+    tw_l = v8.make_riveted_trench_wall("V9_PlungTrenchWall", loc=(-0.25, 0.15, -0.75), num_panels=12, panel_w=0.36, height=1.35, rot_z_deg=24)
+    mg_list.append(tw_l)
     fg_list.append(v6.make_highpoly_sandbag_wall("V9_PlungParapet", loc=(-0.42, 0.38, 0.12), cols_range=range(-6, 10), rows_count=5,
                                                  bag_mat=bag_dark, step_x=0.54, step_z=0.18, yaw_base=0.42, jitter_seed=1918, subsurf_lvl=2))
-    fg_list.append(v8.make_riveted_trench_wall("V9_PlungTrenchWallR", loc=(1.55, 0.05, -0.75), num_panels=10, panel_w=0.38, height=1.25, rot_z_deg=24))
+    tw_r = v8.make_riveted_trench_wall("V9_PlungTrenchWallR", loc=(1.55, 0.05, -0.75), num_panels=10, panel_w=0.38, height=1.25, rot_z_deg=24)
+    fg_list.append(tw_r)
+    trench_plank_dk = v6.make_pbr_planks_mat("V9_PlungDarkRevet", tint=(0.24, 0.18, 0.14))
+    for tw_o in (tw_l, tw_r):
+        for ch_w in tw_o.children_recursive:
+            if ch_w.type == 'MESH' and ch_w.data and ch_w.data.materials:
+                ch_w.data.materials[0] = trench_plank_dk
     fg_list.append(v6.make_slatted_duckboard("V9_PlungDuck", loc=(0.55, -0.45, -0.70), rot_z_deg=24, length=3.2, width=0.85, wood_mat=dark_w))
-    cr_t = v7.load_v7_asset("ammo_box", "V9_PlungCrate", loc=(0.92, -0.65, -0.68), rot_deg=(0, 0, 24), target_height=0.42)
+    import v10_real3d_kit as v10
+    cr_t = v10.load_v10_isolated_asset("old_military_crate", "V10_PlungCrate", loc=(0.92, -0.65, -0.68),
+                                       rot_deg=(0, 0, 24), keep_submeshes=["_a"], target_height=0.40, darken_mult=0.62)
     if cr_t: fg_list.append(cr_t)
+    for aid, nm, lp, rz, th in [
+        ("metal_jerrycan_green", "V10_PlungJerry", (0.28, -0.78, -0.68), -18, 0.44),
+        ("old_gas_mask",         "V10_PlungMask",  (0.68, -0.25, -0.66),  32, 0.28),
+    ]:
+        pr = v10.load_v10_isolated_asset(aid, nm, loc=lp, rot_deg=(0, 0, rz), target_height=th, darken_mult=0.62)
+        if pr: fg_list.append(pr)
 
     bg_list.append(v9env.make_v9_dense_wire_field("V9_PlungWire", y_rows=[5.5, 8.2, 12.0], x_range=(-12.0, 12.0), base_z=0.28, haze_col=haze, seed=1918))
     bg_list.append(v9env.make_v9_connected_telegraph_line("V9_PlungCC0Tele", pts_xyz=[(-14, 16, 0.30), (-4, 16.4, 0.32), (6, 16.2, 0.32), (16, 15.8, 0.30)], height=4.0, darken_mult=0.52))
@@ -190,10 +206,10 @@ def build_act5a_v9(w=540, h=960, samples=24, motion_blur=False):
     v6.key_scale(smk_grp, 1024, (0.95, 0.95, 0.95)); v6.key_scale(smk_grp, 1027, (1.28, 1.10, 1.28))
 
     # 3. Dark Soot Puff + 20 Parabolic Brown Dirt Clods Spraying Outward (`f1026..f1036`, exact `f1029` REF!)
-    soot = v9env.add_v9_golden_parapet_haze("V9_PlungSootCloud", loc=tuple(blast_c + Vector((0.0, 0.2, 0.25))), scale=(1.4, 1.0, 1.1), density=0.65)
+    soot = v9env.add_v9_golden_parapet_haze("V9_PlungSootCloud", loc=tuple(blast_c + Vector((0.0, 0.15, 0.28))), scale=(1.65, 1.15, 1.30), density=2.15)
     for nd in soot.data.materials[0].node_tree.nodes:
-        if nd.type == 'VOLUME_PRINCIPLED':
-            nd.inputs["Color"].default_value = (0.14, 0.11, 0.09, 1.0)
+        if nd.type == 'PRINCIPLED_VOLUME':
+            nd.inputs["Color"].default_value = (0.10, 0.08, 0.07, 1.0)
             nd.inputs["Emission Strength"].default_value = 0.0
     v6.key_vis_tree(soot, F_START, False); v6.key_vis_tree(soot, 1026, True); v6.key_vis_tree(soot, 1036, False)
     v6.key_scale(soot, 1026, (0.9, 0.8, 0.9)); v6.key_scale(soot, 1031, (2.2, 1.4, 1.8))
@@ -212,7 +228,7 @@ def build_act5a_v9(w=540, h=960, samples=24, motion_blur=False):
         ko_u = v9.interp_track(f, [(F_START, 0.0, "hold"), (1024, 0.0, "ease_in"), (1031, 1.0, "hold"), (F_END, 1.0)])
         # German victim gets blown slightly sideways & slides off-screen left (`f1024..f1031` matching REF `f1025/f1029`!)
         v9.set_v9_pose(ger, f,
-                       root_loc=(-0.55 - 0.72 * ko_u, 0.88 + 0.15 * ko_u, -0.58 + 0.72 * pop_g - 0.28 * ko_u),
+                       root_loc=(-0.55 - 1.08 * ko_u, 0.88 + 0.15 * ko_u, -0.58 + 0.72 * pop_g - 0.34 * ko_u),
                        hip_offset=(0, 0, 0.015 * math.sin(f * 0.4) * (1.0 - ko_u)),
                        hip_rot=(0.0, 0.34 * ko_u, 0.0),
                        head_rot=(-0.10 * ko_u, 0.20 * ko_u, 0.0),
@@ -271,11 +287,11 @@ def build_act5b_v9(w=540, h=960, samples=24, motion_blur=False):
         if lo.type == 'LIGHT' and "V9_Slam" not in lo.name:
             lo.data.energy *= 0.42
             lo.data.color = (1.0, 0.92, 0.80)
-    # Corrugated zigzag cool steel ceiling lip (`f1058` iconic top border — matte-slate steel, ZERO yellow glare!)
-    corr_m = v6.a.make_metal_mat("V9_SlamCorrSteel", (0.24, 0.27, 0.32), 0.62, 0.52)
-    for ci in range(-16, 17):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.068, depth=2.6, location=(ci * 0.145, -0.35, 2.58))
-        cr = bpy.context.active_object; cr.rotation_euler = Euler((math.pi / 2, 0.0, 0.0), 'XYZ'); cr.data.materials.append(corr_m)
+    # Use authentic fine 46-rib galvanized corrugated roof from `make_v7_bunker_studio` (removed chunky giant pipes!)
+    if "lamp_pivot" in bk and bk["lamp_pivot"] is not None:
+        bk["lamp_pivot"].location.x = -0.52
+        bk["lamp_pivot"].location.y = 0.15
+        bk["lamp_pivot"].location.z = 2.66
     # Crisp bright ivory tactical war map sheet + COMPLETE INTERACTIVE 3D WAR-TABLE CHESS BOARD (`f1056..f1114`!)
     map_m = v6.a.make_matte_mat("V9_SlamWarMap_M", (0.92, 0.89, 0.81), (0.68, 0.62, 0.50), rough=0.84)
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.04, tz + 0.004))
@@ -427,10 +443,11 @@ def build_act5b_v9(w=540, h=960, samples=24, motion_blur=False):
                        hand_l_local=sal_hl, hand_r_local=(0.24, -0.08, 0.86),
                        elbow_pole_l=Vector((-0.85, -0.45, 0.15)), expected_ground_z=0.02)
 
+    # Elevated slightly-downward table angle showcasing ALL hopping/toppling/sliding 3D pieces on bright ivory map (`REF f1058/f1082`!)
     smart_cam = sd.SmartRicksCamera("Cam_Act5B_V9", f_start=F_START, f_end=F_END)
-    smart_cam.add_segment(1040, 1058, (0.0, -3.55, 1.66), (0.0, -3.40, 1.62), (0.0, 0.65, 1.48), (0.0, 0.65, 1.44), 29.0, 29.5, curve="ease_in_out")
-    smart_cam.add_segment(1058, 1094, (0.0, -3.40, 1.62), (0.0, -3.65, 1.68), (0.0, 0.65, 1.44), (0.14, 0.55, 1.38), 29.5, 29.0, curve="ease_in_out")
-    smart_cam.add_segment(1094, 1114, (0.0, -3.65, 1.68), (0.0, -2.15, 1.64), (0.14, 0.55, 1.38), (-0.04, 0.18, 1.05), 29.0, 35.0, curve="smootherstep")
+    smart_cam.add_segment(1040, 1058, (0.0, -3.30, 1.94), (0.0, -3.15, 1.90), (0.0, 0.45, 1.24), (0.0, 0.45, 1.20), 29.0, 30.0, curve="ease_in_out")
+    smart_cam.add_segment(1058, 1094, (0.0, -3.15, 1.90), (0.0, -3.40, 1.92), (0.0, 0.45, 1.20), (0.14, 0.45, 1.20), 30.0, 29.5, curve="ease_in_out")
+    smart_cam.add_segment(1094, 1114, (0.0, -3.40, 1.92), (0.0, -2.05, 1.72), (0.14, 0.45, 1.20), (-0.04, 0.18, 1.02), 29.5, 35.0, curve="smootherstep")
     smart_cam.add_impact_kick(1056, amp_xy=0.052, amp_z=0.042, roll_deg=0.75, duration=7)
     smart_cam.bake(sc, motion_blur=motion_blur, shutter=0.16)
     v9.audit_v9_animation_integrity([gen, off_l, off_r, pat_r2], label="Act5B_TableSlam")
@@ -450,10 +467,10 @@ def build_act5c_v9(w=540, h=960, samples=24, motion_blur=False):
 
     haze = (0.84, 0.85, 0.90)
     bark_mat = v9env.make_v9_crisp_bark_mat("V9_PatrolBark", ridge_col=(0.68, 0.56, 0.38), crevice_col=(0.025, 0.02, 0.025))
-    # Unified height-blended terracotta mud + smooth mirror sky-reflecting foreground puddle (`f1170` ZERO flat water cutout!)
-    mud_mat = v9env.make_v9_wet_clay_puddle_mat("V9_PatrolWetClay", puddle_z=-0.09, dry_col=(0.34, 0.19, 0.13),
-                                                wet_col=(0.14, 0.09, 0.08), water_col=(0.05, 0.07, 0.11),
-                                                haze_col=haze, haze_start=14.0, haze_end=56.0, haze_amt=0.38)
+    # V9.13 Deep wet chocolate WWI mud + weathered dark khaki canvas bell tents + war-torn skyline (`REF f1185 / f1218`!)
+    mud_mat = v9env.make_v9_wet_clay_puddle_mat("V9_PatrolWetClay", puddle_z=-0.085, dry_col=(0.17, 0.088, 0.058),
+                                                wet_col=(0.055, 0.036, 0.034), water_col=(0.045, 0.068, 0.105),
+                                                haze_col=haze, haze_start=14.0, haze_end=56.0, haze_amt=0.36)
     dark_w = v6.make_hazed_matte("V9_PatrolWood", (0.24, 0.16, 0.10), 0.88, haze, 10, 48, 0.34)
 
     terrain = v8.make_cratered_battlefield_terrain(
@@ -463,10 +480,13 @@ def build_act5c_v9(w=540, h=960, samples=24, motion_blur=False):
         ridge_y=18.0, ridge_amp=1.15, seed=1917
     )
     v6.make_v5_braided_tree("V9_PatrolTree", bark_mat, loc=(-1.35, 0.55, -0.05), height=5.0, v_notch=False)
+    import v10_real3d_kit as v10
     v9env.make_v9_hero_ww1_field_gun("V9_BrokenWheel", loc=(2.45, 7.6, -0.06), rot_z=0.55, scale=0.88)
     v7.load_v7_asset("bark_debris_01", "V9_PatrolBarkDebris", loc=(-0.95, 0.25, 0.0), rot_deg=(0, 0, 22), target_height=0.26, darken_mult=0.65)
-    v7.load_v7_asset("dead_tree_trunk", "V9_PatrolDeadTree1", loc=(-5.8, 17.5, 0.25), rot_deg=(0, 86, 18), target_max_dim=4.0, darken_mult=0.58)
-    v7.load_v7_asset("dead_tree_trunk", "V9_PatrolDeadTree2", loc=(1.8,  26.5, 0.35), rot_deg=(0, 86, -22), target_max_dim=4.5, darken_mult=0.56)
+    v10.load_v10_isolated_asset("dead_tree_trunk_02", "V10_PatrolDeadTree1", loc=(-5.8, 17.5, 0.25), rot_deg=(0, 6, 18), target_max_dim=4.2, darken_mult=0.58)
+    v10.load_v10_isolated_asset("dead_quiver_trunk",  "V10_PatrolDeadTree2", loc=( 1.8, 26.5, 0.35), rot_deg=(0, -4, -22), target_max_dim=4.4, darken_mult=0.56)
+    v10.load_v10_isolated_asset("tree_stump_01",      "V10_PatrolStump",     loc=(-3.4, 8.6,  0.0),  rot_deg=(0, 0, 28), target_height=0.68, darken_mult=0.58)
+    v10.load_v10_isolated_asset("namaqualand_boulder_02", "V10_PatrolRock",  loc=( 3.2, 4.4, -0.06), rot_deg=(0, 0, -40), target_height=0.46, darken_mult=0.55)
     v9env.make_v9_dense_wire_field("V9_PatrolWire", y_rows=[8.8, 10.6, 15.5], x_range=(-16.0, 16.0), base_z=0.02, haze_col=haze, seed=1917)
     # Continuous Connected CC0 Telegraph Line + Distant European Village (far left horizon!) + Rolling Farmland Horizon!
     v9env.make_v9_connected_telegraph_line("V9_PatrolCC0Tele", pts_xyz=[(-18, 18.5, 0.20), (-6, 19.0, 0.24), (6, 18.8, 0.22), (18, 18.4, 0.20)], height=4.4, darken_mult=0.55)
@@ -474,20 +494,31 @@ def build_act5c_v9(w=540, h=960, samples=24, motion_blur=False):
     v9env.make_v9_farmland_horizon_band("V9_PatrolFarmlandHorizon", y_start=42.0, y_end=240.0, x_half=220.0, z_base=0.45, z_rise=2.4, side=1, haze_col=haze)
     v9env.make_v9_diagonal_smoke_plume("V9_PatrolHorizonSmoke", loc=(7.5, 44.0, 5.2), length=10.5, radius=1.45, tilt_deg=-24.0, col_rgb=(0.18, 0.17, 0.20), density=1.7, f_start=F_START, f_end=F_END)
 
-    # Authentic WWI Canvas Bell-Tent Sniper Camp (`y = 33m`, destination of the `f1175..f1224` FPV Drone Fly-Over, exact `REF f1216`!)
-    bag_dk = v6.make_pbr_linen_sandbag_mat("V9_CampDarkBags", tint=(0.18, 0.16, 0.14), haze_col=haze, haze_amt=0.10)
+    # Authentic WWI Canvas Bell-Tent Sniper Camp (`skf_military_tent` auto-hook if downloaded, else sculpted bell tents!)
+    bag_dk = v6.make_pbr_linen_sandbag_mat("V9_CampDarkBags", tint=(0.11, 0.11, 0.13), haze_col=haze, haze_amt=0.04)
     for bi, (tx, ty, ts, trz) in enumerate([
-        (-2.8, 34.4, 0.92, 16.0), (0.8, 35.4, 1.02, -8.0), (3.4, 34.2, 0.96, -22.0), (6.0, 35.8, 0.90, 12.0),
+        (-1.85, 34.4, 0.90, 16.0), (1.75, 34.3, 0.94, -14.0), (3.8, 34.8, 0.92, -22.0), (-4.2, 35.2, 0.88, 12.0),
     ]):
-        v9env.make_v9_ww1_bell_tent(f"V9_CampBellTent_{bi}", loc=(tx, ty, 0.26), scale=ts, rot_z_deg=trz,
-                                    tint=(0.48, 0.43, 0.33), haze_col=haze)
+        if v10.has_3d_asset("skf_military_tent"):
+            v10.load_v10_isolated_asset("skf_military_tent", f"V10_CampTentSKF_{bi}", loc=(tx, ty, 0.26),
+                                        rot_deg=(0, 0, trz), target_height=2.65 * ts, darken_mult=0.58)
+        else:
+            v9env.make_v9_ww1_bell_tent(f"V9_CampBellTent_{bi}", loc=(tx, ty, 0.26), scale=ts, rot_z_deg=trz,
+                                        tint=(0.34, 0.30, 0.23), haze_col=haze)
     v6.make_curved_sandbag_arc("V9_CampSnipBags", center=(0.2, 31.35, 0.26), radius=1.08,
                                ang_start_deg=-155.0, ang_end_deg=-25.0, rows_count=7, bags_per_row=10,
                                bag_mat=bag_dk, step_z=0.145, jitter_seed=1917)
-    v7.load_v7_asset("wooden_military_crate", "V9_CampSnipCrate", loc=(1.55, 31.2, 0.26), rot_deg=(0, 0, -24), target_height=0.52, darken_mult=0.52)
-    v7.load_v7_asset("ammo_box", "V9_CampSnipAmmo", loc=(1.42, 31.15, 0.78), rot_deg=(0, 0, 12), target_height=0.34, darken_mult=0.58)
-    # Unified High-Craft Sculpted White-Hooded Hero Sniper (`f1216` hands off 100% identically into Act 5D `f1225`!)
-    _build_v9_hero_sniper("V9_CampHeroSniper", loc=(0.2, 31.45, 0.24), scale=1.0, with_rifle=True, cyan_eye_strength=6.5)
+    # Dense wider foreground dark-charcoal sandbag bunker tier filling bottom 42% of `f1218` wall-to-wall (`REF f1218` exact!)
+    v6.make_curved_sandbag_arc("V9_CampSnipFgBags", center=(0.2, 31.35, 0.18), radius=1.62,
+                               ang_start_deg=-158.0, ang_end_deg=-22.0, rows_count=5, bags_per_row=13,
+                               bag_mat=bag_dk, step_z=0.155, jitter_seed=1924)
+    v10.load_v10_isolated_asset("old_military_crate", "V10_CampSnipCrate", loc=(1.55, 31.2, 0.26),
+                                rot_deg=(0, 0, -24), keep_submeshes=["_a"], target_height=0.46, darken_mult=0.52)
+    v7.load_v7_asset("ammo_box", "V9_CampSnipAmmo", loc=(1.42, 31.15, 0.72), rot_deg=(0, 0, 12), target_height=0.34, darken_mult=0.58)
+    v10.load_v10_isolated_asset("metal_jerrycan_green", "V10_CampSnipJerry", loc=(-1.28, 31.4, 0.26),
+                                rot_deg=(0, 0, 22), target_height=0.46, darken_mult=0.52)
+    # Unified High-Craft Sculpted White-Hooded Hero Sniper rising cleanly above parapet w/ full rifle & chest sash (`REF f1218`!)
+    _build_v9_hero_sniper("V9_CampHeroSniper", loc=(0.2, 31.45, 0.42), scale=1.0, with_rifle=True, cyan_eye_strength=6.5)
 
     # 2 V9DynamicRig German Stahlhelm Patrol Scouts (Right Scout dynamically lifts left knee high stepping over puddle @ f1170!)
     sl = v9.build_v9_char("V9_PatrolScoutL", loc=(-1.18, 6.2, 0.02), uniform_png="uni_german.png",
@@ -509,11 +540,12 @@ def build_act5c_v9(w=540, h=960, samples=24, motion_blur=False):
                        hand_r_local=(0.34, -0.06, 0.96 + 0.12 * step_lift),
                        expected_ground_z=0.02)
 
-    # DYNAMIC RICKS CLIPS CAMERA: Patrol Check (`f1115..f1174`) -> HIGH-SPEED 30m FPV DRONE DIVE STRAIGHT INTO SNIPER MEDIUM SHOT (`f1175..f1224`, `REF f1216`!)
+    # DYNAMIC RICKS CLIPS CAMERA: Patrol Check (`f1115..f1174`) -> HIGH-SPEED 30m FPV DRONE DIVE LANDING AT EXACT `REF f1218` MEDIUM FRAMING!
     smart_cam = sd.SmartRicksCamera("Cam_Act5C_V9", f_start=F_START, f_end=F_END)
     smart_cam.add_segment(1115, 1174, (-0.10, -3.90, 1.42), (-0.15, -3.45, 1.38), (-0.15, 3.0, 1.38), (-0.15, 3.0, 1.35), 32.0, 32.0, curve="ease_in_out")
-    smart_cam.add_segment(1174, 1200, (-0.15, -3.45, 1.38), (0.35,  14.50, 3.85), (-0.15, 3.0, 1.35), (0.20, 31.2, 1.45), 32.0, 26.0, curve="smootherstep", roll0=0.0, roll1=3.0)
-    smart_cam.add_segment(1200, 1224, (0.35,  14.50, 3.85), (0.14,  28.95, 1.46), (0.20, 31.2, 1.45), (0.26, 31.5, 1.38), 26.0, 38.0, curve="smootherstep", roll0=3.0, roll1=0.0)
+    smart_cam.add_segment(1174, 1196, (-0.15, -3.45, 1.38), (0.35,  14.50, 3.85), (-0.15, 3.0, 1.35), (0.20, 31.2, 1.45), 32.0, 26.0, curve="smootherstep", roll0=0.0, roll1=3.0)
+    smart_cam.add_segment(1196, 1216, (0.35,  14.50, 3.85), (0.14,  28.45, 1.38), (0.20, 31.2, 1.45), (0.22, 31.45, 1.50), 26.0, 34.5, curve="smootherstep", roll0=3.0, roll1=0.0)
+    smart_cam.add_segment(1216, 1224, (0.14,  28.45, 1.38), (0.12,  28.60, 1.37), (0.22, 31.45, 1.50), (0.22, 31.45, 1.50), 34.5, 35.5, curve="linear", creep_hold=True)
     smart_cam.bake(sc, motion_blur=motion_blur, shutter=0.16)
     v9.audit_v9_animation_integrity([sl, sr], label="Act5C_Patrol")
     return sc
@@ -641,10 +673,10 @@ def _build_v9_hero_sniper(name="V9_HeroSniper", loc=(0.0, 0.0, 0.0), scale=1.0,
     bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.048, location=(-0.108, -0.320, 1.494))
     el_i = bpy.context.active_object; el_i.parent = root; el_i.scale = (1.12, 0.22, 0.85)
     el_i.visible_shadow = False; el_i.data.materials.append(cyan_m)
-    # Razor-crisp 4-point white anime diamond star glint right on pupil (`REF f1258`!)
-    for sx, sz in [(0.22, 0.011), (0.013, 0.16)]:
+    # Razor-crisp 4-point white anime diamond star glint right on pupil (refined scale so iris & dark lashes stay sharp `REF f1258`!)
+    for sx, sz in [(0.115, 0.0065), (0.0075, 0.088)]:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.5, location=(-0.108, -0.332, 1.494))
-        fl = bpy.context.active_object; fl.parent = root; fl.scale = (sx, 0.009, sz)
+        fl = bpy.context.active_object; fl.parent = root; fl.scale = (sx, 0.008, sz)
         fl.visible_shadow = False; fl.data.materials.append(core_m)
 
     bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=0.070, location=(0.112, -0.306, 1.495))
@@ -683,56 +715,81 @@ def build_act5d_v9(w=540, h=960, samples=24, motion_blur=False):
     sc.frame_start = F_START; sc.frame_end = F_END
     _setup_cycles_safe(sc, samples=samples, adaptive_thr=0.016, motion_blur=motion_blur)
 
-    v6.setup_v6_world("bright_day_clouds")
-    v6.add_sun("V9_SunSnipHero", rot_deg=(48, 12, -36), energy=5.8, col_rgb=(1.0, 0.94, 0.86), angle_deg=2.8)
+    # Match Act 5C (`f1218..f1224`) backlit golden sky + dark charcoal wall-to-wall AO sandbags for 100% SEAMLESS 5C->5D handoff (`REF f1230`!)
+    v9env.setup_v9_backlit_morning_world(env_strength=0.44, sun_dir_xyz=(0.35, 0.90, 0.22))
+    v6.add_sun("V9_SunSnipHero", rot_deg=(58, 12, -55), energy=5.8, col_rgb=(1.0, 0.90, 0.68), angle_deg=2.2)
     haze = (0.84, 0.85, 0.90)
 
     # 1. Unified High-Craft Sculpted White-Hooded Hero Sniper (scale=2.2 so macro & medium share razor-sharp 3D cloth & optics!)
-    sniper = _build_v9_hero_sniper("V9_Act5DHeroSniper", loc=(0.0, 0.0, -3.26), scale=2.20, with_rifle=True, cyan_eye_strength=8.5)
+    sniper = _build_v9_hero_sniper("V9_Act5DHeroSniper", loc=(0.0, 0.0, -3.26), scale=2.20, with_rifle=True, cyan_eye_strength=4.2)
 
-    # 2. Medium-Shot Intro Set (`f1225..f1236`, matching `REF f1218`): dark weathered sandbags + sculpted WWI bell tents + crates!
+    # 2. Medium-Shot Intro Set (`f1225..f1236`, matching `REF f1230` & seamless with `Act 5C f1218`!): dark charcoal dual-tier AO sandbags + bell tents!
     intro_grp = bpy.data.objects.new("V9_SniperIntroSet", None); bpy.context.collection.objects.link(intro_grp)
-    bag_m = v6.make_pbr_linen_sandbag_mat("V9_SnipIntroBags", tint=(0.24, 0.22, 0.19), haze_col=haze, haze_amt=0.06)
+    bag_m = v6.make_pbr_linen_sandbag_mat("V9_SnipIntroBags", tint=(0.11, 0.11, 0.13), haze_col=haze, haze_amt=0.04)
     gnd_m = v6.make_pbr_wet_mud_mat("V9_SnipIntroMud", fg_tint=(0.24, 0.16, 0.11), bg_tint=(0.34, 0.24, 0.16), haze_amt=0.18)
     bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0.0, 8.0, -3.26))
     gp = bpy.context.active_object; gp.parent = intro_grp; gp.scale = (56.0, 48.0, 1.0); gp.data.materials.append(gnd_m)
     bg_wall = v6.make_curved_sandbag_arc("V9_SnipFgBags", center=(0.0, 0.15, -3.26), radius=2.35,
-                                         ang_start_deg=-152.0, ang_end_deg=-28.0, rows_count=8, bags_per_row=12,
-                                         bag_mat=bag_m, step_z=0.20, jitter_seed=1917)
+                                         ang_start_deg=-155.0, ang_end_deg=-25.0, rows_count=7, bags_per_row=10,
+                                         bag_mat=bag_m, step_z=0.31, jitter_seed=1917)
+    for bch in bg_wall.children:
+        bch.scale = (bch.scale.x * 1.65, bch.scale.y * 1.65, bch.scale.z * 1.65)
     bg_wall.parent = intro_grp
-    for bi, (tx, ty, ts, trz) in enumerate([(-4.2, 6.8, 1.55, 14.0), (3.8, 6.4, 1.68, -16.0), (6.6, 10.2, 1.45, 10.0), (-7.0, 10.6, 1.40, -12.0)]):
+    bg_outer = v6.make_curved_sandbag_arc("V9_SnipFgBagsOuter", center=(0.0, 0.15, -3.40), radius=3.52,
+                                          ang_start_deg=-158.0, ang_end_deg=-22.0, rows_count=5, bags_per_row=13,
+                                          bag_mat=bag_m, step_z=0.33, jitter_seed=1924)
+    for bch in bg_outer.children:
+        bch.scale = (bch.scale.x * 1.72, bch.scale.y * 1.72, bch.scale.z * 1.72)
+    bg_outer.parent = intro_grp
+    for bi, (tx, ty, ts, trz) in enumerate([(-4.1, 6.8, 1.75, 16.0), (3.8, 6.5, 1.82, -14.0), (7.6, 8.2, 1.65, -22.0), (-7.8, 8.6, 1.58, 12.0)]):
         bt = v9env.make_v9_ww1_bell_tent(f"V9_SnipIntroTent_{bi}", loc=(tx, ty, -3.26), scale=ts, rot_z_deg=trz,
-                                         tint=(0.64, 0.58, 0.44), haze_col=haze)
+                                         tint=(0.34, 0.30, 0.23), haze_col=haze)
         bt.parent = intro_grp
-    cr_i = v7.load_v7_asset("wooden_military_crate", "V9_SnipCampCrate", loc=(2.4, 2.8, -3.26), rot_deg=(0, 0, -24), target_height=0.95, darken_mult=0.58)
+    cr_i = v7.load_v7_asset("wooden_military_crate", "V9_SnipCampCrate", loc=(2.9, 1.8, -3.26), rot_deg=(0, 0, -24), target_height=1.05, darken_mult=0.52)
     if cr_i: cr_i.parent = intro_grp
     v6.key_vis_tree(intro_grp, F_START, True); v6.key_vis_tree(intro_grp, 1237, False)
 
-    # 3. Animated Crackling Electric-Cyan Lightning Bolts & Levitating Mud/Bark Shards active ONLY on Extreme Macro (`f1237..f1267`, `REF f1258`!)
+    # 3. Animated Crackling Electric-Cyan Lightning Bolts (crisp multi-kink jagged anime-toon arcs!) & Stylized Toon-Matte Pebbles (`REF f1258`!)
     fx_grp = bpy.data.objects.new("V9_SniperMacroFX", None); bpy.context.collection.objects.link(fx_grp)
-    bolt_m = v6.a.make_emis_mat("V9_CyanLightning", (0.72, 0.95, 1.0), strength=8.5)
+    bolt_m = v6.a.make_emis_mat("V9_CyanLightning", (0.54, 0.92, 1.0), strength=9.5)
     for bi, bpts in enumerate([
-        [(-0.48, -0.78, 0.24), (-0.38, -0.78, 0.42), (-0.46, -0.78, 0.54), (-0.32, -0.78, 0.76), (-0.38, -0.78, 0.94)],
-        [( 0.08, -0.78, 0.44), ( 0.18, -0.78, 0.62), ( 0.08, -0.78, 0.76), ( 0.20, -0.78, 0.98)],
-        [(-0.14, -0.78, 0.40), (-0.24, -0.78, 0.58), (-0.12, -0.78, 0.74), (-0.22, -0.78, 0.92)],
+        [(-0.48, -0.78, 0.28), (-0.43, -0.78, 0.36), (-0.49, -0.78, 0.43), (-0.40, -0.78, 0.51), (-0.46, -0.78, 0.59), (-0.36, -0.78, 0.69), (-0.42, -0.78, 0.78), (-0.34, -0.78, 0.90)],
+        [( 0.04, -0.78, 0.48), ( 0.11, -0.78, 0.56), ( 0.05, -0.78, 0.63), ( 0.14, -0.78, 0.72), ( 0.08, -0.78, 0.80), ( 0.18, -0.78, 0.92)],
+        [(-0.16, -0.78, 0.44), (-0.23, -0.78, 0.52), (-0.15, -0.78, 0.60), (-0.24, -0.78, 0.68), (-0.17, -0.78, 0.78), (-0.23, -0.78, 0.88)],
+        # Crisp jagged side crackle forks (`REF f1258` exact electric spark style!)
+        [(-0.46, -0.78, 0.59), (-0.53, -0.78, 0.64), (-0.49, -0.78, 0.71), (-0.55, -0.78, 0.77)],
+        [(-0.23, -0.78, 0.52), (-0.10, -0.78, 0.57), (-0.14, -0.78, 0.64), (-0.04, -0.78, 0.72)],
+        [(-0.41, -0.78, -0.18), (-0.35, -0.78, -0.10), (-0.42, -0.78, -0.02), (-0.33, -0.78, 0.07)],
     ]):
-        cd = bpy.data.curves.new(f"Bolt_{bi}", 'CURVE'); cd.dimensions = '3D'; cd.bevel_depth = 0.0045
+        cd = bpy.data.curves.new(f"Bolt_{bi}", 'CURVE'); cd.dimensions = '3D'; cd.bevel_depth = 0.0028 if bi < 3 else 0.0020
         sp = cd.splines.new('POLY'); sp.points.add(len(bpts) - 1)
         for pi, pt in enumerate(bpts): sp.points[pi].co = (*pt, 1.0)
         bo = bpy.data.objects.new(f"BoltObj_{bi}", cd); bpy.context.collection.objects.link(bo)
         bo.parent = fx_grp; bo.visible_shadow = False; bo.data.materials.append(bolt_m)
+        v6.add_solidify_ink(bo, thickness=0.0014)
         v6.key_scale(bo, 1237, (0.88, 0.88, 0.88)); v6.key_scale(bo, 1258, (1.06, 1.06, 1.06)); v6.key_scale(bo, 1267, (1.16, 1.16, 1.16))
 
-    rock_m = v6.make_pbr_bark_mat("V9_SnipFloatRock", tint=(0.48, 0.40, 0.34))
-    for rx, ry, rz, rs in [(0.52, -0.92, 0.42, 0.095), (0.38, -0.94, 0.08, 0.085), (-0.62, -0.92, -0.05, 0.085), (-0.54, -0.94, -0.44, 0.080), (0.44, -0.94, -0.50, 0.095)]:
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=rs, location=(rx, ry, rz))
-        rk = bpy.context.active_object; rk.parent = fx_grp; rk.rotation_euler = Euler((rx * 3, rz * 4, 0.5), 'XYZ'); rk.data.materials.append(rock_m)
-        v6.key_loc(rk, 1237, (rx, ry, rz - 0.08)); v6.key_loc(rk, 1258, (rx, ry, rz)); v6.key_loc(rk, 1267, (rx, ry, rz + 0.08))
+    # 5 Levitating REAL Poly Haven `stone_01` Geological Focus Pebbles in Clean Stylized Toon-Matte (`REF f1258` — ZERO speckled PBR!)
+    import v10_real3d_kit as v10
+    rock_m = v6.make_hazed_matte("V11_SnipFloatRockToon", (0.44, 0.36, 0.30), rough=0.86, haze_amt=0.0)
+    bs_rk = rock_m.node_tree.nodes.get("Principled BSDF")
+    if bs_rk and "Specular IOR Level" in bs_rk.inputs:
+        bs_rk.inputs["Specular IOR Level"].default_value = 0.10
+    st_aid = "stone_01" if v10.has_3d_asset("stone_01") else "namaqualand_boulder_02"
+    for ri, (rx, ry, rz, rs) in enumerate([(-0.46, -0.96, 0.36, 0.052), (0.04, -0.98, 0.32, 0.060), (-0.48, -0.96, -0.06, 0.048), (-0.42, -0.96, -0.34, 0.056), (0.03, -0.98, -0.26, 0.052)]):
+        rk = v10.spawn_v11_glb_instance(
+            st_aid, f"V11_SnipRock_{ri}", loc=(rx, ry, rz),
+            rot_deg=(rx * 220, rz * 280, 30), target_dims=(rs * 2.2, rs * 1.6, rs * 1.8),
+            parent=fx_grp, center_z=True, override_mat=rock_m,
+        )
+        if rk:
+            v6.add_solidify_ink(rk, thickness=0.045)
+            v6.key_loc(rk, 1237, (rx, ry, rz - 0.06)); v6.key_loc(rk, 1258, (rx, ry, rz)); v6.key_loc(rk, 1267, (rx, ry, rz + 0.06))
     v6.key_vis_tree(fx_grp, F_START, False); v6.key_vis_tree(fx_grp, 1237, True)
 
     # 4. 2-BEAT CAMERA: Hero Medium Behind Dark Sandbags & Bell Tents (`f1225..f1236`) -> Super-Tight Left-Eye Cyan Macro (`f1237..f1267`, `REF f1258`!)
     smart_cam = sd.SmartRicksCamera("Cam_Act5D_V9", f_start=F_START, f_end=F_END)
-    smart_cam.add_segment(1225, 1236, (-0.18, -7.25, -0.58), (-0.10, -6.70, -0.52), (0.12, 0.0, -0.68), (0.12, 0.0, -0.62), 34.0, 36.0, curve="ease_in_out")
+    smart_cam.add_segment(1225, 1236, (-0.12, -6.55, -0.78), (-0.08, -6.15, -0.72), (0.04, 0.0, -0.48), (0.04, 0.0, -0.44), 34.5, 36.0, curve="ease_in_out")
     smart_cam.add_segment(1237, 1258, (-0.16, -2.55, 0.12),  (-0.26, -2.12, 0.08),  (-0.18, 0.0, 0.04), (-0.22, 0.0, 0.04), 36.0, 39.5, curve="ease_in_out", roll0=-10.0, roll1=-14.0)
     smart_cam.add_segment(1258, 1267, (-0.26, -2.12, 0.08),  (-0.30, -1.94, 0.06),  (-0.22, 0.0, 0.04), (-0.24, 0.0, 0.04), 39.5, 42.0, curve="linear", roll0=-14.0, roll1=-16.0)
     smart_cam.bake(sc, motion_blur=motion_blur, shutter=0.14)
@@ -757,7 +814,7 @@ def build_act5e_v9(w=540, h=960, samples=24, motion_blur=False):
     bul_root.location = Vector((0.0, 0.0, 1.55))
     bul_root.scale = (0.84, 0.80, 0.80)
 
-    copper_m = v6.a.make_metal_mat("V9_BulletCopperFMJ", (0.88, 0.46, 0.15), 0.96, 0.13)
+    copper_m = v6.a.make_metal_mat("V9_BulletCopperFMJ", (0.74, 0.38, 0.12), 0.96, 0.14)
     crimp_m  = v6.a.make_metal_mat("V9_BulletCannelure", (0.48, 0.22, 0.07), 0.92, 0.26)
     base_m   = v6.a.make_metal_mat("V9_BulletLeadCore",  (0.32, 0.28, 0.24), 0.82, 0.38)
 
@@ -831,52 +888,66 @@ def build_act5e_v9(w=540, h=960, samples=24, motion_blur=False):
     for f in (F_START, F_END):
         v6.key_loc(world_scroll, f, (-26.0 * ((f - F_START) / float(F_END - F_START)), 0.0, 0.0))
 
-    # Motion-streaked wet sunset mud battlefield plane rushing cleanly beneath bullet (`z = 0.0`)!
+    # V9.13 Hyper-Real Dark Glossy Speed-Streaked Midnight-Umber Battlefield Highway (`World Position`, `REF f1296` 1:1!)
     smud_m = bpy.data.materials.new("V9_StreakMudM"); smud_m.use_nodes = True; snt = smud_m.node_tree; snt.nodes.clear()
     so = snt.nodes.new("ShaderNodeOutputMaterial"); sb = snt.nodes.new("ShaderNodeBsdfPrincipled")
-    stc = snt.nodes.new("ShaderNodeTexCoord"); smp = snt.nodes.new("ShaderNodeMapping")
-    smp.inputs["Scale"].default_value = (0.04, 1.45, 1.0)  # Stretched along X for hyper-real supersonic ground motion blur (`REF f1285/f1308`!)
-    snt.links.new(stc.outputs["Object"], smp.inputs["Vector"])
-    sn = snt.nodes.new("ShaderNodeTexNoise"); sn.inputs["Scale"].default_value = 3.8; sn.inputs["Detail"].default_value = 6.0
+    sgeom = snt.nodes.new("ShaderNodeNewGeometry"); smp = snt.nodes.new("ShaderNodeMapping")
+    smp.inputs["Scale"].default_value = (0.055, 2.4, 1.0)
+    snt.links.new(sgeom.outputs["Position"], smp.inputs["Vector"])
+    sn = snt.nodes.new("ShaderNodeTexNoise"); sn.inputs["Scale"].default_value = 2.6; sn.inputs["Detail"].default_value = 5.0
     snt.links.new(smp.outputs["Vector"], sn.inputs["Vector"])
     srmp = snt.nodes.new("ShaderNodeValToRGB")
-    srmp.color_ramp.elements[0].position = 0.25; srmp.color_ramp.elements[0].color = (0.14, 0.09, 0.07, 1.0)
-    srmp.color_ramp.elements[1].position = 0.68; srmp.color_ramp.elements[1].color = (0.42, 0.28, 0.18, 1.0)
+    srmp.color_ramp.elements[0].position = 0.28; srmp.color_ramp.elements[0].color = (0.008, 0.008, 0.012, 1.0)
+    srmp.color_ramp.elements[1].position = 0.74; srmp.color_ramp.elements[1].color = (0.042, 0.028, 0.022, 1.0)
     snt.links.new(sn.outputs["Fac"], srmp.inputs["Fac"])
     snt.links.new(srmp.outputs["Color"], sb.inputs["Base Color"])
-    rmr = snt.nodes.new("ShaderNodeMapRange"); rmr.inputs["From Min"].default_value = 0.35; rmr.inputs["From Max"].default_value = 0.62
-    rmr.inputs["To Min"].default_value = 0.12; rmr.inputs["To Max"].default_value = 0.72; rmr.clamp = True
+    rmr = snt.nodes.new("ShaderNodeMapRange"); rmr.inputs["From Min"].default_value = 0.32; rmr.inputs["From Max"].default_value = 0.68
+    rmr.inputs["To Min"].default_value = 0.24; rmr.inputs["To Max"].default_value = 0.54; rmr.clamp = True
     snt.links.new(sn.outputs["Fac"], rmr.inputs["Value"]); snt.links.new(rmr.outputs["Result"], sb.inputs["Roughness"])
+    if "Specular IOR Level" in sb.inputs:
+        sb.inputs["Specular IOR Level"].default_value = 0.22
+    if "Coat Weight" in sb.inputs:
+        sb.inputs["Coat Weight"].default_value = 0.06; sb.inputs["Coat Roughness"].default_value = 0.22
     snt.links.new(sb.outputs["BSDF"], so.inputs["Surface"])
     bpy.ops.mesh.primitive_plane_add(size=1.0, location=(10.0, 20.0, 0.0))
     gp = bpy.context.active_object; gp.parent = world_scroll; gp.scale = (160.0, 90.0, 1.0); gp.data.materials.append(smud_m)
 
-    # Crisp white aerodynamic speed-streak lines streaking across foreground & mid-air (`REF f1285/f1296/f1308`!)
-    stk_m = v6.a.make_emis_mat("V9_BulletSpeedStreak", (1.0, 0.99, 0.96), strength=5.5)
-    for si, (sx, sy, sz, slen) in enumerate([
-        (2.0, -0.6, 0.92, 6.5), (12.0, 1.2, 0.55, 7.5), (6.0, 3.2, 1.95, 6.0),
-        (18.0, 0.5, 2.35, 5.5), (22.0, 2.4, 0.75, 8.0), (14.0, -0.8, 1.25, 5.0),
-    ]):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.008, depth=slen, location=(sx, sy, sz))
+    # 12 Sleek Varied White-Silver Supersonic Motion-Streak Lines across dark rushing ground (`REF f1285 / f1296 / f1308`!)
+    stk_m = v6.a.make_emis_mat("V9_BulletSpeedStreak", (1.0, 0.99, 0.96), strength=4.2)
+    streak_specs = [
+        (2.0, -0.6, 0.92, 5.5, 0.0055), (12.0, 1.2, 0.55, 6.5, 0.0065), (6.0, 3.2, 1.95, 5.0, 0.0050),
+        (18.0, 0.5, 2.35, 4.8, 0.0050), (22.0, 2.4, 0.75, 7.0, 0.0065), (14.5, 0.4, 0.22, 7.5, 0.0070),
+        (16.5, 2.1, 0.14, 8.0, 0.0075), (11.0, 4.2, 0.30, 8.5, 0.0070), (19.0, 5.8, 0.18, 9.0, 0.0075),
+        (9.5, 1.6, 0.08, 6.5, 0.0065), (15.2, 3.4, 0.42, 6.0, 0.0055), (13.4, 2.8, 1.72, 5.4, 0.0045),
+    ]
+    for sx, sy, sz, slen, srad in streak_specs:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=srad * 0.65, depth=slen, location=(sx, sy, sz))
         st = bpy.context.active_object; st.parent = world_scroll; st.visible_shadow = False
         st.rotation_euler = Euler((0.0, math.pi / 2, 0.0), 'XYZ'); st.data.materials.append(stk_m)
 
     # Panoramic Distant Golden-Sunset Battlefield Skyline + Curved Volumetric Smoke + Tiny WWI Kite Balloons (`REF f1285/f1296`!)
     v9env.make_v9_farmland_horizon_band("V9_BulFarmlandHorizon", y_start=48.0, y_end=250.0, x_half=240.0, z_base=0.45, z_rise=2.4, side=1, haze_col=haze)
     v9env.make_v9_connected_telegraph_line("V9_BulCC0Tele", pts_xyz=[(-18, 22, 0.05), (-4, 22.2, 0.08), (10, 22.0, 0.08), (24, 21.8, 0.05), (38, 21.5, 0.05)], height=4.0, darken_mult=0.52).parent = world_scroll
-    v9env.make_v9_european_horizon_village("V9_BulEuroVillage", loc=(12.0, 46.0, 0.45), rot_z_deg=-8.0, scale=0.68, include_church=True, haze_col=haze).parent = world_scroll
-    v7.load_v7_asset("modular_fort_01", "V9_BulCC0Ruins", loc=(24.0, 38.0, 0.0), rot_deg=(0, 0, -18), target_max_dim=9.0, darken_mult=0.58).parent = world_scroll
+    v9env.make_v9_european_horizon_village("V9_BulEuroVillage", loc=(10.0, 82.0, 0.65), rot_z_deg=-8.0, scale=0.40, include_church=True, haze_col=haze).parent = world_scroll
+    import v10_real3d_kit as v10
+    v10.spawn_v11_glb_instance("pf_ruined_gable", "V11_BulRuinsA", loc=(28.0, 76.0, 0.35), rot_deg=(0, 0, -18),
+                               target_height=3.4, parent=world_scroll, darken_mult=0.48, haze_col=haze, haze_fac=0.68)
+    v10.spawn_v11_glb_instance("pf_bell_tower", "V11_BulRuinsB", loc=(34.0, 80.0, 0.35), rot_deg=(0, 0, 12),
+                               target_height=4.4, parent=world_scroll, darken_mult=0.48, haze_col=haze, haze_fac=0.70)
     for sm_nm, sm_loc, sm_t in [
         ("V9_BulVolSmoke1", (4.0,  40.0, 5.2), 34.0),
         ("V9_BulVolSmoke2", (18.0, 44.0, 5.5), 38.0),
         ("V9_BulVolSmoke3", (32.0, 42.0, 5.0), 32.0),
     ]:
-        sm = v9env.make_v9_diagonal_smoke_plume(sm_nm, loc=sm_loc, length=11.0, radius=1.55, tilt_deg=sm_t, col_rgb=(0.24, 0.21, 0.22), density=1.7, f_start=F_START, f_end=F_END)
+        sm = v9env.make_v9_diagonal_smoke_plume(sm_nm, loc=sm_loc, length=11.0, radius=1.55, tilt_deg=sm_t, col_rgb=(0.56, 0.50, 0.56), density=0.58, f_start=F_START, f_end=F_END)
         sm.parent = world_scroll
     bln_m = v6.a.make_emis_mat("V9_BulSkyBalloon", (0.98, 0.96, 0.92), strength=1.05)
-    for bx, by, bz in [(2.0, 52.0, 11.5), (16.0, 58.0, 12.8)]:
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.65, location=(bx, by, bz))
-        bo = bpy.context.active_object; bo.parent = world_scroll; bo.scale = (1.35, 0.85, 0.88); bo.data.materials.append(bln_m)
+    for bi, (bx, by, bz) in enumerate([(2.0, 52.0, 11.5), (16.0, 58.0, 12.8)]):
+        v10.spawn_v11_glb_instance(
+            "pf_barrage_balloon", f"V11_BulBalloon_{bi}", loc=(bx, by, bz), rot_deg=(6, 4, -80),
+            keep_submeshes=["balloon"], target_dims=(1.35, 2.75, 1.35), parent=world_scroll,
+            center_z=True, override_mat=bln_m,
+        )
 
     # 4. TRUE 3D ORBITING BULLET-TIME CAMERA (`f1268` front-side -> `f1285` crisp profile -> `f1296..f1312` rear-3/4 chase + +15° banking Dutch roll!)
     smart_cam = sd.SmartRicksCamera("Cam_Act5E_V9", f_start=F_START, f_end=F_END)
@@ -903,7 +974,7 @@ def build_act5f_v9(w=540, h=960, samples=24, motion_blur=False):
     mud_mat = v9env.make_v9_wet_clay_puddle_mat("V9_BurstWetClay", puddle_z=-0.08, dry_col=(0.28, 0.14, 0.09),
                                                 wet_col=(0.12, 0.07, 0.06), water_col=(0.06, 0.07, 0.11),
                                                 haze_col=haze, haze_start=14.0, haze_end=56.0, haze_amt=0.36)
-    bag_mat = v6.make_pbr_linen_sandbag_mat("V9_BurstBags", tint=(0.74, 0.56, 0.34), haze_col=haze, haze_amt=0.12)
+    bag_mat = v6.make_pbr_linen_sandbag_mat("V9_BurstBags", tint=(0.48, 0.30, 0.16), haze_col=haze, haze_amt=0.08)
     dark_w = v6.make_hazed_matte("V9_BurstWood", (0.24, 0.15, 0.09), 0.88, haze, 10, 48, 0.34)
 
     terrain = v8.make_cratered_battlefield_terrain(
@@ -914,9 +985,14 @@ def build_act5f_v9(w=540, h=960, samples=24, motion_blur=False):
     )
     v9env.make_v9_dense_wire_field("V9_BurstWire", y_rows=[8.4, 10.6, 14.2], x_range=(-16.0, 16.0), base_z=0.02, haze_col=haze, seed=1918)
     v9env.make_v9_connected_telegraph_line("V9_BurstCC0Tele", pts_xyz=[(-14, 17.0, 0.2), (-4, 17.4, 0.25), (6, 17.2, 0.22), (16, 16.8, 0.2)], height=4.0, darken_mult=0.55)
-    v9env.make_v9_european_horizon_village("V9_BurstEuroVillage", loc=(7.5, 42.0, 0.72), rot_z_deg=-12.0, scale=0.68, include_church=True, haze_col=haze)
-    v9env.make_v9_farmland_horizon_band("V9_BurstFarmlandHorizon", y_start=38.0, y_end=240.0, x_half=220.0, z_base=0.65, z_rise=5.6, side=1, haze_col=haze)
-    v9env.make_v9_diagonal_smoke_plume("V9_BurstHorizonSmoke", loc=(12.5, 42.0, 5.8), length=11.0, radius=1.45, tilt_deg=-24.0, col_rgb=(0.12, 0.10, 0.10), density=2.4, f_start=F_START, f_end=F_END)
+    v9env.make_v9_european_horizon_village("V9_BurstEuroVillage", loc=(18.5, 72.0, 0.72), rot_z_deg=-12.0, scale=0.42, include_church=True, haze_col=haze)
+    v9env.make_v9_farmland_horizon_band("V9_BurstFarmlandHorizon", y_start=38.0, y_end=240.0, x_half=220.0, z_base=0.65, z_rise=2.4, side=1, haze_col=haze)
+    v9env.make_v9_diagonal_smoke_plume("V9_BurstHorizonSmoke", loc=(14.5, 52.0, 5.8), length=11.0, radius=1.45, tilt_deg=-24.0, col_rgb=(0.38, 0.32, 0.36), density=1.35, f_start=F_START, f_end=F_END)
+    import v10_real3d_kit as v10
+    v10.load_v10_isolated_asset("dead_tree_trunk_02", "V10_BurstDeadLog", loc=(-5.8, 11.5, 0.05), rot_deg=(0, 6, 26), target_max_dim=4.2, darken_mult=0.56)
+    v10.load_v10_isolated_asset("tree_stump_02",      "V10_BurstStump",   loc=( 4.4,  9.2, 0.02), rot_deg=(0, 0, -34), target_height=0.68, darken_mult=0.56)
+    v10.load_v10_isolated_asset("old_military_crate", "V10_BurstCrate",   loc=( 1.92, 1.35, 0.0), rot_deg=(0, 0, -22), keep_submeshes=["_a"], target_height=0.40, darken_mult=0.60)
+    v10.load_v10_isolated_asset("old_gas_mask",       "V10_BurstMask",    loc=( 1.55, 0.72, 0.0), rot_deg=(0, 0, 35),  target_height=0.28, darken_mult=0.62)
 
     # Hero Fake Tree + REAL JAGGED SHATTERED-BARK TEARDROP CAVITY exposing RECESSED DARK GUNMETAL STEEL CORE (`f1320..f1494`, exact `f1475` REF!)
     v6.make_v5_braided_tree("V9_BurstTree", bark_mat, loc=(-0.45, 3.6, -0.05), height=5.4, v_notch=False)

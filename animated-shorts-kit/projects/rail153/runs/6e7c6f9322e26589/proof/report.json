@@ -1,0 +1,196 @@
+{
+  "revision": "6e7c6f9322e26589",
+  "mode": "proof",
+  "ok": true,
+  "editorial": {
+    "timeline": "PASS",
+    "total_joins": 0,
+    "dissolves": 0,
+    "ratio_status": "INSUFFICIENT_SAMPLE",
+    "caption_timing": "planned beat timing; compare with recorded narration",
+    "total_frames": 96
+  },
+  "scenes": [
+    {
+      "label": "trail",
+      "gates": {
+        "G1_GROUND": [],
+        "G2_ANATOMY": [],
+        "G3_CLIP": [],
+        "G4_DENSITY": [],
+        "G5_CAMERA_CLEAR": [],
+        "G6_ANIM_IK": [],
+        "G7_CRISP_SHADOW": [],
+        "G8_FACE_TRANSITION": [],
+        "G9_RICKS_PROFILE": []
+      },
+      "status": {
+        "G1_GROUND": "NOT_APPLICABLE",
+        "G2_ANATOMY": "PASS",
+        "G3_CLIP": "PASS",
+        "G4_DENSITY": "PASS",
+        "G5_CAMERA_CLEAR": "PASS",
+        "G6_ANIM_IK": "PASS",
+        "G7_CRISP_SHADOW": "PASS",
+        "G8_FACE_TRANSITION": "PASS",
+        "G9_RICKS_PROFILE": "PASS"
+      },
+      "total": 9,
+      "passed": 8,
+      "ok": true,
+      "samples": [
+        {
+          "frame": 0,
+          "key": "linh",
+          "xy": [
+            0.524,
+            0.332
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 23,
+          "key": "linh",
+          "xy": [
+            0.496,
+            0.293
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 48,
+          "key": "linh",
+          "xy": [
+            0.53,
+            0.254
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 49,
+          "key": "locomotive",
+          "xy": [
+            0.312,
+            0.296
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 50,
+          "key": "locomotive",
+          "xy": [
+            0.29,
+            0.296
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 51,
+          "key": "locomotive",
+          "xy": [
+            0.268,
+            0.297
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 52,
+          "key": "locomotive",
+          "xy": [
+            0.245,
+            0.297
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 52,
+          "key": "linh",
+          "xy": [
+            0.535,
+            0.279
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 53,
+          "key": "locomotive",
+          "xy": [
+            0.223,
+            0.297
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 54,
+          "key": "locomotive",
+          "xy": [
+            0.2,
+            0.297
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 55,
+          "key": "locomotive",
+          "xy": [
+            0.177,
+            0.297
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 57,
+          "key": "linh",
+          "xy": [
+            0.514,
+            0.265
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 65,
+          "key": "linh",
+          "xy": [
+            0.545,
+            0.277
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 69,
+          "key": "linh",
+          "xy": [
+            0.545,
+            0.246
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 95,
+          "key": "linh",
+          "xy": [
+            0.517,
+            0.271
+          ],
+          "blocked": false,
+          "outside": false
+        }
+      ],
+      "camera_frames": 96
+    }
+  ]
+}

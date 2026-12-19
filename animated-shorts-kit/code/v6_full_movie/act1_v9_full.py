@@ -243,78 +243,48 @@ def _make_hollow_fake_tree_v9(name, bark_mat, steel_mat, iron_mat, loc, height=4
 
 
 def _make_ww1_olive_ammo_crate(name, loc, rot_deg=(0, 0, 0), w=0.52, d=0.42, h=0.54):
-    """Authentic WW1 Olive-Drab Wooden Ammo Crate matching 1080p `act1_trench_f0195.png`:
-    olive painted timber planks, dark vertical metal reinforcing straps, subtle bevel, and curved pale side rope handles!"""
+    """V11.2 100% Real-GLTF WW1 Olive-Drab Wooden Ammo Crate (`wooden_crate_01`) + Clean Stylized Matte-Toon Olive Shader!"""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = loc
     root.rotation_euler = Euler(tuple(math.radians(v) for v in rot_deg), 'XYZ')
-
-    olive_m = v6.make_hazed_matte(f"{name}_OliveWood", (0.155, 0.155, 0.092), rough=0.76, haze_amt=0.04)
-    strap_m = v6.a.make_metal_mat(f"{name}_DarkStrap", (0.045, 0.050, 0.045), 0.70, 0.42)
-    rope_m = v6.make_hazed_matte(f"{name}_RopeHandle", (0.62, 0.56, 0.38), rough=0.84, haze_amt=0.02)
-
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, h * 0.5))
-    body = bpy.context.active_object; body.parent = root; body.scale = (w, d, h)
-    bv = body.modifiers.new("Bevel", 'BEVEL'); bv.width = 0.012; bv.segments = 2
-    body.data.materials.append(olive_m)
-
-    # Top lid seam lip
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, h - 0.032))
-    lid = bpy.context.active_object; lid.parent = root; lid.scale = (w + 0.014, d + 0.014, 0.055)
-    bv2 = lid.modifiers.new("Bevel", 'BEVEL'); bv2.width = 0.008; bv2.segments = 2
-    lid.data.materials.append(olive_m)
-
-    # Twin dark vertical metal reinforcing bands wrapping front/back/top
-    for sx in (-w * 0.28, w * 0.28):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx, 0.0, h * 0.5))
-        st = bpy.context.active_object; st.parent = root; st.scale = (0.036, d + 0.018, h + 0.006)
-        st.data.materials.append(strap_m)
-
-    # Curved pale rope carry handle on front & right face (exact `act1_trench_f0195.png` detail!)
-    cd = bpy.data.curves.new(f"{name}_HandleC", 'CURVE'); cd.dimensions = '3D'; cd.bevel_depth = 0.010; cd.resolution_u = 8
-    sp = cd.splines.new('NURBS'); sp.points.add(2)
-    for i, pt in enumerate([(-0.08, -d * 0.51, h * 0.56), (0.0, -d * 0.53, h * 0.44), (0.08, -d * 0.51, h * 0.56)]):
-        sp.points[i].co = (*pt, 1.0)
-    sp.use_endpoint_u = True; sp.order_u = 3
-    ho = bpy.data.objects.new(f"{name}_RopeF", cd); bpy.context.collection.objects.link(ho)
-    ho.parent = root; ho.data.materials.append(rope_m)
+    olive_m = v6.make_pbr_planks_mat(f"{name}_ToonOlive", tint=(0.24, 0.24, 0.14))
+    cr = v10.spawn_v11_glb_instance(
+        "wooden_crate_01", f"{name}_GLTF", loc=(0.0, 0.0, 0.0), rot_deg=(0, 0, 0),
+        target_dims=(w, d, h), parent=root, override_mat=olive_m,
+    )
+    if cr:
+        v6.add_solidify_ink(cr, thickness=0.005)
     return root
 
 
 def _make_smooth_concrete_trench_wall(name, loc, length=18.0, height=2.12, concrete_mat=None):
-    """Smooth light-grey concrete trench wall with subtle horizontal formwork grooves & tie-rod dots
-    matching 1080p `act1_trench_f0195.png` (ZERO harsh black vertical picket-fence stripes!)."""
+    """V11 100% Real-GLTF/GLB Concrete Trench Retaining Wall (`concrete_road_barrier` + `pf_trench_plate` coping — ZERO giant flat slab cubes!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
     root.location = loc
 
-    seam_m = v6.make_hazed_matte(f"{name}_Seam", (0.34, 0.36, 0.40), rough=0.86, haze_amt=0.05)
-    dot_m = v6.make_hazed_matte(f"{name}_Dot", (0.20, 0.22, 0.26), rough=0.78, haze_amt=0.04)
-
-    # Main smooth concrete retaining slab + dark timber/iron parapet coping beam along top edge!
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, height * 0.5))
-    slab = bpy.context.active_object; slab.parent = root; slab.scale = (length, 0.22, height)
-    slab.data.materials.append(concrete_mat)
-
     coping_m = v6.make_hazed_matte(f"{name}_Coping", (0.14, 0.12, 0.12), rough=0.78, haze_amt=0.03)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -0.02, height + 0.02))
-    cop = bpy.context.active_object; cop.parent = root; cop.scale = (length, 0.28, 0.065)
-    cop.data.materials.append(coping_m)
-
-    # Subtle horizontal formwork molding lines (every 0.28m) + subtle panel joints (every 2.4m) + tie-rod dots
-    for rz in (0.35, 0.65, 0.95, 1.25, 1.55, 1.85):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -0.114, rz))
-        gr = bpy.context.active_object; gr.parent = root; gr.scale = (length, 0.008, 0.012)
-        gr.data.materials.append(seam_m)
-    for px in range(-8, 10, 2):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(float(px), -0.115, height * 0.5))
-        jt = bpy.context.active_object; jt.parent = root; jt.scale = (0.016, 0.010, height)
-        jt.data.materials.append(seam_m)
-        for dz in (0.55, 1.15, 1.72):
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.022,
-                                                 location=(px + 0.95, -0.112, dz))
-            dt = bpy.context.active_object; dt.parent = root; dt.data.materials.append(dot_m)
+    # Tile sculpted real Poly Haven `concrete_road_barrier` blocks cleanly edge-to-edge along `length`!
+    n_blk = max(4, int(round(length / 2.2)))
+    bw = length / float(n_blk)
+    for bi in range(n_blk):
+        bx = -length * 0.5 + (bi + 0.5) * bw
+        v10.spawn_v11_glb_instance(
+            "concrete_road_barrier", f"{name}_Block_{bi}", loc=(bx, 0.0, 0.0), rot_deg=(0, 0, 0),
+            target_dims=(bw + 0.04, 0.44, height), parent=root, override_mat=concrete_mat,
+        )
+    # Real `pf_trench_plate` parapet coping beam crowning top edge
+    for ci in range(max(4, int(round(length / 2.8)))):
+        cw = length / float(max(4, int(round(length / 2.8))))
+        cx = -length * 0.5 + (ci + 0.5) * cw
+        v10.spawn_v11_glb_instance(
+            "pf_trench_plate", f"{name}_Coping_{ci}", loc=(cx, -0.02, height + 0.02),
+            rot_deg=(0, 0, 0), target_dims=(cw + 0.04, 0.30, 0.075),
+            parent=root, center_z=True, override_mat=coping_m,
+        )
     return root
 
 
@@ -378,38 +348,27 @@ def _make_hero_axe_v9(name, steel_mat=None, axe_wood_mat=None):
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
 
-    # 1. REAL CC0 HICKORY WOOD MATERIAL (from Poly Haven wooden_axe textures, warmed to golden-tan hickory!)
-    axe_tex_dir = os.path.join(MOVIE_DIR, "assets_3d", "wooden_axe", "textures")
-    wood_m = bpy.data.materials.new(f"{name}_HickoryPBR")
+    # 1. CLEAN STYLIZED GOLDEN-HICKORY WOOD HANDLE (pure procedural painterly grain — ZERO photo-PBR scan!)
+    wood_m = bpy.data.materials.new(f"{name}_HickoryStylized")
     wood_m.use_nodes = True; nt = wood_m.node_tree; nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial"); bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (1.6, 4.5, 1.0)
-    nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
-    diff_p = os.path.join(axe_tex_dir, "wooden_axe_diff_1k.jpg")
-    nor_p = os.path.join(axe_tex_dir, "wooden_axe_nor_gl_1k.jpg")
-    if os.path.exists(diff_p):
-        td = nt.nodes.new("ShaderNodeTexImage"); td.image = bpy.data.images.load(diff_p, check_existing=True)
-        nt.links.new(mp.outputs["Vector"], td.inputs["Vector"])
-        # Blend subtle golden-honey hickory warmth so handle pops crisply like Ricks Clips!
-        mix_w = nt.nodes.new("ShaderNodeMix"); mix_w.data_type = 'RGBA'; mix_w.blend_type = 'MIX'
-        mix_w.inputs["Factor"].default_value = 0.58
-        nt.links.new(td.outputs["Color"], mix_w.inputs["A"])
-        mix_w.inputs["B"].default_value = (0.86, 0.58, 0.22, 1.0)
-        nt.links.new(mix_w.outputs["Result"], bsdf.inputs["Base Color"])
-    else:
-        bsdf.inputs["Base Color"].default_value = (0.82, 0.56, 0.24, 1.0)
-    if os.path.exists(nor_p):
-        tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = bpy.data.images.load(nor_p, check_existing=True)
-        try: tn.image.colorspace_settings.name = 'Non-Color'
-        except Exception: pass
-        nt.links.new(mp.outputs["Vector"], tn.inputs["Vector"])
-        nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 0.28
-        nt.links.new(tn.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
-    bsdf.inputs["Roughness"].default_value = 0.44
-    if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.18
-        bsdf.inputs["Coat Roughness"].default_value = 0.30
+    mp.inputs["Scale"].default_value = (12.0, 12.0, 1.4)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    n_grain = nt.nodes.new("ShaderNodeTexNoise")
+    n_grain.inputs["Scale"].default_value = 2.6; n_grain.inputs["Detail"].default_value = 3.0; n_grain.inputs["Distortion"].default_value = 0.55
+    nt.links.new(mp.outputs["Vector"], n_grain.inputs["Vector"])
+    mix_w = nt.nodes.new("ShaderNodeMix"); mix_w.data_type = 'RGBA'
+    mix_w.inputs["A"].default_value = (0.64, 0.38, 0.14, 1.0)
+    mix_w.inputs["B"].default_value = (0.88, 0.60, 0.24, 1.0)
+    nt.links.new(n_grain.outputs["Fac"], mix_w.inputs["Factor"])
+    nt.links.new(mix_w.outputs["Result"], bsdf.inputs["Base Color"])
+    bmp_w = nt.nodes.new("ShaderNodeBump"); bmp_w.inputs["Strength"].default_value = 0.06; bmp_w.inputs["Distance"].default_value = 0.004
+    nt.links.new(n_grain.outputs["Fac"], bmp_w.inputs["Height"])
+    nt.links.new(bmp_w.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Roughness"].default_value = 0.52
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.24
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
     # 2. FORGED DARK BLUED-STEEL CHEEKS + GLEAMING HONED SILVER BEVEL EDGE!
@@ -611,9 +570,10 @@ def build_act1_part1(w=720, h=1280, samples=28, motion_blur=True):
     haze_day = (0.74, 0.79, 0.90)
     bark_mat = v9env.make_v9_crisp_bark_mat("V9_Act1Bark", ridge_col=(0.88, 0.75, 0.50),
                                             crevice_col=(0.032, 0.025, 0.030), haze_col=haze_day)
-    mud_mat = v9env.make_v9_wet_clay_puddle_mat("V9_Act1UnifiedClayMud", puddle_z=-0.125,
-                                                dry_col=(0.24, 0.102, 0.068), wet_col=(0.072, 0.042, 0.046),
-                                                water_col=(0.038, 0.054, 0.088), haze_col=haze_day, haze_amt=0.38)
+    mud_mat = v9env.make_v9_wet_clay_puddle_mat("V9_Act1UnifiedClayMud", puddle_z=-0.145,
+                                                dry_col=(0.185, 0.095, 0.058), wet_col=(0.048, 0.030, 0.032),
+                                                water_col=(0.040, 0.056, 0.088), haze_col=haze_day, haze_amt=0.38,
+                                                water_rough=0.14, coat_weight=0.42, coat_rough=0.14)
     dark_wood = v6.make_hazed_matte("V9_Act1DarkWood", (0.20, 0.13, 0.08), 0.88, haze_day, 12, 55, 0.42)
     bag_mat = v6.make_pbr_linen_sandbag_mat("V9_Act1Bags", tint=(0.76, 0.66, 0.48), haze_col=haze_day, haze_amt=0.38)
     steel_mat = v6.a.make_metal_mat("V9_Act1Steel", (0.24, 0.28, 0.34), 0.82, 0.26)
@@ -636,8 +596,12 @@ def build_act1_part1(w=720, h=1280, samples=28, motion_blur=True):
         ],
         ridge_y=26.0, ridge_amp=0.20, seed=1916
     )
-    # Sculpted curved wheel-rut tracks & gentle mud-wave ridges in wide foreground (`act1_blimp_f0062.png`!)
+    # Sculpted curved wheel-rut tracks + organic irregular mud-sheet breakup so puddles are jagged WWI pools (ZERO round bowls!)
     for v in terrain.data.vertices:
+        if not (-2.6 <= v.co.x <= 2.8 and -1.6 <= v.co.y <= 2.8):
+            vx, vy = v.co.x, v.co.y
+            v.co.z += (0.068 * math.sin(vx * 0.72 + vy * 0.48) * math.cos(vx * 0.42 - vy * 0.86)
+                       + 0.042 * math.sin(vx * 1.45 - vy * 1.15))
         if -12.0 < v.co.y < -3.0:
             rut_d = abs((v.co.x + 2.4) - 0.18 * (v.co.y + 7.5) ** 2)
             if rut_d < 0.38:
@@ -657,16 +621,15 @@ def build_act1_part1(w=720, h=1280, samples=28, motion_blur=True):
     v6.key_vis_tree(fg_gobo, 36, True)
     v6.key_vis_tree(fg_gobo, 90, False)
 
-    # 2. DELICATE LOW HAZY FARMLAND HORIZON + DISTANT EUROPEAN FARMHOUSES + SOFT MISTY WAR SMOKE (`REF f0004..f0155`!)
-    bg_list.append(v9env.make_v9_farmland_horizon_band("V9_Act1FarmlandHorizon", y_start=44.0, y_end=250.0, x_half=240.0, z_base=0.20, z_rise=1.25, side=1, haze_col=haze_day, albedo_mult=0.72))
+    # 2. DELICATE LOW HAZY FARMLAND HORIZON + WAR-TORN SKYLINE SILHOUETTE + DISTANT FARMHOUSES + SOFT MISTY WAR SMOKE (`REF f0004..f0155`!)
+    bg_list.append(v9env.make_v9_farmland_horizon_band("V9_Act1FarmlandHorizon", y_start=44.0, y_end=250.0, x_half=240.0, z_base=0.18, z_rise=1.45, side=1, haze_col=haze_day, albedo_mult=0.66))
+    bg_list.append(v9env.make_v9_distant_war_skyline("V9_Act1WarSkyline", y_dist=54.0, z_base=0.12, haze_col=haze_day, seed=1916, x_range=(-28.0, 28.0)))
     bg_list.append(v9env.make_v9_european_horizon_village("V9_Act1EuroVillageL", loc=(-19.0, 76.0, 0.35), rot_z_deg=12.0, scale=0.38, include_church=True, haze_col=haze_day))
     bg_list.append(v9env.make_v9_european_horizon_village("V9_Act1EuroVillageR", loc=(18.5,  78.0, 0.38), rot_z_deg=-14.0, scale=0.36, include_church=True, haze_col=haze_day))
-    bg_list.append(v9env.make_v9_diagonal_smoke_plume("V9_DiagSmokeL", (-11.5, 64.0, 4.4), length=10.5, radius=1.85,
-                                                      tilt_deg=36.0, col_rgb=(0.64, 0.64, 0.74), density=0.68, f_start=0, f_end=175))
-    bg_list.append(v9env.make_v9_diagonal_smoke_plume("V9_DiagSmokeC", (3.5, 68.0, 4.2), length=9.6, radius=1.75,
-                                                      tilt_deg=32.0, col_rgb=(0.68, 0.67, 0.76), density=0.62, f_start=0, f_end=175))
-    bg_list.append(v9env.make_v9_diagonal_smoke_plume("V9_DiagSmokeR", (13.8, 66.0, 4.6), length=11.0, radius=1.90,
-                                                      tilt_deg=38.0, col_rgb=(0.66, 0.65, 0.75), density=0.66, f_start=0, f_end=175))
+    bg_list.append(v9env.make_v9_diagonal_smoke_plume("V9_DiagSmokeL", (-12.5, 64.0, 4.0), length=9.5, radius=1.75,
+                                                      tilt_deg=38.0, col_rgb=(0.68, 0.68, 0.78), density=0.48, f_start=0, f_end=175))
+    bg_list.append(v9env.make_v9_diagonal_smoke_plume("V9_DiagSmokeR", (13.8, 68.0, 4.8), length=11.5, radius=2.10,
+                                                      tilt_deg=29.0, col_rgb=(0.72, 0.72, 0.82), density=0.40, f_start=0, f_end=175))
 
     # Dense multi-row wooden barbed-wire pickets + X-barricades across No Man's Land!
     bg_list.append(v9env.make_v9_dense_wire_field("V9_Act1WireField", y_rows=[6.0, 9.2, 13.0],
@@ -689,19 +652,24 @@ def build_act1_part1(w=720, h=1280, samples=28, motion_blur=True):
         pts_xyz=[(-20.0, 19.5, 0.05), (-10.0, 20.0, 0.08), (0.0, 20.2, 0.10), (10.0, 19.8, 0.08), (20.0, 19.4, 0.05)],
         height=4.4, darken_mult=0.55
     ))
-    # Real CC0 Poly Haven Battlefield Props (crates, ammo boxes, shattered dead trees, bark debris, boulders, rusted spade!)
-    for aid, nm, loc_p, rot_p, th_p, dk_p in [
-        ("wooden_military_crate", "V9_Act1Crate1",   (2.15, 5.6, 0.0),  (0, 0, 22),  0.52, 0.68),
-        ("ammo_box",              "V9_Act1Ammo1",    (2.95, 5.2, 0.0),  (0, 0, -14), 0.38, 0.72),
-        ("wooden_military_crate", "V9_Act1CrateL",   (-2.85, 6.0, 0.0), (0, 0, -28), 0.50, 0.68),
-        ("bark_debris_01",        "V9_Act1BarkDeb",  (-2.6, 2.2, 0.0),  (0, 0, 18),  0.24, 0.68),
-        ("boulder_01",            "V9_Act1Rock1",    (4.8,  4.5, -0.05),(0, 0, 42),  0.34, 0.60),
-        ("dead_tree_trunk",       "V9_Act1DeadTrL",  (-11.5, 22.0, 0.1),(0, 86, 24), 4.0,  0.58),
-        ("dead_tree_trunk",       "V9_Act1DeadTrR",  (12.8,  24.0, 0.1),(0, 86, -18),4.2,  0.58),
+    # V10 Real CC0 Poly Haven Battlefield Props (`old_military_crate`, `dead_tree_trunk_02`, `dead_quiver_trunk`, `tree_stump_01`, `namaqualand_boulder_02`!)
+    import v10_real3d_kit as v10
+    for aid, nm, loc_p, rot_p, th_p, dk_p, keep_s in [
+        ("old_military_crate",     "V10_Act1Crate1",   (2.15,  5.6,  0.0),  (0, 0,  22), 0.44, 0.66, ["_a"]),
+        ("ammo_box",               "V9_Act1Ammo1",     (2.95,  5.2,  0.0),  (0, 0, -14), 0.38, 0.72, None),
+        ("metal_jerrycan_green",   "V10_Act1JerryL",   (-2.85, 6.0,  0.0),  (0, 0, -28), 0.46, 0.64, None),
+        ("bark_debris_01",         "V9_Act1BarkDeb",   (-2.6,  2.2,  0.0),  (0, 0,  18), 0.24, 0.68, None),
+        ("namaqualand_boulder_02", "V10_Act1Rock1",    (4.8,   4.5, -0.06), (0, 0,  42), 0.56, 0.58, None),
+        ("tree_stump_01",          "V10_Act1BgStump",  (-5.2, 10.2,  0.0),  (0, 0,  34), 0.68, 0.60, None),
     ]:
-        o = v7.load_v7_asset(aid, nm, loc=loc_p, rot_deg=rot_p, target_max_dim=th_p if aid == "dead_tree_trunk" else None,
-                             target_height=None if aid == "dead_tree_trunk" else th_p, darken_mult=dk_p)
+        o = v10.load_v10_isolated_asset(aid, nm, loc=loc_p, rot_deg=rot_p, keep_submeshes=keep_s, target_height=th_p, darken_mult=dk_p)
         if o: mg_list.append(o)
+    for aid, nm, loc_p, rot_p, md_p in [
+        ("dead_tree_trunk_02", "V10_Act1DeadTrL", (-11.5, 22.0, 0.1), (0,  8,  24), 4.6),
+        ("dead_quiver_trunk",  "V10_Act1DeadTrR", ( 12.8, 24.0, 0.1), (0, -6, -18), 4.0),
+    ]:
+        o = v10.load_v10_isolated_asset(aid, nm, loc=loc_p, rot_deg=rot_p, target_max_dim=md_p, darken_mult=0.56)
+        if o: bg_list.append(o)
 
     # 3. TREE TRANSFORMATION PIPELINE (Gnarled Crown Intact -> Deep 72% V-Notch -> Clean Waist Launch + Flat Stump -> Fake Tree!)
     tree_loc = (-0.82, 0.85, -0.05)
@@ -821,23 +789,28 @@ def build_act1_part1(w=720, h=1280, samples=28, motion_blur=True):
             v6.key_scale(dyn_cable, fi, (1.0, 1.0, c_len))
 
     # 4. IMPACT VFX: GOLDEN SPARK BURSTS + BILLOWING TOUCHDOWN DUST + 50 BALLISTIC TUMBLING WOOD CHIPS!
-    # 4A. Impact dust/spark blooms at Chop #1 (f0008..f0011) & Chop #2 (f0025..f0032)
-    spark_m = v6.a.make_emis_mat("V9_ChopSpark", (1.0, 0.84, 0.42), strength=5.5)
-    dust_m = v6.make_hazed_matte("V9_DustWarm", (0.88, 0.72, 0.48), 0.96, haze_day, 14, 60, 0.18)
-    for tag, f_hit, f_end_b in [("Chop1Flash", 8, 12), ("Chop2Flash", 25, 33)]:
+    # 4A. Crisp 2-frame translucent golden impact spark slivers at Chop #1 (f0008..f0009) & Chop #2 (f0025..f0026) — ZERO giant opaque blobs on f0030!
+    spark_m = bpy.data.materials.new("V9_ChopSparkSoft")
+    spark_m.use_nodes = True; nts = spark_m.node_tree; nts.nodes.clear()
+    os_s = nts.nodes.new("ShaderNodeOutputMaterial")
+    ems_s = nts.nodes.new("ShaderNodeEmission"); ems_s.inputs["Color"].default_value = (1.0, 0.78, 0.30, 1.0); ems_s.inputs["Strength"].default_value = 4.2
+    trs_s = nts.nodes.new("ShaderNodeBsdfTransparent")
+    mxs_s = nts.nodes.new("ShaderNodeMixShader"); mxs_s.inputs["Fac"].default_value = 0.55
+    nts.links.new(trs_s.outputs["BSDF"], mxs_s.inputs[1]); nts.links.new(ems_s.outputs["Emission"], mxs_s.inputs[2])
+    nts.links.new(mxs_s.outputs["Shader"], os_s.inputs["Surface"])
+    for tag, f_hit in [("Chop1Flash", 8), ("Chop2Flash", 25)]:
         fl_root = bpy.data.objects.new(f"V9_{tag}", None); bpy.context.collection.objects.link(fl_root)
-        fl_root.location = (tree_loc[0] + 0.42, tree_loc[1] - 0.14, 0.94)
-        for pi in range(5):
-            ang = pi / 5.0 * math.tau
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.14 + 0.04 * (pi % 2),
-                                                 location=(0.14 * math.cos(ang), -0.05, 0.12 * math.sin(ang)))
+        fl_root.location = (tree_loc[0] + 0.42, tree_loc[1] - 0.14, 0.96)
+        for pi in range(4):
+            ang = pi / 4.0 * math.tau + 0.35
+            bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.042, radius2=0.004, depth=0.34,
+                                            location=(0.14 * math.cos(ang), -0.04, 0.12 * math.sin(ang)))
             po = bpy.context.active_object; po.parent = fl_root; po.visible_shadow = False
-            for p in po.data.polygons: p.use_smooth = True
-            po.data.materials.append(spark_m if pi < 2 else dust_m)
-        v6.key_vis_tree(fl_root, 0, False); v6.key_vis_tree(fl_root, f_hit, True); v6.key_vis_tree(fl_root, f_end_b + 1, False)
-        v6.key_scale(fl_root, f_hit, (0.45, 0.45, 0.45))
-        v6.key_scale(fl_root, f_hit + 2, (1.55, 1.25, 1.55))
-        v6.key_scale(fl_root, f_end_b, (2.25, 1.65, 0.25))
+            po.rotation_euler = Euler((0.0, math.pi / 2 - ang, 0.0), 'XYZ')
+            po.data.materials.append(spark_m)
+        v6.key_vis_tree(fl_root, 0, False); v6.key_vis_tree(fl_root, f_hit, True); v6.key_vis_tree(fl_root, f_hit + 2, False)
+        v6.key_scale(fl_root, f_hit, (0.85, 0.85, 0.85))
+        v6.key_scale(fl_root, f_hit + 1, (1.15, 1.05, 1.15))
 
     # 4B. TRUE LOCALIZED 3D VOLUMETRIC TOUCHDOWN DUST CLOUD RING (f0070..f0088 — vivid warm golden landing dust `REF f0072`!)
     td_vol_m = bpy.data.materials.new("V9_TouchdownDustVol")
@@ -1239,7 +1212,31 @@ def build_act1_part2_trench(w=720, h=1280, samples=28, motion_blur=True):
     bag_fg = v9env.make_v9_coarse_burlap_mat("V9_S2CoarseFgBurlap", tint=(0.64, 0.63, 0.68))
     dark_wood = v6.make_hazed_matte("V9_S2DarkWood", (0.22, 0.12, 0.08), 0.86, haze, 10, 50, 0.24)
     box_wood = v6.make_pbr_planks_mat("V9_S2BoxWood", tint=(0.64, 0.46, 0.25))
-    concrete_m = v6.make_hazed_matte("V9_S2ConcreteWall", (0.38, 0.39, 0.43), 0.84, haze, 14, 60, 0.08)
+    # V9.12 Weathered Stylized Concrete Trench Wall (moisture grime at floor base + painterly blotches + AO shadow under parapet!)
+    concrete_m = bpy.data.materials.new("V9_S2ConcreteWall")
+    concrete_m.use_nodes = True; cnt = concrete_m.node_tree; cnt.nodes.clear()
+    cout = cnt.nodes.new("ShaderNodeOutputMaterial"); cbsdf = cnt.nodes.new("ShaderNodeBsdfPrincipled")
+    cg = cnt.nodes.new("ShaderNodeNewGeometry"); csep = cnt.nodes.new("ShaderNodeSeparateXYZ")
+    cnt.links.new(cg.outputs["Position"], csep.inputs["Vector"])
+    cn = cnt.nodes.new("ShaderNodeTexNoise"); cn.inputs["Scale"].default_value = 1.8; cn.inputs["Detail"].default_value = 3.5; cn.inputs["Roughness"].default_value = 0.48
+    cnt.links.new(cg.outputs["Position"], cn.inputs["Vector"])
+    cz_mr = cnt.nodes.new("ShaderNodeMapRange"); cz_mr.interpolation_type = 'SMOOTHSTEP'
+    cz_mr.inputs["From Min"].default_value = 0.05; cz_mr.inputs["From Max"].default_value = 1.25; cz_mr.clamp = True
+    cnt.links.new(csep.outputs["Z"], cz_mr.inputs["Value"])
+    c_grime = cnt.nodes.new("ShaderNodeMix"); c_grime.data_type = 'RGBA'
+    c_grime.inputs["A"].default_value = (0.18, 0.19, 0.22, 1.0)
+    c_grime.inputs["B"].default_value = (0.35, 0.37, 0.41, 1.0)
+    cnt.links.new(cz_mr.outputs["Result"], c_grime.inputs["Factor"])
+    c_var = cnt.nodes.new("ShaderNodeMix"); c_var.data_type = 'RGBA'; c_var.blend_type = 'MULTIPLY'; c_var.inputs["Factor"].default_value = 0.28
+    cnt.links.new(c_grime.outputs["Result"], c_var.inputs["A"]); cnt.links.new(cn.outputs["Color"], c_var.inputs["B"])
+    cao = cnt.nodes.new("ShaderNodeAmbientOcclusion"); cao.samples = 2; cao.inputs["Distance"].default_value = 0.48
+    c_ao = cnt.nodes.new("ShaderNodeMix"); c_ao.data_type = 'RGBA'; c_ao.blend_type = 'MULTIPLY'; c_ao.inputs["Factor"].default_value = 0.62
+    cnt.links.new(c_var.outputs["Result"], c_ao.inputs["A"]); cnt.links.new(cao.outputs["Color"], c_ao.inputs["B"])
+    cnt.links.new(c_ao.outputs["Result"], cbsdf.inputs["Base Color"])
+    cbsdf.inputs["Roughness"].default_value = 0.86
+    cbmp = cnt.nodes.new("ShaderNodeBump"); cbmp.inputs["Strength"].default_value = 0.06; cbmp.inputs["Distance"].default_value = 0.012
+    cnt.links.new(cn.outputs["Fac"], cbmp.inputs["Height"]); cnt.links.new(cbmp.outputs["Normal"], cbsdf.inputs["Normal"])
+    cnt.links.new(cbsdf.outputs["BSDF"], cout.inputs["Surface"])
     black_in = v6.a.make_matte_mat("V9_S2LoopholeDark", (0.03, 0.025, 0.03), (0.01, 0.01, 0.01), rough=0.95)
 
     fg_list, mg_list, bg_list = [], [], []
@@ -1249,10 +1246,10 @@ def build_act1_part2_trench(w=720, h=1280, samples=28, motion_blur=True):
     tfloor = bpy.context.active_object; tfloor.name = "V9_S2TrenchFloor"; tfloor.scale = (26.0, 8.0, 1.0)
     tfloor.data.materials.append(v6.make_hazed_matte("V9_S2FloorCool", (0.34, 0.36, 0.42), 0.88, haze, 14, 60, 0.08))
 
-    # Solid rear earthen/concrete trench bank behind foreground sandbags so ZERO sky ever leaks underneath!
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(2.2, -2.55, 0.42))
-    rear_bank = bpy.context.active_object; rear_bank.name = "V9_S2RearBank"; rear_bank.scale = (26.0, 2.2, 0.90)
-    rear_bank.data.materials.append(concrete_m)
+    # Solid rear earthen/concrete trench bank behind foreground sandbags (`concrete_road_barrier` real GLTF!)
+    import v10_real3d_kit as v10
+    v10.spawn_v11_glb_instance("concrete_road_barrier", "V9_S2RearBank", loc=(2.2, -2.55, 0.0),
+                               rot_deg=(0, 0, 0), target_dims=(26.0, 2.2, 0.92), override_mat=concrete_m)
 
     # Prominent foreground off-white burlap sandbags framing bottom edge cleanly (`REF f0185..f0275`!)
     fg_bags = v6.make_highpoly_sandbag_wall("V9_S2FgLipBags", loc=(1.6, -1.45, 1.18),
@@ -1260,7 +1257,7 @@ def build_act1_part2_trench(w=720, h=1280, samples=28, motion_blur=True):
                                             step_x=0.64, step_z=0.22, jitter_seed=1918, subsurf_lvl=2)
     fg_list.append(fg_bags)
 
-    # 2. SMOOTH LIGHT-GREY CONCRETE TRENCH WALL (Lowered to `1.84m` so wall stays cleanly in bottom ~34% matching `REF f0248/f0275`!)
+    # 2. REAL-GLTF CONCRETE TRENCH WALL (Lowered to `1.84m` so wall stays cleanly in bottom ~34% matching `REF f0248/f0275`!)
     trench_wall = _make_smooth_concrete_trench_wall("V9_S2ConcreteWall", loc=(2.4, 0.92, 0.0),
                                                     length=22.0, height=1.84, concrete_mat=concrete_m)
     mg_list.append(trench_wall)
@@ -1271,18 +1268,20 @@ def build_act1_part2_trench(w=720, h=1280, samples=28, motion_blur=True):
                                             step_x=0.56, step_z=0.185, jitter_seed=1917, subsurf_lvl=2)
     mg_list.append(parapet)
 
-    # TWO Rectangular Wooden Sniper Loophole Boxes (one left @ x=-1.95, one hero right @ x=3.25 topped w/ 2 sandbags!)
+    # TWO Real-GLB Sniper Loophole Boxes (`pf_trench_plate` timber-framed openings + sandbag caps — ZERO flat cubes!)
     for ltag, lx in [("LoopholeL", -1.95), ("LoopholeR", 3.25)]:
         lroot = bpy.data.objects.new(f"V9_S2{ltag}", None); bpy.context.collection.objects.link(lroot)
         lroot.location = (lx, 0.94, 2.12)
-        for sx, sz, dx, dz in [(0.74, 0.08, 0.0, 0.24), (0.74, 0.08, 0.0, -0.24),
-                               (0.09, 0.56, -0.34, 0.0), (0.09, 0.56, 0.34, 0.0)]:
-            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(dx, 0.0, dz))
-            fr = bpy.context.active_object; fr.parent = lroot; fr.scale = (sx, 0.58, sz)
-            fr.data.materials.append(box_wood); v6.add_solidify_ink(fr, 0.008)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.14, 0.0))
-        sl = bpy.context.active_object; sl.parent = lroot; sl.scale = (0.62, 0.32, 0.40)
-        sl.data.materials.append(black_in)
+        for sx, sz, dx, dz in [(0.74, 0.09, 0.0, 0.24), (0.74, 0.09, 0.0, -0.24),
+                               (0.10, 0.56, -0.34, 0.0), (0.10, 0.56, 0.34, 0.0)]:
+            v10.spawn_v11_glb_instance("pf_oak_plank_tile", f"V9_S2{ltag}_Fr_{dx:+.2f}_{dz:+.2f}",
+                                       loc=(dx, 0.0, dz), rot_deg=(0, 0, 0),
+                                       target_dims=(sx, 0.58, sz), parent=lroot,
+                                       center_z=True, override_mat=box_wood)
+        v10.spawn_v11_glb_instance("pf_trench_plate", f"V9_S2{ltag}_Slit",
+                                   loc=(0.0, 0.14, 0.0), rot_deg=(90, 0, 0),
+                                   target_dims=(0.62, 0.40, 0.32), parent=lroot,
+                                   center_z=True, override_mat=black_in)
         v6.make_highpoly_sandbag_wall(f"V9_S2{ltag}CapBags", loc=(lx, 0.94, 2.40),
                                       cols_range=range(-1, 1), rows_count=1, bag_mat=bag_cream,
                                       step_x=0.46, step_z=0.18, jitter_seed=1916, subsurf_lvl=2)
@@ -1298,23 +1297,33 @@ def build_act1_part2_trench(w=720, h=1280, samples=28, motion_blur=True):
                     if any(k in sub.name.lower() for k in ("ribbon", "section_02", "section_03")):
                         bpy.data.objects.remove(sub, do_unlink=True)
             mg_list.append(lad)
-    for aid, nm, lp, rz, th in [
-        ("rusted_spade_01",   "V9_S2Spade",  (1.65, 0.45, 0.0), 18, 0.96),
-        ("wooden_barrels_01", "V9_S2Barrel", (2.45, 0.35, 0.0), -12, 0.78),
-        ("can_rusted",        "V9_S2TinCan", (-0.15, -0.35, 0.0), 35, 0.14),
+    for aid, nm, lp, rz, th, keep_s in [
+        ("rusted_spade_01",      "V9_S2Spade",    ( 1.65,  0.45, 0.0),   18, 0.96, None),
+        ("wooden_barrels_01",    "V9_S2Barrel",   ( 2.45,  0.35, 0.0),  -12, 0.78, None),
+        ("old_military_crate",   "V10_S2Crate",   (-2.25,  0.15, 0.0),   14, 0.42, ["_a"]),
+        ("metal_jerrycan_green", "V10_S2Jerry",   ( 1.15,  0.48, 0.0),  -26, 0.46, None),
+        ("old_gas_mask",         "V10_S2GasMask", ( 2.02,  0.42, 0.0),   32, 0.30, None),
+        ("pot_enamel_01",        "V10_S2EnamPot", ( 1.45,  0.22, 0.0),   15, 0.18, None),
+        ("stick_grenade",        "V10_S2Grenade", (-0.15, -0.35, 0.02),  40, 0.28, None),
     ]:
-        pr = v7.load_v7_asset(aid, nm, loc=lp, rot_deg=(0, 0, rz), target_height=th, darken_mult=0.65)
-        if pr: fg_list.append(pr)
+        pr = v10.load_v10_isolated_asset(aid, nm, loc=lp, rot_deg=(0, 0, rz), keep_submeshes=keep_s, target_height=th, darken_mult=0.65)
+        if pr:
+            if aid == "stick_grenade":
+                pr.rotation_euler = Euler((math.radians(84), 0.0, math.radians(rz)), 'XYZ')
+            fg_list.append(pr)
+    for aid, nm, lp, rp, md in [
+        ("concrete_road_barrier_02", "V10_S2ConcBarrier", (-4.8, 12.2, 1.74), (0, 0,  18), 1.75),
+        ("dead_tree_trunk_02",       "V10_S2DeadLog",     ( 9.5, 19.0, 1.78), (0, 6, -28), 4.2),
+    ]:
+        bo = v10.load_v10_isolated_asset(aid, nm, loc=lp, rot_deg=rp, target_max_dim=md, darken_mult=0.58)
+        if bo: bg_list.append(bo)
 
-    # Glowing Warm Trench Lantern mounted on wooden post on far left (`act1_trench_f0195.png`!)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-1.55, 0.55, 1.25))
-    lpost = bpy.context.active_object; lpost.scale = (0.08, 0.08, 2.50); lpost.data.materials.append(dark_wood)
-    v7.load_v7_asset("Lantern_01", "V9_S2Lantern", loc=(-1.38, 0.42, 1.98), rot_deg=(0, 0, 15), target_height=0.34)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.06, location=(-1.38, 0.42, 2.11))
-    lg = bpy.context.active_object; lg.visible_shadow = False
-    lg.data.materials.append(v6.a.make_emis_mat("V9_S2LanGlow", (1.0, 0.82, 0.34), strength=22.0))
-    v6.add_point_light("V9_S2LanPt", (-1.38, 0.25, 2.11), energy=90.0, col_rgb=(1.0, 0.78, 0.34), radius=0.14)
-    mg_list.append(lpost)
+    # Glowing Warm Trench Lantern (`wooden_lantern_01` / `Lantern_01`) mounted on real `pf_oak_plank_tile` timber post!
+    lpost = v10.spawn_v11_glb_instance("pf_oak_plank_tile", "V9_S2LanPost",
+                                       loc=(-1.55, 0.55, 1.25), rot_deg=(0, 90, 0),
+                                       target_dims=(2.50, 0.09, 0.09), center_z=True, override_mat=dark_wood)
+    v6.make_v6_oil_lantern("V9_S2Lantern", loc=(-1.38, 0.42, 1.98), light_energy=95.0, scale=0.95)
+    if lpost: mg_list.append(lpost)
 
     # 3. TWO SEPARATE NARROW OLIVE WW1 AMMO CRATE TOWERS (`act1_trench_f0195.png`: clear gap between stacks!)
     crate_top_z = 1.08
@@ -1337,11 +1346,12 @@ def build_act1_part2_trench(w=720, h=1280, samples=28, motion_blur=True):
     terrain.location.z = 1.78
     bg_list.append(terrain)
 
-    # Low Hazy French Countryside Horizon Band right behind No Man's Land (`REF f0275` delicate sage horizon!)
-    bg_list.append(v9env.make_v9_farmland_horizon_band("V9_S2FarmlandHorizon", y_start=34.0, y_end=250.0, x_half=240.0, z_base=1.80, z_rise=1.35, side=1, haze_col=haze, albedo_mult=0.72))
+    # Low Hazy French Countryside Horizon Band + distant bombed-out skyline silhouette (`REF f0215/f0275`!)
+    bg_list.append(v9env.make_v9_farmland_horizon_band("V9_S2FarmlandHorizon", y_start=34.0, y_end=250.0, x_half=240.0, z_base=1.80, z_rise=1.45, side=1, haze_col=haze, albedo_mult=0.68))
+    bg_list.append(v9env.make_v9_distant_war_skyline("V9_S2WarSkyline", y_dist=48.0, z_base=1.82, haze_col=haze, seed=1917, x_range=(-22.0, 26.0)))
 
-    # Localized Golden Sunlit Dust Haze drifting in pocket behind parapet (`REF f0185..f0248`!)
-    bg_list.append(v9env.add_v9_golden_parapet_haze("V9_S2GoldenHaze", loc=(1.1, 3.4, 2.48), scale=(5.8, 2.2, 1.30), density=0.22))
+    # Wide seamless golden sunlit dust haze behind parapet (spans x=-5..+12 so ZERO vertical box edge seam on `f0248/f0275`!)
+    bg_list.append(v9env.add_v9_golden_parapet_haze("V9_S2GoldenHaze", loc=(3.2, 3.6, 2.48), scale=(17.0, 2.6, 1.35), density=0.14))
 
     # 4 staggered depth rows of compact reddish-brown barbed wire pickets + horizontal wire + X-barricades + FAR TELEGRAPH LINE!
     bg_list.append(v9env.make_v9_dense_wire_field("V9_S2DenseWireField", y_rows=[5.8, 8.8, 12.6, 16.8],

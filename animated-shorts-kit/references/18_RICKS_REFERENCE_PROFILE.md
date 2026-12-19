@@ -6,8 +6,8 @@
 |---|---|
 | Kênh Ricks Clips và dải khung hình trong `reference/ricks-study/`, `references/golden/ricks_ref/` | Hành động mở cảnh, vùng chú ý, chuyển động, hình ảnh và cách kết. Ghi mã video và thời điểm cho từng ví dụ |
 | Beerwerd, tài liệu phân tích và sổ mẫu trong `code/tools/ricks-clips-checker/research/` | Đếm điểm nối, đo thời lượng, phụ đề, cấu trúc lời dẫn và âm thanh. Nguồn gồm 10 video, dùng lưới đo 24 khung hình mỗi giây, video nguồn khoảng 30 |
-| [Mromidev, bản lưu trong dự án](../reference/mromidev-repo/references/STYLE_BIBLE.md) | Bảy báo cáo chuyên đề trên cùng bộ nghiên cứu 20 video. `reference/kit-reports/` có cùng nội dung báo cáo sau khi chuẩn hóa xuống dòng |
-| Finn và nhóm `00_METHOD.md`, `11_BLENDER_PLAYBOOK.md`, `12_GUIDES.md` | Chọn hình tham chiếu trước, duyệt một khung hình thật và dựng theo yêu cầu từng cảnh |
+| [Mromidev, bản lưu trong dự án](../reference/mromidev-repo/references/STYLE_BIBLE.md) | Bảy báo cáo chuyên đề trên cùng bộ nghiên cứu 20 video. `reference/mromidev-repo/references/reports/` là nguồn báo cáo duy nhất |
+| Finn và nhóm `00_METHOD.md`, `12_GUIDES.md` | Chọn hình tham chiếu trước, duyệt một khung hình thật và dựng theo yêu cầu từng cảnh |
 | `../rick-style-short/references/` | Bộ tham khảo bổ sung về dáng, bố cục, hoạt ảnh và vật liệu. Đối chiếu thông số với chuẩn PVM trước khi áp dụng vào dự án chính |
 
 Tra [bảng ghép mẫu](17_REFERENCE_SAMPLE_MAP.csv) để gộp sáu tiêu đề trùng đã tìm được. Số đo của từng nghiên cứu giữ nguyên mẫu và cách tính. Phân tích phong cách giúp dựng câu chuyện và hình ảnh nguyên bản cho PVM. Dùng tư liệu kênh gốc để đối chiếu nội bộ.
@@ -34,13 +34,13 @@ Ba dải khung đã xem trực tiếp cho thấy những chức năng khác nhau
 
 | Chỉ dẫn cũ | Áp dụng khi dựng video PVM |
 |---|---|
-| `pvm-style.md` ưu tiên Blender và vật liệu ảnh chụp | Dựng chính bằng Three.js và Remotion, với nhân vật hai chiều trong bối cảnh ba chiều cách điệu. Dùng Blender cho cảnh cần công cụ riêng. Dùng vật liệu chân thực tùy cảnh. Với Blender cách điệu, tắt GTAO và kiểm tra bóng tiếp xúc trên khung thử |
+| `pvm-style.md` (nhánh Blender vs Remotion) | Chọn nhánh theo mục tiêu video (thống nhất với `SKILL.md`): **Nhánh A — PVM Studio Engine V13.1 (`code/pvm_engine/` + Blender 5.3.1 Cycles RTX)** cho video hero/hành động/tương tác 3D thật (thế giới từ scratch giàu texture + nhân vật 360° 29 biểu cảm morph 11f + 1 nguồn Sun đổ bóng realtime + 9 cổng `G1..G9`); **Nhánh B — Three.js + Remotion (`code/src/`)** cho video dựng nhanh, bản đồ/sơ đồ 2D-3D cách điệu phẳng |
 | `pvm-environment-quality.md` ấn định tỷ lệ chuyển động, số điểm cắt, tỷ lệ làm mờ và khoảng đổi bố cục | Chọn điểm cắt theo hành động, hòa mờ khi cần nối thời gian hoặc nơi chốn, và chuyển động liên tục để tiết lộ không gian. Ưu tiên tăng và giảm tốc êm. Chọn độ mờ theo chủ thể và chức năng của cảnh |
 | `pvm-production.md` ấn định số lớp chuyển động và khoảng đổi góc | Ưu tiên một hành động chính dễ đọc. Thêm chuyển động môi trường hoặc đổi góc khi chúng giúp người xem hiểu hành động, tỷ lệ hoặc hệ quả |
 | S2 và S4 dùng ngưỡng kích thước và độ lặp bố cục | Bộ kiểm định đo và báo cảnh báo. Rà khả năng nhận ra vật trên màn hình nhỏ và sự thay đổi điểm chú ý. Giữ S1 là lỗi chặn khi thiếu chủ thể bắt buộc |
 | S7 giới hạn lớp phủ | Dùng `Caption`, `StoryHUD` và `Watermark` theo quy tắc xuất bản. Khai báo `Dashcam`, `MapOverlay` hoặc `TunnelVision` khi lớp phủ thuộc diễn biến. Dùng `MapRoute3D` và `CutawayBox3D` cho sơ đồ dựng trong cảnh. Kiểm biển hiệu đúng ngôn ngữ và thời đại |
 
-Các quy tắc sản xuất nằm trong `../.agents/rules/` tính từ thư mục `animated-shorts-kit`. Blender toon là mặc định và tắt GTAO. Dùng `--pbr` để chọn nhánh PBR lưu lại, với GTAO bật khi Blender hỗ trợ. Quy trình `rick-style-short/` là legacy.
+Các quy tắc sản xuất chuẩn hiện hành (V13.1) nằm trong `../.agents/rules/` tính từ thư mục `animated-shorts-kit` (ưu tiên cao nhất khi có khác biệt với tài liệu nghiên cứu cũ).
 
 ## Quyết định sản xuất
 

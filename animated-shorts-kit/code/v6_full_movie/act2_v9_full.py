@@ -239,38 +239,31 @@ def build_act2_part1_dummy(w=540, h=960, samples=24, motion_blur=False):
 
     # Woven horizontal willow wattle wall + pale-tan vertical debarked posts (`act2_wattle_f0335.png` exact!)
     mg_list.append(v9env.make_v9_wattle_wall("V9_DummyWattle", loc=(0.0, 0.38, 0.0), width=7.6, height=1.24, post_spacing=1.06))
-    # Plump chunky pillowy parapet sandbags (3 staggered rows -> top at z~1.74m, ZERO thin pancake gaps!)
-    parapet = bpy.data.objects.new("V9_DummyParapet", None); bpy.context.collection.objects.link(parapet)
-    rng_p = random.Random(1916)
-    for row in range(3):
-        rz_b = 1.24 + row * 0.185
-        x_off = 0.24 if (row % 2 == 1) else 0.0
-        for col in range(-7, 8):
-            bx = col * 0.48 + x_off + rng_p.uniform(-0.02, 0.02)
-            by = 0.72 + (row * 0.04) + rng_p.uniform(-0.03, 0.03)
-            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(bx, by, rz_b + 0.11))
-            sb_o = bpy.context.active_object; sb_o.parent = parapet
-            sb_o.scale = (0.50 + rng_p.uniform(-0.03, 0.04), 0.44, 0.235)
-            sb_o.rotation_euler = Euler((rng_p.uniform(-0.04, 0.04), rng_p.uniform(-0.04, 0.04), rng_p.uniform(-0.07, 0.07)), 'XYZ')
-            sub = sb_o.modifiers.new("Sub", 'SUBSURF'); sub.levels = 2; sub.render_levels = 2
-            for p in sb_o.data.polygons: p.use_smooth = True
-            sb_o.data.materials.append(bag_mat)
-    # Dark earth berm tucked behind lower parapet so ZERO sky leaks between bags!
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 1.05, 1.44))
-    berm = bpy.context.active_object; berm.parent = parapet; berm.scale = (8.0, 0.45, 0.50)
-    berm.data.materials.append(v6.a.make_matte_mat("V9_ParapetBerm", (0.18, 0.15, 0.10), (0.08, 0.06, 0.04)))
+    # V10 REAL-3D Artist-Sculpted Sandbag Parapet (`cement_bag` / `skf_sandbag_single`!) + Hero 7.1k-vert `compost_bag_02` FG Sacks!
+    import v10_real3d_kit as v10
+    parapet = v6.make_highpoly_sandbag_wall("V9_DummyParapet", loc=(0.0, 0.72, 1.24),
+                                            cols_range=range(-7, 8), rows_count=3, bag_mat=bag_mat,
+                                            step_x=0.50, step_z=0.185, yaw_base=0.0, jitter_seed=1916, subsurf_lvl=0)
+    # Real sculpted `namaqualand_boulder_02` earth berm tucked flush BEHIND parapet (ZERO flat cube bar!)
+    berm_m = v6.a.make_matte_mat("V9_ParapetBerm", (0.18, 0.15, 0.10), (0.08, 0.06, 0.04))
+    v10.spawn_v11_glb_instance("namaqualand_boulder_02", "V9_ParapetBermGLTF",
+                               loc=(0.0, 0.36, 0.22), rot_deg=(0, 0, 0),
+                               target_dims=(8.0, 0.52, 0.44), parent=parapet,
+                               center_z=True, override_mat=berm_m)
     mg_list.append(parapet)
 
-    # TWO prominent coarse-woven bright golden-tan FG sandbags framing bottom edge (`f0335` exact framing!)
+    # TWO prominent coarse-woven golden-tan HERO 7.1k-vert sculpted `compost_bag_02` FG sandbags along bottom edge (`REF f0305..f0365`!)
     fg_bags_root = bpy.data.objects.new("V9_DummyFgBags", None); bpy.context.collection.objects.link(fg_bags_root)
-    for bi, (bx, by, bz, rz, sx) in enumerate([(-0.66, -2.08, 0.76, 4.0, 1.18), (0.64, -2.08, 0.77, -5.0, 1.20),
-                                                (-1.68, -2.10, 0.72, 8.0, 0.95), (1.68, -2.10, 0.72, -7.0, 0.95)]):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(bx, by, bz))
-        b = bpy.context.active_object; b.name = f"V9_FgBag_{bi}"; b.parent = fg_bags_root
-        b.scale = (sx, 0.64, 0.46); b.rotation_euler = Euler((0.08, 0.0, math.radians(rz)), 'XYZ')
-        sb = b.modifiers.new("Sub", 'SUBSURF'); sb.levels = 2; sb.render_levels = 2
-        for p in b.data.polygons: p.use_smooth = True
-        b.data.materials.append(fg_bag_mat)
+    for bi, (bx, by, bz, rz, sx) in enumerate([(-0.52, -2.06, 0.78, 3.0, 1.18), (0.52, -2.06, 0.79, -4.0, 1.18),
+                                                (-1.60, -2.08, 0.72, 8.0, 1.04), (1.60, -2.08, 0.72, -7.0, 1.04)]):
+        b = v10.make_v10_hero_fg_sandbag(f"V9_FgBag_{bi}", loc=(bx, by, bz), rot_deg=(4.0, 0.0, rz),
+                                         dims=(sx, 0.62, 0.38), bag_mat=fg_bag_mat)
+        if b is None:
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(bx, by, bz))
+            b = bpy.context.active_object; b.name = f"V9_FgBag_{bi}"
+            b.scale = (sx, 0.64, 0.46); b.rotation_euler = Euler((0.08, 0.0, math.radians(rz)), 'XYZ')
+            b.data.materials.append(fg_bag_mat)
+        b.parent = fg_bags_root
         fg_list.append(b)
 
     # 3. NO MAN'S LAND CRATERS WITH GLEAMING SILVERY PUDDLES + BARBED WIRE + TELEGRAPH POLES + BACKLIT LONE FAKE TREE!
@@ -286,10 +279,10 @@ def build_act2_part1_dummy(w=540, h=960, samples=24, motion_blur=False):
         ridge_y=28.0, ridge_amp=0.85, seed=1918
     )
     terrain.location.z = 1.66
-    # Vast 260m rolling French countryside horizon band + CONNECTED CC0 TELEGRAPH LINE + distant European village silhouettes!
-    bg_list.append(v9env.make_v9_farmland_horizon_band("V9_DummyFarmlandHorizon", y_start=36.0, y_end=250.0, x_half=240.0, z_base=1.82, z_rise=4.8, side=1, haze_col=haze))
-    bg_list.append(v9env.make_v9_european_horizon_village("V9_DummyEuroVillageL", loc=(-12.0, 48.0, 2.05), rot_z_deg=12.0, scale=0.68, include_church=True, haze_col=haze))
-    bg_list.append(v9env.make_v9_european_horizon_village("V9_DummyEuroVillageR", loc=(13.5,  50.0, 2.10), rot_z_deg=-10.0, scale=0.62, include_church=False, haze_col=haze))
+    # Clean misty dark low horizon behind lone backlit tree (`REF f0305..f0365` — NO bright red roofs crowding barbed wire!)
+    bg_list.append(v9env.make_v9_farmland_horizon_band("V9_DummyFarmlandHorizon", y_start=38.0, y_end=250.0, x_half=240.0, z_base=1.80, z_rise=1.55, side=1, haze_col=haze, albedo_mult=0.45))
+    bg_list.append(v9env.make_v9_european_horizon_village("V9_DummyEuroVillageL", loc=(-26.0, 88.0, 2.05), rot_z_deg=12.0, scale=0.38, include_church=True, haze_col=haze, albedo_mult=0.45))
+    bg_list.append(v9env.make_v9_european_horizon_village("V9_DummyEuroVillageR", loc=(28.0,  90.0, 2.10), rot_z_deg=-10.0, scale=0.36, include_church=False, haze_col=haze, albedo_mult=0.45))
 
     # Dense V9 barbed-wire wooden pickets + crisscrossing wire strands + CONNECTED CC0 TELEGRAPH POLES (`f0335`!)
     bg_list.append(v9env.make_v9_dense_wire_field(
@@ -299,16 +292,23 @@ def build_act2_part1_dummy(w=540, h=960, samples=24, motion_blur=False):
         "V9_DummyCC0Tele", pts_xyz=[(-14.0, 23.0, 1.72), (-5.0, 23.2, 1.74), (4.0, 23.0, 1.74), (13.0, 22.8, 1.72)],
         height=4.0, darken_mult=0.52
     ))
-    # Real CC0 interior wattle-trench props (`ammo_box`, `rusted_spade_01`, `can_rusted`) & shattered distant dead tree!
-    for aid, nm, lp, rz, th in [
-        ("ammo_box",        "V9_DummyTrenchAmmo",  (-1.85, -0.42, 0.0), 16, 0.36),
-        ("rusted_spade_01", "V9_DummyTrenchSpade", (1.92,  0.18, 0.0), -22, 0.94),
-        ("can_rusted",      "V9_DummyTrenchCan",   (-0.85, -0.75, 0.0), 42, 0.14),
+    # Real CC0 interior wattle-trench props (`old_military_crate`, `old_gas_mask`, `stick_grenade`, `rusted_spade_01`) & shattered distant trees!
+    for aid, nm, lp, rz, th, keep_s in [
+        ("old_military_crate",   "V10_DummyTrenchCrate", (-1.85, -0.42, 0.0),  16, 0.36, ["_a"]),
+        ("old_gas_mask",         "V10_DummyGasMask",     (-1.35, -0.68, 0.0),  24, 0.30, None),
+        ("stick_grenade",        "V10_DummyGrenade",     ( 1.22, -0.58, 0.02), 45, 0.30, None),
+        ("rusted_spade_01",      "V9_DummyTrenchSpade",  ( 1.92,  0.18, 0.0), -22, 0.94, None),
+        ("metal_jerrycan_green", "V10_DummyJerry",       ( 1.62, -0.35, 0.0), -30, 0.44, None),
     ]:
-        pr = v7.load_v7_asset(aid, nm, loc=lp, rot_deg=(0, 0, rz), target_height=th, darken_mult=0.62)
-        if pr: fg_list.append(pr)
-    dt_d = v7.load_v7_asset("dead_tree_trunk", "V9_DummyDeadTreeR", loc=(7.8, 20.5, 1.66), rot_deg=(0, 86, -24), target_max_dim=4.0, darken_mult=0.50)
+        pr = v10.load_v10_isolated_asset(aid, nm, loc=lp, rot_deg=(0, 0, rz), keep_submeshes=keep_s, target_height=th, darken_mult=0.62)
+        if pr:
+            if aid == "stick_grenade":
+                pr.rotation_euler = Euler((math.radians(84), 0.0, math.radians(rz)), 'XYZ')
+            fg_list.append(pr)
+    dt_d = v10.load_v10_isolated_asset("dead_tree_trunk_02", "V10_DummyDeadLogR", loc=(7.8, 20.5, 1.66), rot_deg=(0, 8, -24), target_max_dim=4.4, darken_mult=0.50)
     if dt_d: bg_list.append(dt_d)
+    st_d = v10.load_v10_isolated_asset("tree_stump_01", "V10_DummyStumpL", loc=(-6.5, 14.5, 1.64), rot_deg=(0, 0, 18), target_height=0.72, darken_mult=0.52)
+    if st_d: bg_list.append(st_d)
 
     # Dark backlit silhouette of the LONE FAKE TREE at left-of-center (`x_screen ~ 31%`, exact `f0335`!)
     tree_loc = Vector((-2.35, 19.5, 1.66))
@@ -414,13 +414,16 @@ def build_act2_part1_dummy(w=540, h=960, samples=24, motion_blur=False):
     v6.key_vis_tree(f_crack, 300, False); v6.key_vis_tree(f_crack, 350, True); v6.key_vis_tree(f_crack, 353, False)
     v6.key_vis_tree(dh, 300, True);       v6.key_vis_tree(dh, 353, False)
 
-    # Dummy's Olive Brodie Helmet (attached on dummy f0300..f0352 -> POPS OFF & tumbles parabolically f0353..f0373!)
+    # Dummy's Snug Olive Brodie Helmet (`scale=0.76` matching `REF f0330/f0358` — pops off & tumbles f0353..f0373!)
     dum_helm_attached = bpy.data.objects.new("V9_DummyHelmStatic", None); bpy.context.collection.objects.link(dum_helm_attached)
     dum_helm_attached.parent = dum_head_grp
+    dum_helm_attached.scale = (0.76, 0.76, 0.76)
+    dum_helm_attached.location = (0.0, 0.0, 0.04)
     v6.rig.build_helmet_3d("brodie", dum_helm_attached, sun_dir=(-0.75, -0.35, 0.55), rim_col=(1.0, 0.84, 0.52))
     v6.key_vis_tree(dum_helm_attached, 300, True); v6.key_vis_tree(dum_helm_attached, 353, False)
 
     dum_helm_fly = bpy.data.objects.new("V9_DummyHelmFly", None); bpy.context.collection.objects.link(dum_helm_fly)
+    dum_helm_fly.scale = (0.76, 0.76, 0.76)
     v6.rig.build_helmet_3d("brodie", dum_helm_fly, sun_dir=(-0.75, -0.35, 0.55), rim_col=(1.0, 0.84, 0.52))
     v6.key_vis_tree(dum_helm_fly, 300, False); v6.key_vis_tree(dum_helm_fly, 353, True)
     # Pops straight up on f0354 -> arcs upper-right (`f0359` mid-air REF!) -> falls back near right edge!
@@ -450,17 +453,17 @@ def build_act2_part1_dummy(w=540, h=960, samples=24, motion_blur=False):
         # Exact world grip point on the wooden pole where Right Scout's left hand clasps it!
         grip_w = dum_root.location + Euler((0.0, sry, 0.0), 'XYZ').to_matrix() @ Vector((0.0, 0.0, -0.32))
 
-        # --- LEFT SCOUT: Subtle idle breathing -> tense shiver (f0345-f0356) -> DEEP KNEE-BEND CROUCH (f0357-f0373!) ---
+        # --- LEFT SCOUT: Subtle idle breathing -> tense shiver (f0345-f0356) -> DEEP DRAMATIC CROUCH (f0357-f0373 `REF f0365`!) ---
         breath_l = math.sin(f * 0.14) * 0.012
         crouch_l = v9.interp_track(f, [(300, 0.0, "hold"), (356, 0.0, "expo_out"), (361, 1.0, "smooth"), (373, 1.0)])
         shiver_l = math.sin(f * 2.6) * 0.014 if 345 <= f <= 356 else 0.0
-        hl_off_z = breath_l - 0.33 * crouch_l
-        hl_rot_x = 0.24 * crouch_l
-        hl_sq = 1.0 - 0.08 * crouch_l
+        hl_off_z = breath_l - 0.45 * crouch_l
+        hl_rot_x = 0.26 * crouch_l
+        hl_sq = 1.0 - 0.10 * crouch_l
         v9.set_v9_pose(
             s_l, f,
-            hip_offset=(shiver_l, -0.04 * crouch_l, hl_off_z),
-            hip_rot=(0.14 * crouch_l, 0.03 * crouch_l, 0.0),
+            hip_offset=(shiver_l, -0.05 * crouch_l, hl_off_z),
+            hip_rot=(0.22 * crouch_l, 0.08 * crouch_l, 0.0),
             hip_scale=(1.0 / math.sqrt(hl_sq), 1.0, hl_sq),
             head_rot=(-0.10 * crouch_l, 0.0, 0.06 * (1.0 - crouch_l)),
             helmet_offset=(0.0, 0.0, 0.03 * math.sin(max(0, f - 356) * 0.8) * math.exp(-0.35 * max(0, f - 356)) if f >= 356 else 0.0),
@@ -503,8 +506,8 @@ def build_act2_part1_dummy(w=540, h=960, samples=24, motion_blur=False):
 
     # 6. FULL 6-STAGE SNIPER VFX & SHATTER SEQUENCE (`f0342..f0373`)!
     # 6A. Sniper Muzzle Halo Ring at base of distant lone fake tree (`f0342` spark -> `f0343` crisp glowing halo!)
-    muzzle_pt = Vector((-2.15, 19.2, 2.55))
-    impact_pt = Vector((0.72, -0.38, 2.20))
+    muzzle_pt = Vector((-2.05, 19.2, 2.18))
+    impact_pt = Vector((0.72, -0.38, 2.14))
 
     halo_m = v6.a.make_emis_mat("V9_SniperHaloM", (1.0, 0.92, 0.56), strength=26.0)
     bpy.ops.mesh.primitive_torus_add(major_radius=0.62, minor_radius=0.055, major_segments=32, minor_segments=8, location=muzzle_pt)
@@ -513,39 +516,46 @@ def build_act2_part1_dummy(w=540, h=960, samples=24, motion_blur=False):
     v6.key_vis_tree(m_halo, 300, False); v6.key_vis_tree(m_halo, 342, True); v6.key_vis_tree(m_halo, 345, False)
     v6.key_scale(m_halo, 342, (0.35, 0.35, 0.35)); v6.key_scale(m_halo, 343, (1.15, 1.15, 1.15)); v6.key_scale(m_halo, 344, (1.55, 1.55, 1.55))
 
-    # 6B. Blazing Golden-White Bullet Tracer Fireball + Fiery Orange Halo + Tail (`f0344..f0349`!)
+    # 6B. Fiery Saturated Orange-Gold Bullet Tracer Spark Comet (`REF f0349`: rich orange AgX saturation, ZERO white sky washout!)
     tracer_root = bpy.data.objects.new("V9_BulletTracerRoot", None); bpy.context.collection.objects.link(tracer_root)
     flight_dir = (impact_pt - muzzle_pt).normalized()
-    t_core_m = v6.a.make_emis_mat("V9_TracerCoreM", (1.0, 0.98, 0.82), strength=55.0)
+    t_core_m = v6.a.make_emis_mat("V9_TracerCoreM", (1.0, 0.72, 0.14), strength=10.5)
     t_halo_m = bpy.data.materials.new("V9_TracerOrangeHalo")
     t_halo_m.use_nodes = True; nth = t_halo_m.node_tree; nth.nodes.clear()
     oh = nth.nodes.new("ShaderNodeOutputMaterial")
     lwh = nth.nodes.new("ShaderNodeLayerWeight"); lwh.inputs["Blend"].default_value = 0.5
     invh = nth.nodes.new("ShaderNodeMath"); invh.operation = 'SUBTRACT'; invh.inputs[0].default_value = 1.0
     nth.links.new(lwh.outputs["Facing"], invh.inputs[1])
-    pwh = nth.nodes.new("ShaderNodeMath"); pwh.operation = 'POWER'; pwh.inputs[1].default_value = 2.0
+    pwh = nth.nodes.new("ShaderNodeMath"); pwh.operation = 'POWER'; pwh.inputs[1].default_value = 1.6
     nth.links.new(invh.outputs["Value"], pwh.inputs[0])
-    emh = nth.nodes.new("ShaderNodeEmission"); emh.inputs["Color"].default_value = (1.0, 0.54, 0.06, 1.0); emh.inputs["Strength"].default_value = 28.0
+    emh = nth.nodes.new("ShaderNodeEmission"); emh.inputs["Color"].default_value = (1.0, 0.28, 0.015, 1.0); emh.inputs["Strength"].default_value = 6.5
     trh = nth.nodes.new("ShaderNodeBsdfTransparent")
     mxh = nth.nodes.new("ShaderNodeMixShader")
     nth.links.new(pwh.outputs["Value"], mxh.inputs["Fac"])
     nth.links.new(trh.outputs["BSDF"], mxh.inputs[1]); nth.links.new(emh.outputs["Emission"], mxh.inputs[2])
     nth.links.new(mxh.outputs["Shader"], oh.inputs["Surface"])
 
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.14, location=(0, 0, 0))
+    # Vivid fiery orange-gold sniper tracer spark comet popping cleanly against dusky horizon (`REF f0349`!)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.11, location=(0, 0, 0))
     t_orb = bpy.context.active_object; t_orb.parent = tracer_root; t_orb.visible_shadow = False; t_orb.data.materials.append(t_core_m)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.34, location=(0, 0, 0))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.28, location=(0, 0, 0))
     t_glo = bpy.context.active_object; t_glo.parent = tracer_root; t_glo.visible_shadow = False; t_glo.data.materials.append(t_halo_m)
-    # Tapered blazing fiery streak trailing directly back toward tree (`f0349` exact look!)
-    bpy.ops.mesh.primitive_cone_add(vertices=14, radius1=0.22, radius2=0.012, depth=2.15, location=(-1.05, 0, 0))
+    # 4-point fiery orange flare spikes right on tracer core so `f0349` reads instantaneously!
+    t_spk_m = v6.a.make_emis_mat("V9_TracerSpikeM", (1.0, 0.32, 0.015), strength=8.5)
+    for rot_s in [(0, 0, 0), (0, math.pi / 2, 0), (math.pi / 2, 0, 0)]:
+        bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.055, radius2=0.002, depth=0.62, location=(0, 0, 0))
+        sp_o = bpy.context.active_object; sp_o.parent = tracer_root; sp_o.visible_shadow = False
+        sp_o.rotation_euler = Euler(rot_s, 'XYZ'); sp_o.data.materials.append(t_spk_m)
+    # Sleek tapered fiery meteor streak trailing directly back toward tree (`REF f0349` exact comet!)
+    bpy.ops.mesh.primitive_cone_add(vertices=14, radius1=0.11, radius2=0.010, depth=2.85, location=(-1.40, 0, 0))
     t_tail = bpy.context.active_object; t_tail.parent = tracer_root; t_tail.visible_shadow = False
     t_tail.rotation_euler = Euler((0.0, -math.pi / 2, 0.0), 'XYZ'); t_tail.data.materials.append(t_halo_m)
     q_tr = Vector((1, 0, 0)).rotation_difference(flight_dir)
     tracer_root.rotation_euler = q_tr.to_euler()
     v6.key_vis_tree(tracer_root, 300, False); v6.key_vis_tree(tracer_root, 344, True); v6.key_vis_tree(tracer_root, 350, False)
-    for f, frac in [(344, 0.08), (345, 0.22), (346, 0.38), (347, 0.52), (348, 0.64), (349, 0.72)]:
+    for f, frac in [(344, 0.08), (345, 0.20), (346, 0.32), (347, 0.42), (348, 0.50), (349, 0.58)]:
         p = muzzle_pt.lerp(impact_pt, frac)
-        sc_t = 1.65 - 0.72 * frac
+        sc_t = 0.95 - 0.15 * frac
         v6.key_loc(tracer_root, f, p)
         v6.key_scale(tracer_root, f, (sc_t, sc_t, sc_t))
 
@@ -691,65 +701,74 @@ def _add_v9_teardrop_cannon_blast(cannon, f_fire, blast_energy=1450.0, seed=101)
     rz = cannon["rot_z"]
     fwd = Vector((math.cos(rz), math.sin(rz), 0.0))
 
-    # Soft Fresnel-faded incandescent orange-gold teardrop fireball matching `f0414`!
-    fb_m = bpy.data.materials.new(f"{cannon['root'].name}_TeardropMat")
+    # V9.9 True 3D Volumetric Fireball + Billowing Warm Smoke Halo (`REF f0414` exact — ZERO hard white egg edge!)
+    fb_m = bpy.data.materials.new(f"{cannon['root'].name}_VolBlastMat")
     fb_m.use_nodes = True; nt = fb_m.node_tree; nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
-    lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.52
-    inv = nt.nodes.new("ShaderNodeMath"); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
-    nt.links.new(lw.outputs["Facing"], inv.inputs[1])
-    pw = nt.nodes.new("ShaderNodeMath"); pw.operation = 'POWER'; pw.inputs[1].default_value = 1.8
-    nt.links.new(inv.outputs["Value"], pw.inputs[0])
-    # Center blazing yellow-white -> rim fiery orange
-    cr = nt.nodes.new("ShaderNodeValToRGB")
-    cr.color_ramp.elements[0].position = 0.15; cr.color_ramp.elements[0].color = (1.0, 0.36, 0.04, 1.0)
-    cr.color_ramp.elements[1].position = 0.85; cr.color_ramp.elements[1].color = (1.0, 0.94, 0.66, 1.0)
-    nt.links.new(pw.outputs["Value"], cr.inputs["Fac"])
-    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 24.0
-    nt.links.new(cr.outputs["Color"], em.inputs["Color"])
-    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-    mx = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(pw.outputs["Value"], mx.inputs["Fac"])
-    nt.links.new(tr.outputs["BSDF"], mx.inputs[1]); nt.links.new(em.outputs["Emission"], mx.inputs[2])
-    nt.links.new(mx.outputs["Shader"], out.inputs["Surface"])
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    # Center Object coords (radius=1.0 -> dist=0 at core, 1.0 at shell!)
+    vlen = nt.nodes.new("ShaderNodeVectorMath"); vlen.operation = 'LENGTH'
+    nt.links.new(tc.outputs["Object"], vlen.inputs[0])
+    n_puff = nt.nodes.new("ShaderNodeTexNoise")
+    n_puff.inputs["Scale"].default_value = 2.6; n_puff.inputs["Detail"].default_value = 4.0; n_puff.inputs["Roughness"].default_value = 0.55
+    nt.links.new(tc.outputs["Object"], n_puff.inputs["Vector"])
+    # Perturb radial distance slightly for organic billowing cloud boundary
+    n_sub = nt.nodes.new("ShaderNodeMath"); n_sub.operation = 'SUBTRACT'; n_sub.inputs[1].default_value = 0.5
+    nt.links.new(n_puff.outputs["Fac"], n_sub.inputs[0])
+    n_mul = nt.nodes.new("ShaderNodeMath"); n_mul.operation = 'MULTIPLY'; n_mul.inputs[1].default_value = 0.24
+    nt.links.new(n_sub.outputs["Value"], n_mul.inputs[0])
+    r_eff = nt.nodes.new("ShaderNodeMath"); r_eff.operation = 'ADD'
+    nt.links.new(vlen.outputs["Value"], r_eff.inputs[0]); nt.links.new(n_mul.outputs["Value"], r_eff.inputs[1])
 
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=0.62, location=mz + fwd * 0.82 + Vector((0, 0, 0.08)))
-    fb = bpy.context.active_object; fb.name = f"{cannon['root'].name}_TeardropCore"
+    # Outer billowing smoke density fades cleanly to 0.0 before r=0.95 (ZERO silhouette seam!)
+    den_mr = nt.nodes.new("ShaderNodeMapRange"); den_mr.interpolation_type = 'SMOOTHSTEP'
+    den_mr.inputs["From Min"].default_value = 0.28; den_mr.inputs["From Max"].default_value = 0.94
+    den_mr.inputs["To Min"].default_value = 1.65; den_mr.inputs["To Max"].default_value = 0.0; den_mr.clamp = True
+    nt.links.new(r_eff.outputs["Value"], den_mr.inputs["Value"])
+
+    # Inner fiery orange-gold emission falls off steeply from core (r=0..0.62) inside the smoke dome!
+    em_mr = nt.nodes.new("ShaderNodeMapRange"); em_mr.interpolation_type = 'SMOOTHSTEP'
+    em_mr.inputs["From Min"].default_value = 0.12; em_mr.inputs["From Max"].default_value = 0.64
+    em_mr.inputs["To Min"].default_value = 7.5; em_mr.inputs["To Max"].default_value = 0.0; em_mr.clamp = True
+    nt.links.new(r_eff.outputs["Value"], em_mr.inputs["Value"])
+
+    cr = nt.nodes.new("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].position = 0.12; cr.color_ramp.elements[0].color = (1.0, 0.86, 0.36, 1.0)
+    e_mid = cr.color_ramp.elements.new(0.38); e_mid.color = (1.0, 0.42, 0.06, 1.0)
+    cr.color_ramp.elements[-1].position = 0.66; cr.color_ramp.elements[-1].color = (0.72, 0.20, 0.04, 1.0)
+    nt.links.new(r_eff.outputs["Value"], cr.inputs["Fac"])
+
+    pv = nt.nodes.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (0.64, 0.56, 0.52, 1.0)
+    pv.inputs["Anisotropy"].default_value = 0.25
+    nt.links.new(den_mr.outputs["Result"], pv.inputs["Density"])
+    nt.links.new(cr.outputs["Color"], pv.inputs["Emission Color"])
+    nt.links.new(em_mr.outputs["Result"], pv.inputs["Emission Strength"])
+    nt.links.new(pv.outputs["Volume"], out.inputs["Volume"])
+
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=1.0, location=mz + fwd * 0.92 + Vector((0, 0, 0.22)))
+    fb = bpy.context.active_object; fb.name = f"{cannon['root'].name}_VolFireSmoke"
     fb.visible_shadow = False; fb.rotation_euler = Euler((0.0, -0.06, rz), 'XYZ')
     for p in fb.data.polygons: p.use_smooth = True
     fb.data.materials.append(fb_m)
-    v6.key_vis_tree(fb, f_fire - 1, False); v6.key_vis_tree(fb, f_fire, True); v6.key_vis_tree(fb, f_fire + 2, False)
-    v6.key_scale(fb, f_fire,     (1.75, 0.92, 0.88))
-    v6.key_scale(fb, f_fire + 1, (2.15, 1.15, 1.08))
+    v6.key_vis_tree(fb, f_fire - 1, False); v6.key_vis_tree(fb, f_fire, True); v6.key_vis_tree(fb, f_fire + 3, False)
+    v6.key_scale(fb, f_fire,     (1.55, 1.15, 1.15))
+    v6.key_scale(fb, f_fire + 1, (1.85, 1.38, 1.38))
+    v6.key_scale(fb, f_fire + 2, (2.05, 1.55, 1.55))
 
 
 def _make_dark_ammo_chest_hero(name, loc, rot_z=0.0):
-    """Exact `f0458/f0476/f0489` Two-Tone Dark Ammo Chest:
-    - Dark charcoal-black LEFT front panel w/ curved metal pull-handle
-    - Brighter warm honey-walnut RIGHT side panel right behind Hero #5's dangling black stick legs so BOTH legs pop!"""
+    """V11.2 100% Real-GLTF WWI Wooden Ammo Chest (`wooden_crate_02`) + Clean Stylized Toon-Matte Wood & Ink Rim!"""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
     root.location = Vector(loc); root.rotation_euler = Euler((0, 0, rot_z), 'XYZ')
-
-    warm_wood = v6.make_pbr_planks_mat(f"{name}_WarmWood", tint=(0.76, 0.52, 0.30))
-    black_m = v6.a.make_matte_mat(f"{name}_BlackFront", (0.04, 0.04, 0.05), (0.015, 0.015, 0.02), rough=0.62)
-    trim_m = v6.a.make_metal_mat(f"{name}_CornerTrim", (0.36, 0.34, 0.32), 0.72, 0.36)
-
-    # Main chest rotated slightly so camera sees BOTH dark left-front panel AND bright warm-wood right panel (`f0476`!)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0.29))
-    bx = bpy.context.active_object; bx.parent = root; bx.scale = (0.94, 0.64, 0.58)
-    bv = bx.modifiers.new("Bevel", 'BEVEL'); bv.width = 0.015; bv.segments = 2
-    bx.data.materials.append(warm_wood)
-
-    # Dark black panel strictly on LEFT 62% of front face (leaves bright warm wood on right side under dangling black legs!)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.18, -0.312, 0.28))
-    fp = bpy.context.active_object; fp.parent = root; fp.scale = (0.56, 0.028, 0.52); fp.data.materials.append(black_m)
-    for hz in (0.14, 0.30, 0.46):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.18, -0.326, hz))
-        st = bpy.context.active_object; st.parent = root; st.scale = (0.56, 0.015, 0.016); st.data.materials.append(trim_m)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.072, minor_radius=0.011, major_segments=18, minor_segments=6,
-                                     location=(-0.18, -0.334, 0.24))
-    hd = bpy.context.active_object; hd.parent = root; hd.rotation_euler = Euler((math.pi / 2, 0, 0), 'XYZ')
-    hd.scale = (1.15, 0.72, 1.0); hd.data.materials.append(trim_m)
+    wood_m = v6.make_pbr_planks_mat(f"{name}_ToonChestWood", tint=(0.24, 0.14, 0.085))
+    cr = v10.spawn_v11_glb_instance(
+        "wooden_crate_02", f"{name}_GLTF", loc=(0.0, 0.0, 0.0), rot_deg=(0, 0, 90.0),
+        target_dims=(0.64, 0.94, 0.58), parent=root, override_mat=wood_m,
+    )
+    if cr:
+        v6.add_solidify_ink(cr, thickness=0.005)
     return root
 
 
@@ -765,12 +784,12 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
     v9env.setup_v9_night_storm_world(env_strength=0.22, moon_dir_xyz=(0.58, 0.78, 0.22))
     v6.add_sun("V9_MoonKey", rot_deg=(58, 12, 174), energy=1.10, col_rgb=(0.64, 0.76, 1.0), angle_deg=6.0)
 
-    # Silvery-white moon Fresnel disk active during Shot 4A tracking, gently dimmed during Shot 4B so FG stays deep moody slate!
+    # Silvery-white moon Fresnel disk calibrated to `REF f0385/f0414` (subtle satin sheen — ZERO blown-out spotlight!)
     m_ld = bpy.data.lights.new("V9_MoonSpecDisk", 'AREA')
-    m_ld.shape = 'DISK'; m_ld.size = 1.45; m_ld.energy = 680.0; m_ld.color = (0.76, 0.86, 1.0)
+    m_ld.shape = 'DISK'; m_ld.size = 2.60; m_ld.energy = 85.0; m_ld.color = (0.76, 0.86, 1.0)
     moon_disk = bpy.data.objects.new("V9_MoonSpecDisk", m_ld); bpy.context.collection.objects.link(moon_disk)
     moon_disk.visible_diffuse = False; moon_disk.visible_volume_scatter = False
-    for fi, en in [(F_START, 680.0), (446, 620.0), (465, 110.0), (F_END, 110.0)]:
+    for fi, en in [(F_START, 85.0), (446, 75.0), (460, 22.0), (F_END, 22.0)]:
         m_ld.energy = en; m_ld.keyframe_insert("energy", frame=fi)
 
     wet_m = v9env.make_v9_night_wet_mud_mat("V9_NightWetMudMat")
@@ -784,7 +803,7 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
     bag_m = v6.make_pbr_linen_sandbag_mat("V9_NightBags", tint=(0.72, 0.58, 0.36), haze_col=(0.20, 0.26, 0.38), haze_amt=0.10)
     dk_wood = v6.make_hazed_matte("V9_DarkDuckWood", (0.068, 0.065, 0.072), rough=0.84, haze_amt=0.04)
     post_m = v7._make_v7_reallit_helmet_mat("V9_DarkPost", (0.06, 0.06, 0.07), metallic=0.55, rough=0.44, coat=0.12)
-    wood_post_m = v6.a.make_matte_mat("V9_WarmLampWood", (0.48, 0.28, 0.14), (0.22, 0.12, 0.06), rough=0.72)
+    wood_post_m = v6.a.make_matte_mat("V9_WarmLampWood", (0.18, 0.11, 0.07), (0.08, 0.05, 0.03), rough=0.76)
     stake_m = v6.make_hazed_matte("V9_NightTimber", (0.14, 0.11, 0.10), rough=0.86, haze_amt=0.10)
     brass_m = v6.a.make_metal_mat("V9_ShellBrass", (0.86, 0.64, 0.20), 0.85, 0.25)
     green_shell_m = v7._make_v7_reallit_helmet_mat("V9_GreenShell", (0.26, 0.44, 0.16), metallic=0.35, rough=0.38, coat=0.22)
@@ -797,7 +816,8 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
         smk.scale = (1.15, 0.85, 0.44)
         smk_objs.append(smk)
 
-    # 2. BUILD 4 FULL-SIZE ARTILLERY EMPLACEMENTS ON EXACT 20-FRAME RICKS CADENCE (`f0375, f0394, f0414, f0434`)!
+    # 2. BUILD 4 V10 HIGH-CRAFT 14-SPOKE DARK-GUNMETAL ARTILLERY EMPLACEMENTS (`skf_field_gun_75mm` hook or 14-spoke V10 gun!)
+    import v10_real3d_kit as v10
     gun_xs = [0.0, 5.4, 10.8, 16.2]
     fire_frames = [375, 394, 414, 434]
     all_chars = []
@@ -805,7 +825,7 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
 
     for gi, (gx, f_fire) in enumerate(zip(gun_xs, fire_frames)):
         tag = f"G{gi+1}"
-        cdict = sd.make_articulated_v82_cannon(f"V9_Cannon_{tag}", loc=(gx, 1.56, 0.0), rot_z=0.20, scale=1.08)
+        cdict = v10.make_v10_articulated_field_gun(f"V9_Cannon_{tag}", loc=(gx, 1.56, 0.0), rot_z=0.20, scale=1.08)
         mg_list.append(cdict["root"])
 
         pit = v6.make_curved_sandbag_arc(f"V9_Pit_{tag}", center=(gx + 0.05, 1.28, 0.0), radius=2.12,
@@ -813,22 +833,26 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
                                          bag_mat=bag_m, step_z=0.172, jitter_seed=1917 + gi)
         mg_list.append(pit)
 
-        # Foreground slatted dark ammo crates + angled dark duckboard pallet (omit Gun #4 FG duckboard so Shot 4B stays clean!)
+        # Foreground slatted dark ammo crates + V10 real CC0 military crate / jerrycan / gas mask + angled dark duckboard pallet!
         if gi < 3:
-            cr = v7.load_v7_asset("wooden_military_crate", f"V9_Crate_{tag}", loc=(gx + 1.05, -0.58, 0.0),
-                                  rot_deg=(0, 0, -22 + gi * 3), target_height=0.46, darken_mult=0.40)
+            cr = v10.load_v10_isolated_asset("old_military_crate", f"V10_Crate_{tag}", loc=(gx + 1.05, -0.58, 0.0),
+                                             rot_deg=(0, 0, -22 + gi * 3), keep_submeshes=["_a"], target_height=0.44, darken_mult=0.46)
+            jc = v10.load_v10_isolated_asset("metal_jerrycan_green", f"V10_Jerry_{tag}", loc=(gx + 1.55, -0.18, 0.0),
+                                             rot_deg=(0, 0, 18 - gi * 12), target_height=0.44, darken_mult=0.45)
             dk = v6.make_slatted_duckboard(f"V9_Duck_{tag}", loc=(gx + 1.32, -2.02, 0.0), rot_z_deg=-26,
                                            length=1.78, width=0.80, num_slats=9, wood_mat=dk_wood)
             if cr: fg_list.append(cr)
+            if jc: fg_list.append(jc)
             fg_list.append(dk)
         else:
-            cr = v7.load_v7_asset("wooden_military_crate", f"V9_Crate_{tag}", loc=(gx + 0.35, -0.22, 0.0),
-                                  rot_deg=(0, 0, -8), target_height=0.38, darken_mult=0.42)
+            cr = v10.load_v10_isolated_asset("old_military_crate", f"V10_Crate_{tag}", loc=(gx + 0.35, -0.22, 0.0),
+                                             rot_deg=(0, 0, -8), keep_submeshes=["_a"], target_height=0.38, darken_mult=0.46)
             if cr: fg_list.append(cr)
 
-        # Lantern post + swinging Lantern_01 + warm amber light reflecting vertically in wet mud!
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(gx + 1.16, 0.42, 1.02))
-        lp = bpy.context.active_object; lp.name = f"V9_LanPost_{tag}"; lp.scale = (0.066, 0.066, 2.04); lp.data.materials.append(post_m)
+        # Real `pf_oak_plank_tile` timber lantern post + swinging Lantern_01 + warm amber light reflecting vertically in wet mud!
+        v10.spawn_v11_glb_instance("pf_oak_plank_tile", f"V9_LanPost_{tag}",
+                                   loc=(gx + 1.16, 0.42, 1.02), rot_deg=(0, 90, 0),
+                                   target_dims=(2.04, 0.072, 0.072), center_z=True, override_mat=post_m)
         lpiv = bpy.data.objects.new(f"V9_LanPiv_{tag}", None); bpy.context.collection.objects.link(lpiv)
         lpiv.location = (gx + 1.24, 0.36, 1.84)
         lan = v7.load_v7_asset("Lantern_01", f"V9_Lantern_{tag}", loc=(0, 0, -0.38), rot_deg=(0, 0, -25), target_height=0.35)
@@ -840,14 +864,16 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
         lpt.parent = lpiv
         sd.animate_lantern_shockwave(lpiv, f_fire, amp_deg=5.5)
 
-        # Scattered brass shell casings + wet clods beside wheels & trail
+        # Scattered REAL Polyfork `pf_artillery_shell` spent brass casings beside wheels & trail!
         rng_g = random.Random(1917 + gi * 31)
         for si in range(7):
             sx = gx - 1.45 + rng_g.uniform(-0.35, 0.85)
             sy = rng_g.uniform(-0.22, 0.48)
-            bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.026, depth=0.24, location=(sx, sy, 0.026))
-            sh = bpy.context.active_object; sh.name = f"V9_Shell_{tag}_{si}"
-            sh.rotation_euler = Euler((math.pi / 2, 0, rng_g.uniform(0, math.pi)), 'XYZ'); sh.data.materials.append(brass_m)
+            v10.spawn_v11_glb_instance(
+                "pf_artillery_shell", f"V9_Shell_{tag}_{si}", loc=(sx, sy, 0.042),
+                rot_deg=(90.0, 0.0, rng_g.uniform(0, 180)), target_dims=(0.085, 0.085, 0.32),
+                center_z=True, override_mat=brass_m,
+            )
         fg_list.append(v8.scatter_ground_debris(f"V9_Clods_{tag}", center=(gx - 0.35, 0.30), radius_xy=(1.5, 0.85),
                                                 count=12, size_range=(0.018, 0.042), mat=clod_m, seed=1917 + gi))
 
@@ -915,34 +941,35 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
         v9.set_v9_pose(asst4, f, head_rot=(0.0, 0.0, -0.18), expected_ground_z=0.0)
     all_chars.append(asst4)
 
-    # Upright Green Artillery Shells in Open Wooden Rack right beside Gun #4 (`X = 17.55`, exact `f0448/f0476/f0489`!)
+    # Upright REAL Polyfork `pf_artillery_shell` Shells in Real `wooden_crate_01` Open Wooden Rack right beside Gun #4!
     rack_root = bpy.data.objects.new("V9_ShellRackG4", None); bpy.context.collection.objects.link(rack_root)
     rack_root.location = (17.55, 0.58, 0.0)
     for ri in range(4):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.056, depth=0.52, location=(ri * 0.15, 0.0, 0.26))
-        rs = bpy.context.active_object; rs.parent = rack_root; rs.data.materials.append(green_shell_m)
-        bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.056, radius2=0.012, depth=0.16, location=(ri * 0.15, 0.0, 0.60))
-        rc = bpy.context.active_object; rc.parent = rack_root; rc.data.materials.append(green_shell_m)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.22, 0.0, 0.16))
-    rk = bpy.context.active_object; rk.parent = rack_root; rk.scale = (0.72, 0.24, 0.26); rk.data.materials.append(dk_wood)
+        v10.spawn_v11_glb_instance(
+            "pf_artillery_shell", f"V9_G4Shell_{ri}", loc=(ri * 0.16, 0.0, 0.04),
+            rot_deg=(0, 0, ri * 30), target_dims=(0.135, 0.135, 0.66),
+            parent=rack_root, override_mat=green_shell_m,
+        )
+    v10.spawn_v11_glb_instance("wooden_crate_01", "V9_G4ShellCrate", loc=(0.24, 0.0, 0.0),
+                               rot_deg=(0, 0, 0), target_dims=(0.76, 0.26, 0.26),
+                               parent=rack_root, override_mat=dk_wood)
 
-    # 3. SHOT 4B STAGE: TALL WOODEN L-BRACKET LAMP POST + HERO #5 ON DARK AMMO CHEST + TINY BRASS NAVAL CANNON!
-    # Vector-verified 3D coordinates so continuous camera orbit from Gun #4 frames Hero #5 LEFT, Tiny Cannon CENTER,
-    # and Full-Size Gun #4 + Green Shells RIGHT-MIDGROUND (`f0476/f0484/f0489` exact scale-contrast composition!)
+    # 3. SHOT 4B STAGE: TALL REAL-GLB WOODEN L-BRACKET LAMP POST + HERO #5 ON REAL AMMO CHEST + TINY BRASS NAVAL CANNON!
     h5_yaw = math.radians(22.0)  # Faces angled camera cleanly!
-    # 3A. Tall Warm Wooden L-Bracket Lamp Post directly behind Hero #5's right shoulder (`f0454/f0458/f0476`!)
     l_base = Vector((17.36, -3.72, 0.0))
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=l_base + Vector((0, 0, 1.15)))
-    l_post = bpy.context.active_object; l_post.name = "V9_Shot4B_LPost"; l_post.scale = (0.072, 0.072, 2.30); l_post.data.materials.append(wood_post_m)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=l_base + Vector((0.24, 0.10, 2.26)))
-    l_arm = bpy.context.active_object; l_arm.scale = (0.56, 0.068, 0.068); l_arm.rotation_euler = Euler((0, 0, h5_yaw), 'XYZ'); l_arm.data.materials.append(post_m)
+    l_post = v10.spawn_v11_glb_instance("pf_oak_plank_tile", "V9_Shot4B_LPost",
+                                        loc=tuple(l_base + Vector((0, 0, 1.15))), rot_deg=(0, 90, 0),
+                                        target_dims=(2.30, 0.078, 0.078), center_z=True, override_mat=wood_post_m)
+    v10.spawn_v11_glb_instance("pf_oak_plank_tile", "V9_Shot4B_LArm",
+                               loc=tuple(l_base + Vector((0.24, 0.10, 2.26))), rot_deg=(0, 0, 22.0),
+                               target_dims=(0.56, 0.072, 0.072), center_z=True, override_mat=post_m)
     lan_pos = l_base + Vector((0.44, 0.18, 1.80))
     v7.load_v7_asset("Lantern_01", "V9_Shot4B_Lantern", loc=tuple(lan_pos), rot_deg=(0, 0, 15), target_height=0.38)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.064, location=lan_pos + Vector((0, 0, 0.14)))
     tl_g = bpy.context.active_object; tl_g.visible_shadow = False
     tl_g.data.materials.append(v6.a.make_emis_mat("V9_Shot4B_LanCore", (1.0, 0.82, 0.36), strength=30.0))
     v6.add_point_light("V9_Shot4B_LanPt", tuple(lan_pos + Vector((0.0, -0.15, 0.10))), energy=165.0, col_rgb=(1.0, 0.74, 0.30), radius=0.14)
-    mg_list.append(l_post)
+    if l_post: mg_list.append(l_post)
 
     # 3B. Two-Tone Dark Ammo Chest + Miniature Antique Brass 4-Wheeled Naval Cannon + SLIM Tiny Sandbag Ring!
     h5_loc = Vector((17.85, -4.18, 0.0))
@@ -983,14 +1010,18 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
     ntf.links.new(trtf.outputs["BSDF"], mxtf.inputs[1]); ntf.links.new(emtf.outputs["Emission"], mxtf.inputs[2])
     ntf.links.new(mxtf.outputs["Shader"], otf.inputs["Surface"])
 
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.125, location=mz_t + t_fwd * 0.16)
+    # Vivid glowing miniature orange-gold muzzle "poof!" (`REF f0476`: hot crisp inner core + soft fiery outer glow!)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.14, location=mz_t + t_fwd * 0.18 + Vector((0, 0, 0.03)))
     t_flame = bpy.context.active_object; t_flame.name = "V9_TinyPoofFlame"; t_flame.visible_shadow = False
     t_flame.rotation_euler = Euler((0.0, -0.05, h5_yaw), 'XYZ')
     for p in t_flame.data.polygons: p.use_smooth = True
     t_flame.data.materials.append(tf_m)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.058, location=(0.0, 0.0, 0.0))
+    t_core = bpy.context.active_object; t_core.name = "V9_TinyPoofCore"; t_core.parent = t_flame; t_core.visible_shadow = False
+    t_core.data.materials.append(v6.a.make_emis_mat("V9_TinyPoofCoreM", (1.0, 0.72, 0.16), strength=52.0))
     v6.key_vis_tree(t_flame, F_START, False); v6.key_vis_tree(t_flame, f_tiny, True); v6.key_vis_tree(t_flame, f_tiny + 3, False)
-    v6.key_scale(t_flame, f_tiny,     (2.25, 1.05, 1.05))
-    v6.key_scale(t_flame, f_tiny + 1, (2.60, 1.18, 1.18))
+    v6.key_scale(t_flame, f_tiny,     (2.25, 1.12, 1.12))
+    v6.key_scale(t_flame, f_tiny + 1, (2.60, 1.25, 1.25))
     v6.key_scale(t_flame, f_tiny + 2, (1.25, 0.62, 0.62))
 
     # Tiny cozy warm orange bounce light illuminating miniature sandbags & brass barrel (`f0476..f0479`)
@@ -1021,12 +1052,12 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
     v9.schedule_faces_with_blinks(
         ch5,
         [
-            (F_START, "face_smug.png"),
-            (464,     "face_brace_clench_clean.png"),  # Clean dramatic ear-plug brace (`f0476` — ZERO sweat drop!)
+            (F_START, "face_smug.png"),                # Calm smug smirk on reveal (`REF f0464` exact!)
+            (472,     "face_brace_clench_clean.png"),  # Dramatic ear-plug brace right before poof (`REF f0476`!)
             (481,     "face_shut_wavy.png"),           # Teeth relax into wavy frown (`f0481-f0483`)
             (484,     "face_peek_one_eye_wavy.png"),   # ICONIC 1-EYED PEEK (`f0484` exact!)
             (485,     "face_peek_one_eye_grin.png"),   # 1-eyed mischievous grin (`f0485-f0487`)
-            (488,     "face_happy_proud_v9.png"),      # Beaming proud crescent smile (`f0489` exact!)
+            (488,     "face_happy_proud_v9.png"),      # Beaming proud crescent smile (`f0489/f0492` exact!)
         ],
     )
 
@@ -1034,7 +1065,7 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
     r5_origin = h5_seat.copy()
 
     for f in range(F_START, F_END + 1):
-        ear_u = v9.interp_track(f, [(F_START, 0.0, "hold"), (461, 0.0, "out_back"), (465, 1.0, "hold"),
+        ear_u = v9.interp_track(f, [(F_START, 0.0, "hold"), (468, 0.0, "out_back"), (473, 1.0, "hold"),
                                     (480, 1.0, "smooth"), (484, 0.42, "smooth"), (487, 0.0, "hold"), (F_END, 0.0)])
         akimbo_u = v9.interp_track(f, [(F_START, 0.0, "hold"), (484, 0.0, "out_back"), (487, 1.0, "hold"), (F_END, 1.0)])
         proud_bob = 0.03 * math.sin((f - 488) * 0.45) * math.exp(-0.18 * (f - 488)) if f >= 488 else 0.0
@@ -1110,29 +1141,42 @@ def build_act2_part2_night_cannons(w=540, h=960, samples=24, motion_blur=False):
     wo = bpy.data.objects.new("V9_NightSkyWireObj", cd_w); bpy.context.collection.objects.link(wo)
     wo.data.materials.append(v6.get_limb_ink_mat()); bg_list.append(wo)
 
-    # 5. SMART RICKS CAMERA — CONTINUOUS 1-TAKE DOLLY RIGHT + CURVED ORBIT ONTO HERO #5 & TINY CANNON!
+    # 5. SMART RICKS CAMERA — CONTINUOUS 1-TAKE DOLLY RIGHT + WIDE CLEAR ORBIT AROUND HERO #5 (`0% collision at f0442`!)
     smart_cam = sd.SmartRicksCamera("Cam_Act2P2_NightCannons", f_start=F_START, f_end=F_END)
-    # Segment 1 (`f374 -> f444`): Fast steady lateral dolly right (+0.38m framing -> Gunner #3 centered-left, full blast right!)
+    # Segment 1A (`f374 -> f420`): Lateral dolly leading +0.75m right so Gun #3 blast (`f0414`) sits fully INSIDE right 40%!
     smart_cam.add_segment(
-        374, 444,
-        loc0=(1.02, -5.20, 1.42), loc1=(18.32, -5.20, 1.42),
-        tgt0=(0.82,  0.90, 1.18), tgt1=(18.02,  0.90, 1.18),
+        374, 420,
+        loc0=(1.40, -5.30, 1.42), loc1=(12.20, -5.30, 1.42),
+        tgt0=(1.90,  0.90, 1.18), tgt1=(12.95,  0.90, 1.18),
         lens0=27.0, lens1=27.0, curve="linear"
     )
-    # Segment 2 (`f444 -> f470`): Smooth curved orbit settling so Hero #5 is LEFT, Tiny Brass Cannon CENTER,
-    # and Gunner #4 + Assistant + Full-Size Gun #4 sit cleanly separated in upper-center-right midground!
+    # Segment 1B (`f420 -> f444`): Glide past Gun #4 & green shell rack (`f0442` clean! Stays 2.9m clear left of Hero #5!)
     smart_cam.add_segment(
-        444, 470,
-        loc0=(18.32, -5.20, 1.42), loc1=(19.80, -7.42, 1.24),
-        tgt0=(18.02,  0.90, 1.18), tgt1=(16.25,  1.15, 1.02),
-        lens0=27.0, lens1=30.5, curve="ease_in_out"
+        420, 444,
+        loc0=(12.20, -5.30, 1.42), loc1=(15.40, -5.50, 1.40),
+        tgt0=(12.95,  0.90, 1.18), tgt1=(16.55,  0.90, 1.16),
+        lens0=27.0, lens1=27.0, curve="linear"
     )
-    # Segment 3 (`f470 -> f499`): Ultra-gentle hold/micro-drift framing Hero #5, Tiny Cannon & Gun #4!
+    # Segment 2A (`f444 -> f456`): Wide pull-back arc clearing Hero #5 (`y=-7.15`, 3.0m clear of chest & L-post!)
     smart_cam.add_segment(
-        470, 499,
-        loc0=(19.80, -7.42, 1.24), loc1=(19.86, -7.28, 1.23),
-        tgt0=(16.25,  1.15, 1.02), tgt1=(16.28,  1.15, 1.01),
-        lens0=30.5, lens1=30.8, curve="linear", creep_hold=True
+        444, 456,
+        loc0=(15.40, -5.50, 1.40), loc1=(18.10, -7.15, 1.28),
+        tgt0=(16.55,  0.90, 1.16), tgt1=(16.65,  0.45, 1.06),
+        lens0=27.0, lens1=29.0, curve="smootherstep"
+    )
+    # Segment 2B (`f456 -> f466`): Ease cleanly into Shot 4B framing (`REF f0464/f0476` Hero #5 LEFT + FULL Tiny Cannon & Flame RIGHT!)
+    smart_cam.add_segment(
+        456, 466,
+        loc0=(18.10, -7.15, 1.28), loc1=(20.08, -7.65, 1.24),
+        tgt0=(16.65,  0.45, 1.06), tgt1=(16.62,  1.15, 1.02),
+        lens0=29.0, lens1=29.0, curve="ease_out"
+    )
+    # Segment 3 (`f466 -> f499`): Ultra-gentle hold framing Hero #5, FULL Miniature Cannon + Poof Flame & Gun #4!
+    smart_cam.add_segment(
+        466, 499,
+        loc0=(20.08, -7.65, 1.24), loc1=(20.14, -7.50, 1.23),
+        tgt0=(16.62,  1.15, 1.02), tgt1=(16.65,  1.15, 1.01),
+        lens0=29.0, lens1=29.3, curve="linear", creep_hold=True
     )
 
     # Authentic 7-frame Impact Kicks on ALL 4 big cannon blasts — ZERO shake on Tiny Brass Cannon #5!

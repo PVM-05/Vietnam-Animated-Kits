@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<title>PVM Studio V12 — Camera Editor (60fps Fly)</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0d1017;color:#e6ecf5;font-family:"Segoe UI",system-ui,sans-serif;height:100vh;display:flex;overflow:hidden}
+  #stageWrap{flex:1;display:flex;align-items:center;justify-content:center;background:#07090e;position:relative}
+  #viewportBox{position:relative;height:94vh;aspect-ratio:9/16;border:2px solid #2a3347;border-radius:10px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.6)}
+  #canvas3d{width:100%;height:100%;display:block}
+  #capGuide{position:absolute;left:0;right:0;top:70.5%;border-top:1.5px dashed rgba(255,212,59,.75);pointer-events:none;text-align:center;font-size:11px;color:#ffd43b;text-shadow:0 1px 3px #000}
+  #hudBadge{position:absolute;top:10px;left:10px;background:rgba(12,16,24,.78);padding:5px 10px;border-radius:6px;font-size:12px;color:#ffd43b;pointer-events:none}
+  #panel{width:410px;background:#141923;border-left:1px solid #263044;padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+  h2{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+  h2 a{color:#7cc4fa;font-size:12px;text-decoration:none}
+  select,button,input[type=range]{font-family:inherit}
+  select{width:100%;background:#1e2636;color:#eef2f8;border:1px solid #32405c;border-radius:6px;padding:7px 9px;font-size:13px}
+  .row{display:flex;gap:8px;align-items:center}
+  button{background:#232e42;color:#eef2f8;border:1px solid #384866;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;font-weight:600}
+  button:hover{background:#2e3d59}
+  button.primary{background:#e6a817;color:#111;border-color:#ffd43b}
+  button.primary:hover{background:#f7be34}
+  button.active{background:#2f9e44;border-color:#51cf66;color:#fff}
+  #wordBar{display:flex;flex-wrap:wrap;gap:5px;max-height:110px;overflow-y:auto;background:#0f131c;padding:8px;border-radius:8px;border:1px solid #222b3d}
+  .wchip{padding:3px 7px;border-radius:4px;background:#1d2536;font-size:12px;cursor:pointer;color:#cbd5e1}
+  .wchip:hover{background:#2c3a54}
+  .wchip.cur{background:#f4c44e;color:#111;font-weight:700}
+  #keysList{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+  .krow{display:flex;align-items:center;justify-content:space-between;background:#1a2130;border:1px solid #293449;border-radius:6px;padding:6px 8px;font-size:12px}
+  .krow.sel{border-color:#ffd43b;background:#262d3d}
+  .kbtns{display:flex;gap:4px}
+  .kbtns button{padding:3px 7px;font-size:11px}
+  .lbl{font-size:11px;color:#8fa1bc;text-transform:uppercase;letter-spacing:.05em}
+  #status{font-size:12px;color:#69db7c;min-height:18px}
+  .help{font-size:11px;color:#7f91ac;line-height:1.45;background:#10141e;padding:8px;border-radius:6px}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/three/build/three.module.js",
+    "three/addons/": "/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stageWrap">
+  <div id="viewportBox">
+    <canvas id="canvas3d"></canvas>
+    <div id="capGuide">Caption 70.5% Safe Line</div>
+    <div id="hudBadge">FOV 46° · 42.3mm</div>
+  </div>
+</div>
+<div id="panel">
+  <h2><span>Camera Editor · V12</span><a id="bgmLink" href="/bgm">BGM Picker →</a></h2>
+  <div class="row">
+    <select id="projSel" style="flex:1"></select>
+    <select id="shotSel" style="flex:1.4"></select>
+  </div>
+  <div class="row">
+    <button id="btnPlay">▶ Play shot</button>
+    <button id="btnFly">✈ Fly camera (WASD)</button>
+    <label style="font-size:12px;margin-left:auto"><input type="checkbox" id="chkCap" checked/> 70.5%</label>
+  </div>
+  <div class="row">
+    <span class="lbl" id="tLabel" style="width:70px">0.00 s</span>
+    <input type="range" id="scrub" min="0" max="5" step="0.01" value="0" style="flex:1"/>
+  </div>
+  <div>
+    <div class="lbl" style="margin-bottom:4px">Words in this shot (click to jump)</div>
+    <div id="wordBar"></div>
+  </div>
+  <div class="row">
+    <span class="lbl" style="width:74px">Zoom FOV</span>
+    <input type="range" id="fovSlider" min="18" max="85" step="0.5" value="46" style="flex:1"/>
+    <span id="fovVal" style="font-size:12px;width:42px;text-align:right">46°</span>
+  </div>
+  <div class="row">
+    <span class="lbl" style="width:74px">Roll deg</span>
+    <input type="range" id="rollSlider" min="-12" max="12" step="0.5" value="0" style="flex:1"/>
+    <span id="rollVal" style="font-size:12px;width:42px;text-align:right">0°</span>
+  </div>
+  <div>
+    <div class="lbl" style="margin-bottom:4px">Keys of this shot (Catmull-Rom Spline)</div>
+    <div id="keysList"></div>
+  </div>
+  <div class="row">
+    <button id="btnAddKey" style="flex:1">+ Add key here</button>
+    <button id="btnReplaceKey">Replace sel</button>
+    <button id="btnReset">Reset</button>
+  </div>
+  <button id="btnSave" class="primary" style="width:100%;padding:9px">💾 Save cameras.json (Blender Z-Up)</button>
+  <div id="status">Ready. Pick a shot, scrub or click a word, fly camera, then Save.</div>
+  <div class="help">
+    <b>How to fly:</b> Enable <b>Fly camera</b> → drag canvas to look/orbit, <b>W A S D</b> move, <b>Q / E</b> down/up (hold <b>Shift</b> faster), wheel zoom. Two+ keys = smooth Catmull-Rom flying curve. Saves exact Blender Z-up coordinates &amp; Vertical FOV into <code>cameras.json</code>.
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+const qs = new URLSearchParams(location.search);
+let slug = qs.get('slug') || '';
+let state = { project: null, shots: [], timeline: {}, cameras: { shots: {} }, shotIdx: 0, t: 0, dur: 4.0, playing: false, fly: false, selKey: -1 };
+let mixer = null, currentRoot = null, audioEl = null;
+
+// Exact Blender Z-up <-> Three.js Y-up bridge
+const b2t = (v) => new THREE.Vector3(v[0], v[2], -v[1]);
+const t2b = (v) => [+v.x.toFixed(4), +(-v.z).toFixed(4), +v.y.toFixed(4)];
+const fovToLens = (fov) => (18.0 / Math.tan(THREE.MathUtils.degToRad(fov) * 0.5)).toFixed(1);
+
+// Three.js Renderer + Scene
+const canvas = document.getElementById('canvas3d');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1b2333);
+const camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.05, 500);
+camera.position.set(1.8, 1.4, 4.5);
+let camTarget = new THREE.Vector3(0, 1.0, 0);
+camera.lookAt(camTarget);
+
+const amb = new THREE.AmbientLight(0xffffff, 0.7); scene.add(amb);
+const sun = new THREE.DirectionalLight(0xfff4dd, 1.5); sun.position.set(6, 12, 8); scene.add(sun);
+const grid = new THREE.GridHelper(24, 24, 0x3b4a66, 0x222a3a); scene.add(grid);
+
+const draco = new DRACOLoader();
+draco.setDecoderPath('/three/examples/jsm/libs/draco/gltf/');
+const loader = new GLTFLoader();
+loader.setDRACOLoader(draco);
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+
+function curShot() { return state.shots[state.shotIdx] || { id: 'shot_01', f_start: 0, f_end: 120 }; }
+function curCamCfg() {
+  const sid = curShot().id;
+  if (!state.cameras.shots) state.cameras.shots = {};
+  if (!state.cameras.shots[sid]) {
+    state.cameras.shots[sid] = {
+      mode: 'spline', curve: 'catmull_rom', dof_macro: false, fstop: 2.2, impact_kicks: [],
+      keys: [
+        { t: 0.0, pos: [1.8, -4.5, 1.4], target: [0, 0, 1.0], fov: 46.0, roll: 0.0 },
+        { t: state.dur, pos: [-0.8, -3.5, 1.3], target: [0, 0, 1.0], fov: 42.0, roll: 0.0 }
+      ]
+    };
+  }
+  return state.cameras.shots[sid];
+}
+
+function evalCamAt(tSec) {
+  const ks = (curCamCfg().keys || []).slice().sort((a, b) => a.t - b.t);
+  if (!ks.length) return;
+  let pos, tgt, fov, roll;
+  if (ks.length === 1 || tSec <= ks[0].t) {
+    pos = b2t(ks[0].pos); tgt = b2t(ks[0].target); fov = ks[0].fov; roll = ks[0].roll || 0;
+  } else if (tSec >= ks[ks.length - 1].t) {
+    const k = ks[ks.length - 1];
+    pos = b2t(k.pos); tgt = b2t(k.target); fov = k.fov; roll = k.roll || 0;
+  } else {
+    let i = 0;
+    while (i < ks.length - 2 && ks[i + 1].t < tSec) i++;
+    const a = ks[i], b = ks[i+1];
+    const u = (tSec - a.t) / Math.max(1e-5, b.t - a.t);
+    const s = a.segment === 'drift' ? .85*u + .15*u*u*(3-2*u)
+      : u*u*u*(u*(u*6-15)+10);
+    if (ks.length === 2 || a.segment === 'drift' || a.segment === 'whip') {
+      pos = b2t(a.pos).lerp(b2t(b.pos), s);
+      tgt = b2t(a.target).lerp(b2t(b.target), s);
+      if (a.segment === 'whip') {
+        const v = b2t(a.target).sub(b2t(a.pos)), w = b2t(b.target).sub(b2t(b.pos));
+        const distance = v.length()*(1-s) + w.length()*s;
+        const rotation = new THREE.Quaternion().setFromUnitVectors(v.normalize(), w.normalize());
+        tgt = pos.clone().addScaledVector(v.applyQuaternion(new THREE.Quaternion().slerp(rotation,s)),distance);
+      }
+    } else {
+      const t = (i+u)/(ks.length-1);
+      const curve = key => new THREE.CatmullRomCurve3(ks.map(k => b2t(k[key])),false,'centripetal');
+      pos = curve('pos').getPoint(t);
+      tgt = curve('target').getPoint(t);
+    }
+    fov = a.fov + (b.fov-a.fov)*s;
+    roll = (a.roll||0) + ((b.roll||0)-(a.roll||0))*s;
+  }
+  camera.position.copy(pos);
+  camTarget.copy(tgt);
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+  camera.lookAt(camTarget);
+  camera.rotateZ(THREE.MathUtils.degToRad(roll));
+  updateHud(fov, roll);
+}
+
+function updateHud(fov, roll) {
+  document.getElementById('fovSlider').value = fov;
+  document.getElementById('fovVal').textContent = `${(+fov).toFixed(0)}°`;
+  document.getElementById('rollSlider').value = roll;
+  document.getElementById('rollVal').textContent = `${(+roll).toFixed(1)}°`;
+  document.getElementById('hudBadge').textContent = `FOV ${(+fov).toFixed(1)}° · ${fovToLens(fov)}mm · t=${state.t.toFixed(2)}s`;
+}
+
+function renderKeysUI() {
+  const list = document.getElementById('keysList');
+  list.innerHTML = '';
+  const ks = (curCamCfg().keys || []).sort((a, b) => a.t - b.t);
+  ks.forEach((k, idx) => {
+    const d = document.createElement('div');
+    d.className = 'krow' + (idx === state.selKey ? ' sel' : '');
+    d.innerHTML = `<span><b>${k.t.toFixed(2)} s</b> · fov ${k.fov.toFixed(0)}° (${fovToLens(k.fov)}mm)</span>`
+      + `<div class="kbtns"><button data-a="sel">Select</button><button data-a="copy">Copy here</button><button data-a="del">✕</button></div>`;
+    d.querySelector('[data-a=sel]').onclick = () => { state.selKey = idx; setTime(k.t); renderKeysUI(); };
+    d.querySelector('[data-a=copy]').onclick = () => {
+      ks.push({ t: +state.t.toFixed(2), pos: [...k.pos], target: [...k.target], fov: k.fov, roll: k.roll || 0 });
+      renderKeysUI();
+    };
+    d.querySelector('[data-a=del]').onclick = () => { ks.splice(idx, 1); state.selKey = -1; renderKeysUI(); };
+    list.appendChild(d);
+  });
+}
+
+function renderWordsUI() {
+  const bar = document.getElementById('wordBar');
+  bar.innerHTML = '';
+  const sh = curShot();
+  const fps = state.project?.fps || 30;
+  const s0 = sh.f_start / fps, s1 = sh.f_end / fps;
+  const words = (state.timeline?.words || []).filter(w => {
+    const wt = w.start ?? w.t ?? 0; return wt >= s0 - 0.1 && wt <= s1 + 0.1;
+  });
+  words.forEach((w) => {
+    const wt = Math.max(0, (w.start ?? w.t ?? 0) - s0);
+    const sp = document.createElement('span');
+    sp.className = 'wchip';
+    sp.textContent = w.word || w.text || '';
+    sp.dataset.t = wt.toFixed(2);
+    sp.onclick = () => setTime(wt);
+    bar.appendChild(sp);
+  });
+}
+
+function setTime(tSec) {
+  state.t = Math.max(0, Math.min(state.dur, tSec));
+  document.getElementById('scrub').value = state.t;
+  document.getElementById('tLabel').textContent = `${state.t.toFixed(2)} s`;
+  if (mixer) mixer.setTime(state.t);
+  if (!state.fly) evalCamAt(state.t);
+  document.querySelectorAll('.wchip').forEach(el => {
+    const wt = parseFloat(el.dataset.t);
+    el.classList.toggle('cur', Math.abs(wt - state.t) < 0.25);
+  });
+}
+
+async function loadShotPreview() {
+  const sh = curShot();
+  const fps = state.project?.fps || 30;
+  state.dur = Math.max(0.5, (sh.f_end - sh.f_start) / fps);
+  document.getElementById('scrub').max = state.dur.toFixed(2);
+  if (currentRoot) { scene.remove(currentRoot); currentRoot = null; mixer = null; }
+  const glbName = `preview_${sh.id}.glb`;
+  const url = `/project-files/${encodeURIComponent(slug)}/preview/${glbName}`;
+  document.getElementById('status').textContent = `Loading ${glbName}...`;
+  try {
+    const gltf = await loader.loadAsync(url);
+    currentRoot = gltf.scene;
+    scene.add(currentRoot);
+    if (gltf.animations && gltf.animations.length) {
+      mixer = new THREE.AnimationMixer(currentRoot);
+      gltf.animations.forEach(clip => mixer.clipAction(clip).play());
+    }
+    document.getElementById('status').textContent = `Loaded ${glbName} (${gltf.animations?.length || 0} anim clips).`;
+  } catch (e) {
+    document.getElementById('status').textContent = `No ${glbName} yet — showing reference grid (export preview from Blender first!).`;
+  }
+  renderWordsUI();
+  renderKeysUI();
+  setTime(0);
+}
+
+async function loadProject(pSlug) {
+  slug = pSlug;
+  document.getElementById('bgmLink').href = `/bgm?slug=${encodeURIComponent(slug)}`;
+  const res = await fetch(`/api/project/${encodeURIComponent(slug)}`);
+  const d = await res.json();
+  state.project = d.project;
+  state.shots = d.shots?.shots || [{ id: 'shot_01', f_start: 0, f_end: 120 }];
+  state.timeline = d.timeline || {};
+  state.cameras = d.cameras || { schema: 'pvm_cameras_v12', coord_space: 'blender_z_up', sensor_fit: 'VERTICAL', sensor_height_mm: 36.0, shots: {} };
+  const sSel = document.getElementById('shotSel');
+  sSel.innerHTML = '';
+  const fps = state.project?.fps || 30;
+  state.shots.forEach((s, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${s.id} · ${(s.f_start/fps).toFixed(1)}–${(s.f_end/fps).toFixed(1)}s`;
+    sSel.appendChild(opt);
+  });
+  state.shotIdx = 0;
+  if (d.has_voice) { audioEl = new Audio(`/project-files/${encodeURIComponent(slug)}/out/voice.wav`); }
+  await loadShotPreview();
+}
+
+// Fly controls (WASD / Q E / Mouse Drag Look)
+const keysDown = new Set();
+window.addEventListener('keydown', e => { if (state.fly) keysDown.add(e.key.toLowerCase()); });
+window.addEventListener('keyup', e => keysDown.delete(e.key.toLowerCase()));
+let dragging = false, lx = 0, ly = 0;
+canvas.addEventListener('mousedown', e => { if (state.fly) { dragging = true; lx = e.clientX; ly = e.clientY; } });
+window.addEventListener('mouseup', () => dragging = false);
+window.addEventListener('mousemove', e => {
+  if (!dragging || !state.fly) return;
+  const dx = (e.clientX - lx) * 0.005, dy = (e.clientY - ly) * 0.005;
+  lx = e.clientX; ly = e.clientY;
+  const off = camTarget.clone().sub(camera.position);
+  const sph = new THREE.Spherical().setFromVector3(off);
+  sph.theta -= dx; sph.phi = Math.max(0.1, Math.min(Math.PI - 0.1, sph.phi - dy));
+  camTarget.copy(camera.position).add(new THREE.Vector3().setFromSpherical(sph));
+  camera.lookAt(camTarget);
+});
+canvas.addEventListener('wheel', e => {
+  if (!state.fly) return;
+  const fwd = camTarget.clone().sub(camera.position).normalize();
+  camera.position.addScaledVector(fwd, -e.deltaY * 0.003);
+  camTarget.addScaledVector(fwd, -e.deltaY * 0.003);
+});
+
+// UI Wiring
+document.getElementById('shotSel').onchange = e => { state.shotIdx = +e.target.value; state.selKey = -1; loadShotPreview(); };
+document.getElementById('projSel').onchange = e => loadProject(e.target.value);
+document.getElementById('scrub').oninput = e => setTime(+e.target.value);
+document.getElementById('chkCap').onchange = e => { document.getElementById('capGuide').style.display = e.target.checked ? 'block' : 'none'; };
+document.getElementById('btnFly').onclick = () => {
+  state.fly = !state.fly;
+  document.getElementById('btnFly').classList.toggle('active', state.fly);
+};
+document.getElementById('btnPlay').onclick = () => {
+  state.playing = !state.playing;
+  document.getElementById('btnPlay').textContent = state.playing ? '⏸ Pause' : '▶ Play shot';
+  if (audioEl) {
+    const fps = state.project?.fps || 30;
+    if (state.playing) { audioEl.currentTime = curShot().f_start / fps + state.t; audioEl.play(); }
+    else audioEl.pause();
+  }
+};
+document.getElementById('fovSlider').oninput = e => {
+  camera.fov = +e.target.value; camera.updateProjectionMatrix();
+  updateHud(camera.fov, +document.getElementById('rollSlider').value);
+};
+document.getElementById('rollSlider').oninput = e => {
+  camera.lookAt(camTarget); camera.rotateZ(THREE.MathUtils.degToRad(+e.target.value));
+  updateHud(camera.fov, +e.target.value);
+};
+document.getElementById('btnAddKey').onclick = () => {
+  const cfg = curCamCfg();
+  cfg.keys.push({ t: +state.t.toFixed(2), pos: t2b(camera.position), target: t2b(camTarget), fov: +camera.fov.toFixed(1), roll: +document.getElementById('rollSlider').value });
+  renderKeysUI();
+};
+document.getElementById('btnReplaceKey').onclick = () => {
+  const cfg = curCamCfg();
+  if (state.selKey >= 0 && cfg.keys[state.selKey]) {
+    cfg.keys[state.selKey] = { ...cfg.keys[state.selKey], pos: t2b(camera.position), target: t2b(camTarget), fov: +camera.fov.toFixed(1), roll: +document.getElementById('rollSlider').value };
+    renderKeysUI();
+  }
+};
+document.getElementById('btnReset').onclick = () => { delete state.cameras.shots[curShot().id]; renderKeysUI(); evalCamAt(state.t); };
+document.getElementById('btnSave').onclick = async () => {
+  const payload = Object.assign({ schema: 'pvm_cameras_v12', coord_space: 'blender_z_up', sensor_fit: 'VERTICAL', sensor_height_mm: 36.0 }, state.cameras);
+  const res = await fetch(`/api/cameras/${encodeURIComponent(slug)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const out = await res.json();
+  document.getElementById('status').textContent = out.ok ? `✅ Saved cameras.json -> ${out.path}` : `❌ ${JSON.stringify(out.errors)}`;
+};
+
+let lastTs = performance.now();
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(0.1, (now - lastTs) / 1000); lastTs = now;
+  if (state.fly) {
+    const spd = (keysDown.has('shift') ? 4.5 : 1.8) * dt;
+    const fwd = camTarget.clone().sub(camera.position).normalize();
+    const right = new THREE.Vector3().crossVectors(fwd, camera.up).normalize();
+    const move = new THREE.Vector3();
+    if (keysDown.has('w')) move.addScaledVector(fwd, spd);
+    if (keysDown.has('s')) move.addScaledVector(fwd, -spd);
+    if (keysDown.has('d')) move.addScaledVector(right, spd);
+    if (keysDown.has('a')) move.addScaledVector(right, -spd);
+    if (keysDown.has('e')) move.y += spd;
+    if (keysDown.has('q')) move.y -= spd;
+    camera.position.add(move); camTarget.add(move);
+  }
+  if (state.playing) {
+    let nt = state.t + dt;
+    if (nt >= state.dur) { nt = 0; if (audioEl) audioEl.currentTime = curShot().f_start / (state.project?.fps || 30); }
+    setTime(nt);
+  }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(tick);
+
+// Bootstrap project list
+(async () => {
+  const pr = await (await fetch('/api/projects')).json();
+  const sel = document.getElementById('projSel');
+  (pr.projects || []).forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+  const targetSlug = slug || pr.default;
+  if (targetSlug) { sel.value = targetSlug; await loadProject(targetSlug); }
+})();
+</script>
+</body>
+</html>

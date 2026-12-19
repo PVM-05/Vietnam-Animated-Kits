@@ -1,0 +1,35 @@
+{
+  "revision": "917403178e2fb14b",
+  "mode": "visual",
+  "ok": true,
+  "editorial": {
+    "timeline": "PASS",
+    "total_joins": 0,
+    "dissolves": 0,
+    "ratio_status": "INSUFFICIENT_SAMPLE",
+    "caption_timing": "planned beat timing; compare with recorded narration",
+    "total_frames": 80
+  },
+  "scenes": [
+    {
+      "label": "trench",
+      "profile": "archive-study",
+      "camera_frames": 80,
+      "status": {
+        "source_range": "PASS",
+        "visible_mesh": "PASS",
+        "camera_transform": "PASS",
+        "graded_png": "PASS"
+      },
+      "gates": {
+        "source_range": [],
+        "visible_mesh": [],
+        "camera_transform": [],
+        "graded_png": []
+      },
+      "passed": 4,
+      "total": 4,
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "title": "Cú nảy bất ngờ",
+  "director": true,
+  "scenes": [
+    {
+      "id": "rung",
+      "world": "forest",
+      "light": "day_crisp",
+      "cast": {
+        "ban": {
+          "role": "traveler",
+          "at": [
+            0.34,
+            0.24,
+            0
+          ]
+        }
+      },
+      "props": {
+        "bong": {
+          "kind": "ball",
+          "at": [
+            -0.57,
+            -0.23,
+            1.27
+          ],
+          "radius": 0.16,
+          "roll": true
+        }
+      },
+      "beats": [
+        {
+          "seconds": 1.2,
+          "line": "Quả bóng rơi.",
+          "object": "bong",
+          "focus": "all",
+          "shot": "wide",
+          "react": [
+            "ban"
+          ],
+          "move": {
+            "bong": {
+              "velocity": [
+                0.72,
+                0,
+                0
+              ],
+              "bounce": 0.55
+            }
+          }
+        },
+        {
+          "seconds": 0.8,
+          "line": "Du khách giật mình.",
+          "focus": "ban",
+          "shot": "reaction"
+        }
+      ]
+    }
+  ]
+}

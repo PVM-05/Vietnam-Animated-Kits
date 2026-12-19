@@ -1,0 +1,186 @@
+{
+  "revision": "b1341c5394a1a283",
+  "mode": "visual",
+  "ok": true,
+  "editorial": {
+    "timeline": "PASS",
+    "total_joins": 0,
+    "dissolves": 0,
+    "ratio_status": "INSUFFICIENT_SAMPLE",
+    "caption_timing": "planned beat timing; compare with recorded narration",
+    "total_frames": 60
+  },
+  "scenes": [
+    {
+      "label": "rung",
+      "gates": {
+        "G1_GROUND": [],
+        "G2_ANATOMY": [],
+        "G3_CLIP": [],
+        "G4_DENSITY": [],
+        "G5_CAMERA_CLEAR": [],
+        "G6_ANIM_IK": [],
+        "G7_CRISP_SHADOW": [],
+        "G8_FACE_TRANSITION": [],
+        "G9_RICKS_PROFILE": []
+      },
+      "status": {
+        "G1_GROUND": "PASS",
+        "G2_ANATOMY": "PASS",
+        "G3_CLIP": "PASS",
+        "G4_DENSITY": "PASS",
+        "G5_CAMERA_CLEAR": "PASS",
+        "G6_ANIM_IK": "PASS",
+        "G7_CRISP_SHADOW": "PASS",
+        "G8_FACE_TRANSITION": "PASS",
+        "G9_RICKS_PROFILE": "PASS"
+      },
+      "total": 9,
+      "passed": 9,
+      "ok": true,
+      "samples": [
+        {
+          "frame": 0,
+          "key": "ban",
+          "xy": [
+            0.602,
+            0.336
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 0,
+          "key": "bong",
+          "xy": [
+            0.39,
+            0.421
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 15,
+          "key": "ban",
+          "xy": [
+            0.642,
+            0.32
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 15,
+          "key": "bong",
+          "xy": [
+            0.484,
+            0.622
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 18,
+          "key": "ban",
+          "xy": [
+            0.644,
+            0.329
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 18,
+          "key": "bong",
+          "xy": [
+            0.51,
+            0.587
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 26,
+          "key": "ban",
+          "xy": [
+            0.643,
+            0.339
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 26,
+          "key": "bong",
+          "xy": [
+            0.575,
+            0.586
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 31,
+          "key": "ban",
+          "xy": [
+            0.577,
+            0.388
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 35,
+          "key": "ban",
+          "xy": [
+            0.503,
+            0.419
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 36,
+          "key": "ban",
+          "xy": [
+            0.501,
+            0.417
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 48,
+          "key": "ban",
+          "xy": [
+            0.443,
+            0.455
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 51,
+          "key": "ban",
+          "xy": [
+            0.445,
+            0.44
+          ],
+          "blocked": false,
+          "outside": false
+        },
+        {
+          "frame": 59,
+          "key": "ban",
+          "xy": [
+            0.504,
+            0.387
+          ],
+          "blocked": false,
+          "outside": false
+        }
+      ],
+      "camera_frames": 60
+    }
+  ]
+}

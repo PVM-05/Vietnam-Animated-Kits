@@ -1,0 +1,162 @@
+[
+  {
+    "scene": "rung",
+    "frame": 0,
+    "line": "Quả bóng rơi.",
+    "decision": {
+      "intent": "impact",
+      "actor": "ban",
+      "object": "bong",
+      "focus": "all",
+      "shot": "wide",
+      "explicit_camera": false,
+      "mentioned": [
+        "bong"
+      ],
+      "review": false,
+      "contact": {
+        "prop": "bong",
+        "frame": 15,
+        "at": [
+          -0.22748903452898012,
+          -0.23,
+          0.0
+        ],
+        "speed": 4.666711904542642
+      }
+    },
+    "profile": "5b",
+    "contacts": [
+      {
+        "prop": "bong",
+        "frame": 15,
+        "at": [
+          -0.22748903452898012,
+          -0.23,
+          0.0
+        ],
+        "speed": 4.666711904542642
+      },
+      {
+        "prop": "bong",
+        "frame": 30,
+        "at": [
+          0.14927302748914142,
+          -0.23,
+          0.0
+        ],
+        "speed": 2.566691547498453
+      }
+    ],
+    "actions": {
+      "ban": {
+        "pose": "recoil",
+        "emotion": "surprised",
+        "look": "bong",
+        "delay": 17
+      }
+    },
+    "camera": {
+      "pos": [
+        -3.2437347649113484,
+        -6.860381853531681,
+        2.3736748024811734
+      ],
+      "target": [
+        -0.11499999999999996,
+        0.0049999999999999906,
+        0.77
+      ],
+      "drift_pos": [
+        -0.7510258744222259,
+        -6.600381259116905,
+        2.1805108410707246
+      ],
+      "drift_target": [
+        -0.11499999999999996,
+        0.0049999999999999906,
+        0.77
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 0
+    },
+    "effects": [
+      {
+        "kind": "dust",
+        "at": "bong",
+        "at_pct": 0.42857142857142855,
+        "contact": [
+          -0.22748903452898012,
+          -0.23,
+          0.0
+        ]
+      }
+    ],
+    "sounds": [
+      {
+        "frame": 15,
+        "sfx": "synth:thud",
+        "volume_db": -14
+      },
+      {
+        "frame": 26,
+        "sfx": "synth:swish",
+        "volume_db": -23
+      }
+    ]
+  },
+  {
+    "scene": "rung",
+    "frame": 36,
+    "line": "Du khách giật mình.",
+    "decision": {
+      "intent": "reaction",
+      "actor": "ban",
+      "object": "bong",
+      "focus": "ban",
+      "shot": "reaction",
+      "explicit_camera": false,
+      "mentioned": [
+        "ban"
+      ],
+      "review": false
+    },
+    "profile": "5c",
+    "contacts": [],
+    "actions": {
+      "ban": {
+        "pose": "recoil",
+        "emotion": "surprised",
+        "look": "bong"
+      }
+    },
+    "camera": {
+      "pos": [
+        -0.1587370389150467,
+        -3.3086984261276804,
+        1.7846487540496436
+      ],
+      "target": [
+        0.34,
+        0.24,
+        1.408
+      ],
+      "drift_pos": [
+        -0.6321046765054761,
+        -2.1660435049632047,
+        1.6807456494842248
+      ],
+      "drift_target": [
+        0.34,
+        0.24,
+        1.408
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 10
+    },
+    "effects": [],
+    "sounds": []
+  }
+]

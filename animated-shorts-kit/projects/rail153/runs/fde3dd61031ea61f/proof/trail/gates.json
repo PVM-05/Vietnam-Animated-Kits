@@ -1,0 +1,201 @@
+{
+  "label": "trail",
+  "gates": {
+    "G1_GROUND": [],
+    "G2_ANATOMY": [],
+    "G3_CLIP": [],
+    "G4_DENSITY": [],
+    "G5_CAMERA_CLEAR": [],
+    "G6_ANIM_IK": [],
+    "G7_CRISP_SHADOW": [],
+    "G8_FACE_TRANSITION": [],
+    "G9_RICKS_PROFILE": []
+  },
+  "status": {
+    "G1_GROUND": "NOT_APPLICABLE",
+    "G2_ANATOMY": "PASS",
+    "G3_CLIP": "PASS",
+    "G4_DENSITY": "PASS",
+    "G5_CAMERA_CLEAR": "PASS",
+    "G6_ANIM_IK": "PASS",
+    "G7_CRISP_SHADOW": "PASS",
+    "G8_FACE_TRANSITION": "PASS",
+    "G9_RICKS_PROFILE": "PASS"
+  },
+  "total": 9,
+  "passed": 8,
+  "ok": true,
+  "samples": [
+    {
+      "frame": 0,
+      "key": "linh",
+      "xy": [
+        0.524,
+        0.332
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 8,
+      "key": "linh",
+      "xy": [
+        0.493,
+        0.32
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 16,
+      "key": "linh",
+      "xy": [
+        0.484,
+        0.299
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 48,
+      "key": "linh",
+      "xy": [
+        0.533,
+        0.254
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 49,
+      "key": "locomotive",
+      "xy": [
+        0.318,
+        0.327
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 50,
+      "key": "locomotive",
+      "xy": [
+        0.295,
+        0.327
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 51,
+      "key": "locomotive",
+      "xy": [
+        0.273,
+        0.327
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 52,
+      "key": "locomotive",
+      "xy": [
+        0.25,
+        0.327
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 52,
+      "key": "linh",
+      "xy": [
+        0.536,
+        0.278
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 53,
+      "key": "locomotive",
+      "xy": [
+        0.227,
+        0.328
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 54,
+      "key": "locomotive",
+      "xy": [
+        0.204,
+        0.327
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 55,
+      "key": "locomotive",
+      "xy": [
+        0.181,
+        0.327
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 55,
+      "key": "linh",
+      "xy": [
+        0.523,
+        0.286
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 65,
+      "key": "linh",
+      "xy": [
+        0.541,
+        0.276
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 69,
+      "key": "linh",
+      "xy": [
+        0.54,
+        0.25
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 85,
+      "key": "linh",
+      "xy": [
+        0.487,
+        0.235
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 95,
+      "key": "linh",
+      "xy": [
+        0.517,
+        0.271
+      ],
+      "blocked": false,
+      "outside": false
+    }
+  ],
+  "camera_frames": 96
+}

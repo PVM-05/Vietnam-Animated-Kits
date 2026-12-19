@@ -247,10 +247,12 @@ def _make_progressive_painted_crack(name, parent, crack_ang, r_surf=0.455, z0=1.
     ink_m = bpy.data.materials.new(f"{name}_WetBlackInk")
     ink_m.use_nodes = True; nt = ink_m.node_tree; nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial"); bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Base Color"].default_value = (0.008, 0.008, 0.012, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.22   # Slightly glossy wet black paint inside carved groove!
+    bsdf.inputs["Base Color"].default_value = (0.010, 0.009, 0.012, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.94   # Velvety matte charcoal bark fissure (ZERO glossy white plastic glare on f0685!)
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.04
     if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.65
+        bsdf.inputs["Coat Weight"].default_value = 0.0
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
     # Carve subtle dark-shaded recessed raw wood bevel inside the real trunk groove (ZERO bright floating macaroni rim wires!)
@@ -266,7 +268,7 @@ def _make_progressive_painted_crack(name, parent, crack_ang, r_surf=0.455, z0=1.
         p0, a0 = _pt_at_u(u_nodes[si])
         p1, a1 = _pt_at_u(u_nodes[si + 1])
         cd = bpy.data.curves.new(f"{name}_InkSeg_{si}C", 'CURVE'); cd.dimensions = '3D'
-        cd.bevel_depth = 0.020 if (1 <= si <= 5) else 0.013
+        cd.bevel_depth = 0.015 if (1 <= si <= 5) else 0.010
         cd.bevel_resolution = 3; cd.use_fill_caps = True
         sp = cd.splines.new('POLY'); sp.points.add(1)
         # Recessed cleanly inside the physically carved V-groove so real bark ridges frame the dark painted fissure naturally!
@@ -315,20 +317,15 @@ def _make_v9_bow_saw(name="V9_BowSaw"):
 
 
 def _make_red_striped_paint_tin(name="V9_PaintTin", loc=(0, 0, 0)):
-    """Exact `f0626` White Cylindrical Paint Tin with Two Horizontal Red Stripes."""
+    """V11 Real-GLTF Paint Tin (`pot_enamel_01` / `oil_tin` — ZERO bare primitive cylinders, `REF f0626`!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
     root.location = Vector(loc)
-    white_m = v6.a.make_matte_mat(f"{name}_W", (0.86, 0.85, 0.82), (0.48, 0.48, 0.50), rough=0.38)
-    red_m = v6.a.make_matte_mat(f"{name}_R", (0.76, 0.12, 0.10), (0.38, 0.06, 0.05), rough=0.40)
-    dark_m = v6.a.make_matte_mat(f"{name}_Ink", (0.04, 0.04, 0.05), (0.02, 0.02, 0.02), rough=0.32)
-
-    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.11, depth=0.22, location=(0, 0, 0.11))
-    can = bpy.context.active_object; can.parent = root; can.data.materials.append(white_m)
-    for sz in (0.075, 0.145):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.113, depth=0.026, location=(0, 0, sz))
-        st = bpy.context.active_object; st.parent = root; st.data.materials.append(red_m)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.095, depth=0.015, location=(0, 0, 0.218))
-    pt = bpy.context.active_object; pt.parent = root; pt.data.materials.append(dark_m)
+    aid = "pot_enamel_01" if v10.has_3d_asset("pot_enamel_01") else "oil_tin"
+    tin = v10.load_v10_isolated_asset(aid, f"{name}_GLTF", loc=(0, 0, 0), rot_deg=(0, 0, 18),
+                                      target_height=0.24, darken_mult=0.95, tint_rgb=(1.05, 0.96, 0.92))
+    if tin:
+        tin.parent = root
     return root
 
 
@@ -349,27 +346,25 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
         m_key.data.energy = ek; m_key.data.keyframe_insert("energy", frame=fi)
         m_rim.data.energy = er; m_rim.data.keyframe_insert("energy", frame=fi)
 
-    # High Glowing Full Moon floating upper-left above soldier's helmet (`f0535/f0558` exact sky position!)
-    moon_o = v6.add_full_moon("V9_Act3FullMoon", loc=(-3.4, 21.0, 8.6), radius=0.96)
+    # High Crisp Glowing Full Moon cleanly high in upper-left night sky (NEVER blasting behind soldier's shoulder on `f0582`!)
+    moon_o = v6.add_full_moon("V9_Act3FullMoon", loc=(-4.6, 24.0, 12.6), radius=0.52)
     for mc in moon_o.children:
         if "Halo" in mc.name and mc.data.materials:
             for nd in mc.data.materials[0].node_tree.nodes:
                 if nd.type == 'MATH' and nd.operation == 'MULTIPLY':
-                    nd.inputs[1].default_value = 0.24
+                    nd.inputs[1].default_value = 0.16
 
-    # 2. VELVETY DAMP NIGHT MUD (raises roughness slightly -> soft warm amber pool instead of blown specular reflection!)
-    wet_m = v9env.make_v9_night_wet_mud_mat("V9_Act3WetMud")
-    for nd in wet_m.node_tree.nodes:
-        if nd.type == 'MAP_RANGE' and abs(nd.inputs["To Min"].default_value - 0.07) < 0.02:
-            nd.inputs["To Min"].default_value = 0.22
-            nd.inputs["To Max"].default_value = 0.46
-        elif nd.type == 'BSDF_PRINCIPLED' and "Coat Weight" in nd.inputs:
-            nd.inputs["Coat Weight"].default_value = 0.22
-            nd.inputs["Coat Roughness"].default_value = 0.26
+    # 2. V9.13 MIDNIGHT CRATERED NO-MAN'S-LAND W/ SHIMMERING MOONLIT PUDDLES (`REF f0582` cool slate-violet + `REF f0650` gleaming night pools!)
+    wet_m = v9env.make_v9_wet_clay_puddle_mat(
+        "V9_Act3WetMud", puddle_z=-0.16,
+        dry_col=(0.024, 0.022, 0.042), wet_col=(0.012, 0.015, 0.032),
+        water_col=(0.08, 0.12, 0.22), haze_col=(0.14, 0.20, 0.34), haze_start=12.0, haze_end=48.0, haze_amt=0.45
+    )
     terrain = v8.make_cratered_battlefield_terrain(
         "V9_Act3Terrain", mat=wet_m, size_x=64.0, size_y=64.0, center=(0.0, 10.0), nx=96, ny=72,
-        flat_zone_xy=(-2.6, 4.8, -4.5, 4.5),
-        craters=[(-3.6, 5.8, 2.8, 0.48), (4.6, 6.8, 3.0, 0.55), (-6.2, 11.5, 3.6, 0.72),
+        flat_zone_xy=(-2.6, 4.2, -4.5, 4.0),
+        craters=[(-3.6, 5.8, 2.8, 0.48), (4.6, 6.8, 3.0, 0.55), (1.8, 7.6, 2.4, 0.38),
+                 (3.4, 10.2, 2.8, 0.48), (-1.4, 9.8, 2.6, 0.44), (-6.2, 11.5, 3.6, 0.72),
                  (6.2, 12.2, 3.8, 0.75), (1.2, 14.5, 3.4, 0.65)],
         ridge_y=15.0, ridge_amp=1.05, seed=1918
     )
@@ -403,29 +398,37 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
         "V9_Act3CC0Tele", pts_xyz=[(-10.0, 14.5, 0.0), (-2.0, 14.8, 0.0), (6.0, 14.4, 0.0), (14.0, 14.6, 0.0)],
         height=4.0, darken_mult=0.42
     ))
-    bg_list.append(v9env.make_v9_farmland_horizon_band("V9_Act3NightHorizon", y_start=26.0, y_end=210.0, x_half=200.0, z_base=0.15, z_rise=3.8, side=1, haze_col=(0.05, 0.08, 0.15), albedo_mult=0.18))
-    bg_list.append(v9env.make_v9_european_horizon_village("V9_Act3NightVillage", loc=(3.2, 42.0, 0.25), rot_z_deg=-10.0, scale=0.52, include_church=True, haze_col=(0.05, 0.08, 0.15), albedo_mult=0.18))
-    for aid, nm, lp, rp, th in [
-        ("wooden_military_crate", "V9_Act3Crate",   (2.6, 0.25, 0.0),  (0, 0, -24), 0.48),
-        ("rusted_spade_01",       "V9_Act3Spade",   (2.15, 0.55, 0.0), (0, 0, 18),  0.92),
-        ("bark_debris_01",        "V9_Act3BarkDeb", (-1.35, 1.45, 0.0),(0, 0, 32),  0.22),
-        ("dead_tree_trunk",       "V9_Act3DeadTr",  (-6.8, 16.0, 0.0), (0, 86, 16), 3.8),
+    bg_list.append(v9env.make_v9_farmland_horizon_band("V9_Act3NightHorizon", y_start=26.0, y_end=210.0, x_half=200.0, z_base=0.15, z_rise=3.8, side=1, haze_col=(0.05, 0.08, 0.15), albedo_mult=0.16))
+    bg_list.append(v9env.make_v9_european_horizon_village("V9_Act3NightVillage", loc=(-12.5, 58.0, 0.25), rot_z_deg=-10.0, scale=0.45, include_church=True, haze_col=(0.05, 0.08, 0.15), albedo_mult=0.10))
+    import v10_real3d_kit as v10
+    for aid, nm, lp, rp, th, keep_s in [
+        ("old_military_crate",   "V10_Act3Crate",    (2.6,  0.25, 0.0), (0, 0, -24), 0.44, ["_a"]),
+        ("metal_jerrycan_green", "V10_Act3Jerry",    (2.95, 0.80, 0.0), (0, 0,  18), 0.46, None),
+        ("wooden_bucket_01",     "V10_Act3Bucket",   (-1.95,-0.55,0.0), (0, 0,  12), 0.36, None),
+        ("rusted_spade_01",      "V9_Act3Spade",     (2.15, 0.55, 0.0), (0, 0,  18), 0.92, None),
+        ("bark_debris_01",       "V9_Act3BarkDeb",   (-1.35,1.45, 0.0), (0, 0,  32), 0.22, None),
+        ("tree_stump_02",        "V10_Act3BgStump",  (-4.4, 9.8,  0.0), (0, 0,  42), 0.72, None),
+        ("namaqualand_boulder_02","V10_Act3Boulder", (4.8,  5.6, -0.08),(0, 0, -35), 0.58, None),
     ]:
-        pr = v7.load_v7_asset(aid, nm, loc=lp, rot_deg=rp, target_max_dim=th if aid == "dead_tree_trunk" else None,
-                              target_height=None if aid == "dead_tree_trunk" else th, darken_mult=0.52)
+        pr = v10.load_v10_isolated_asset(aid, nm, loc=lp, rot_deg=rp, keep_submeshes=keep_s, target_height=th, darken_mult=0.50)
         if pr: bg_list.append(pr)
-    # Tall coiled dark battlefield smoke plume visible behind felled log (`f0648`!)
+    for aid, nm, lp, rp, md in [
+        ("dead_tree_trunk_02", "V10_Act3DeadLog", (-6.2, 14.5, 0.0), (0, 8, 22), 4.2),
+        ("dead_quiver_trunk",  "V10_Act3DeadTr2", ( 7.4, 15.2, 0.0), (0, 4, -18), 3.6),
+    ]:
+        pr = v10.load_v10_isolated_asset(aid, nm, loc=lp, rot_deg=rp, target_max_dim=md, darken_mult=0.48)
+        if pr: bg_list.append(pr)
+    # Crisp slim coiled dark-slate smoke plume + soft radial moonlit battle-mist (ZERO rectangular cube glow bar on `f0650`!)
     bg_list.append(v9env.make_v9_diagonal_smoke_plume(
-        "V9_Act3CoiledSmoke", loc=(3.2, 14.5, 3.6), length=7.5, radius=1.05, tilt_deg=-14.0,
-        col_rgb=(0.14, 0.16, 0.22), density=1.8, f_start=F_START, f_end=F_END
+        "V9_Act3CoiledSmoke", loc=(3.2, 14.5, 3.8), length=8.5, radius=1.22, tilt_deg=-22.0,
+        col_rgb=(0.18, 0.21, 0.28), density=1.95, f_start=F_START, f_end=F_END
     ))
-    # Subtle cool moonlit mist bank behind fallen log (`f0648` moody dark slate blue — exact `PRINCIPLED_VOLUME` node type!)
-    mist_o = v9env.add_v9_golden_parapet_haze("V9_Act3NightMist", loc=(2.6, 9.2, 1.05), scale=(9.5, 4.2, 1.6), density=0.14)
+    mist_o = v9env.add_v9_golden_parapet_haze("V9_Act3NightMist", loc=(3.4, 11.5, 1.45), scale=(7.5, 4.8, 3.4), density=0.18)
     for nd in mist_o.data.materials[0].node_tree.nodes:
         if nd.type == 'PRINCIPLED_VOLUME':
-            nd.inputs["Color"].default_value = (0.55, 0.66, 0.88, 1.0)
-            nd.inputs["Emission Color"].default_value = (0.40, 0.52, 0.78, 1.0)
-            nd.inputs["Emission Strength"].default_value = 0.025
+            nd.inputs["Color"].default_value = (0.58, 0.68, 0.88, 1.0)
+            nd.inputs["Emission Color"].default_value = (0.48, 0.58, 0.80, 1.0)
+            nd.inputs["Emission Strength"].default_value = 0.045
     bg_list.append(mist_o)
     # Tiny glowing red-orange crater embers flanking the fallen log (`f0648` exact detail!)
     ember_m = v6.a.make_emis_mat("V9_CraterEmber", (1.0, 0.22, 0.06), strength=14.0)
@@ -437,8 +440,8 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
     bark_m = v9env.make_v9_crisp_bark_mat("V9_Act3CrispBark", ridge_col=(0.56, 0.48, 0.38),
                                           crevice_col=(0.015, 0.014, 0.022), haze_col=(0.30, 0.36, 0.50),
                                           haze_start=12.0, haze_end=42.0, haze_amt=0.28)
-    cut_wood_m = v9env.make_v9_wood_rings_mat("V9_FreshCutWood", light_col=(0.88, 0.68, 0.38), dark_col=(0.46, 0.28, 0.13))
-    hollow_in_m = v6.a.make_matte_mat("V9_HollowInner", (0.48, 0.30, 0.14), (0.04, 0.03, 0.04), rough=0.82)
+    cut_wood_m = v9env.make_v9_wood_rings_mat("V9_FreshCutWood", light_col=(0.82, 0.78, 0.74), dark_col=(0.64, 0.58, 0.54))
+    hollow_in_m = v6.a.make_matte_mat("V9_HollowInner", (0.78, 0.44, 0.14), (0.06, 0.035, 0.02), rough=0.72)
 
     tree_xy = Vector((0.0, 0.90, 0.0))
 
@@ -474,6 +477,14 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
             ang_x = v9.interp_track(f, [(553, 0.0, "ease_in"), (558, -54.0, "smooth"), (562, -88.0, "ease_out")])
             p_loc = Vector((0.0 + 0.85 * (u ** 1.4), 0.90 + 1.05 * (u ** 1.3), 0.46 - 0.02 * u))
             p_rot = (math.radians(ang_x), 0.0, math.radians(-26.0 * (u ** 1.6)))
+        elif f <= 598:
+            # Tuck fallen log cleanly behind right soldier during `f0582` skirt reveal so ZERO bright cut butt peeks beside skirt!
+            p_loc = Vector((1.78, 2.55, 0.42))
+            p_rot = (math.radians(-88.0), 0.0, math.radians(-26.0))
+        elif f <= 620:
+            u_b = (f - 598) / 22.0
+            p_loc = Vector((1.78, 2.55, 0.42)).lerp(Vector((0.85, 1.95, 0.44)), u_b)
+            p_rot = (math.radians(-88.0), 0.0, math.radians(-26.0))
         else:
             p_loc = Vector((0.85, 1.95, 0.44))
             p_rot = (math.radians(-88.0), 0.0, math.radians(-26.0))
@@ -500,30 +511,39 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
     cable = bpy.context.active_object; cable.name = "V9_FakeTreeWire"; cable.parent = fake_root
     cable.data.materials.append(v6.a.make_metal_mat("V9_SteelWireM", (0.58, 0.62, 0.70), 0.85, 0.28))
 
-    # Thin sculpted bark skirt petals active ONLY during the mechanical flare beat (`f0578..f0585` -> hidden cleanly on f0558 & f0586+!)
+    # 24 Sleek Sculpted Bark Skirt Petals + Warm Amber Inner Stump Glow active during flare (`REF f0582`!)
     flaps_grp = bpy.data.objects.new("V9_SkirtFlapsGrp", None); bpy.context.collection.objects.link(flaps_grp)
     flaps_grp.parent = fake_root
     flaps = []
-    n_flaps = 18
+    n_flaps = 24
     for fi in range(n_flaps):
         ang = fi * (math.tau / n_flaps)
         fpiv = bpy.data.objects.new(f"V9_SkirtFlapPiv_{fi:02d}", None); bpy.context.collection.objects.link(fpiv)
         fpiv.parent = flaps_grp
         fpiv.location = (math.cos(ang) * 0.56, math.sin(ang) * 0.56, 0.85)
         fpiv.rotation_euler = Euler((0.0, 0.0, ang), 'XYZ')
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.02, 0.0, -0.40))
-        fl = bpy.context.active_object; fl.parent = fpiv; fl.scale = (0.042, 0.19, 0.82)
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.015, 0.0, -0.40))
+        fl = bpy.context.active_object; fl.parent = fpiv; fl.scale = (0.032, 0.125, 0.80)
         fl.data.materials.append(bark_m)
         flaps.append((fpiv, ang))
+    # Glowing warm amber-gold inner cavity core tucked tightly INSIDE flared wooden skirt slats (`REF f0582`!)
+    sk_glow_m = v6.a.make_emis_mat("V9_SkirtAmberCoreM", (1.0, 0.52, 0.08), strength=3.6)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=0.45, depth=0.42, location=(0.0, 0.0, 0.24))
+    sk_core = bpy.context.active_object; sk_core.name = "V9_SkirtInnerGlow"; sk_core.parent = flaps_grp
+    sk_core.visible_shadow = False; sk_core.data.materials.append(sk_glow_m)
     v6.key_vis_tree(flaps_grp, F_START, False); v6.key_vis_tree(flaps_grp, 578, True); v6.key_vis_tree(flaps_grp, 586, False)
+    # Focused warm amber-gold interior cavity light centered INSIDE tree skirt `(0, 0.90, 0.44)` so outer midnight mud stays cool slate-violet!
+    skirt_pt = v6.add_point_light("V9_Act3SkirtInnerPt", (0.0, 0.90, 0.44), energy=0.0, col_rgb=(1.0, 0.48, 0.08), radius=0.10)
+    for fi, en in [(577, 0.0), (578, 120.0), (582, 185.0), (585, 85.0), (586, 0.0)]:
+        skirt_pt.data.energy = en; skirt_pt.data.keyframe_insert("energy", frame=fi)
 
-    # Animate Fake Tree Descent & Mechanical Skirt Flare (`f0558` dark hollow rim peeks top 15% -> `f0582` flares over stump -> `f0586` seated!)
+    # Animate Fake Tree Descent & Mechanical Skirt Flare (`f0558` dark hollow rim peeks top 15% -> `f0582` hovers & flares glowing golden over stump -> `f0586` seated!)
     for f in range(F_START, F_END + 1):
         z_drop = v9.interp_track(f, [
             (F_START, 5.80, "hold"), (555, 5.80, "linear"),
             (558, 3.82, "linear"),   # Only circular dark hollow bottom rim peeks at top-center (`f0558` exact!)
-            (578, 0.92, "smooth"),
-            (582, 0.44, "smooth"),   # Straddling top of stump (`f0582` exact!)
+            (578, 1.05, "smooth"),
+            (582, 0.68, "smooth"),   # Hovers cleanly over stump revealing blazing golden gap inside flared wooden skirt (`REF f0582`!)
             (586, 0.00, "ease_out"), # Snaps flush onto mud!
             (F_END, 0.00)
         ])
@@ -540,6 +560,8 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
             fpiv.rotation_euler = Euler((0.0, math.radians(-flare_deg), ang), 'XYZ')
             fpiv.keyframe_insert("rotation_euler", frame=f)
     v6.key_vis_tree(fake_root, F_START, False); v6.key_vis_tree(fake_root, 557, True)
+    # Re-lock `flaps_grp` & `V9_SkirtInnerGlow` hidden until `f0578` AFTER keying parent `fake_root` (`REF f0565` pure dark hollow!)
+    v6.key_vis_tree(flaps_grp, F_START, False); v6.key_vis_tree(flaps_grp, 557, False); v6.key_vis_tree(flaps_grp, 578, True); v6.key_vis_tree(flaps_grp, 586, False)
 
     # Landing dust puff around tree base (`f0586..f0597`)!
     land_dust = v9env.add_v9_golden_parapet_haze("V9_TreeLandDust", loc=(0.0, 0.90, 0.32), scale=(2.2, 2.2, 0.65), density=0.42)
@@ -552,13 +574,13 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.058, location=lan_pos + Vector((0, 0, 0.15)))
     lc = bpy.context.active_object; lc.visible_shadow = False
     lc.data.materials.append(v6.a.make_emis_mat("V9_Act3LanCore", (1.0, 0.84, 0.38), strength=30.0))
-    lan_pt = v6.add_point_light("V9_Act3LanternPt", tuple(lan_pos + Vector((0.0, -0.06, 0.18))), energy=175.0, col_rgb=(1.0, 0.70, 0.24), radius=0.14)
+    lan_pt = v6.add_point_light("V9_Act3LanternPt", tuple(lan_pos + Vector((0.0, -0.06, 0.18))), energy=78.0, col_rgb=(1.0, 0.66, 0.20), radius=0.10)
     # Soft warm painter rim light active during f0600..f0640!
     paint_pt = v6.add_point_light("V9_Act3PainterPt", (-0.65, -0.45, 1.25), energy=0.0, col_rgb=(1.0, 0.78, 0.42), radius=0.28)
-    for fi, en in [(598, 0.0), (608, 48.0), (636, 48.0), (644, 0.0)]:
+    for fi, en in [(598, 0.0), (608, 44.0), (636, 44.0), (644, 0.0)]:
         paint_pt.data.energy = en; paint_pt.data.keyframe_insert("energy", frame=fi)
-    # Modulate night world & lantern gently so f0582 dark sky/ground stays moody (`Luma ~62` matching REF!)
-    for fi, en in [(500, 175.0), (576, 155.0), (582, 92.0), (598, 130.0), (608, 35.0), (636, 35.0), (645, 15.0)]:
+    # Keep foreground lantern pool tight & moody so deep cool midnight-slate ground dominates (`REF f0505..f0582`!)
+    for fi, en in [(500, 78.0), (576, 68.0), (582, 38.0), (598, 56.0), (608, 26.0), (636, 26.0), (645, 12.0)]:
         lan_pt.data.energy = en; lan_pt.data.keyframe_insert("energy", frame=fi)
 
     # Bow saw: prominent waist-high H-frame (`sz=0.38`) -> pitches forward FLAT onto mud (`f0574..f0580`, exact `f0582`!)

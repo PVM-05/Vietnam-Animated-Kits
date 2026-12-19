@@ -1,0 +1,250 @@
+{
+  "title": "Làng dưới chân đèo",
+  "fps": 30,
+  "director": true,
+  "scenes": [
+    {
+      "id": "trail",
+      "world": "forest",
+      "light": "day_crisp",
+      "seed": 41,
+      "cast": {
+        "linh": {
+          "role": "traveler",
+          "at": [
+            -0.42,
+            2.27,
+            0.0
+          ],
+          "yaw": 17,
+          "scale": 0.96
+        }
+      },
+      "beats": [
+        {
+          "seconds": 1.8,
+          "line": "Du khách bước về phía ngôi làng.",
+          "shot": "track",
+          "focus": "linh",
+          "actions": {
+            "linh": {
+              "pose": "walk",
+              "stride": 0.188,
+              "lift": 0.138,
+              "period": 0.92,
+              "emotion": "soft_smile",
+              "glance": {
+                "at": 0.51,
+                "degrees": 17
+              },
+              "look": "linh"
+            }
+          },
+          "sounds": [
+            {
+              "sfx": "synth:step",
+              "at": 0.32499999999999996,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.5,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.6749999999999999,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.85,
+              "db": -24
+            }
+          ],
+          "direction": {
+            "intent": "walk",
+            "actor": "linh",
+            "object": null,
+            "focus": "linh",
+            "shot": "track",
+            "explicit_camera": false,
+            "mentioned": [
+              "linh"
+            ],
+            "review": false
+          },
+          "move": {},
+          "first": 0,
+          "frames": 54,
+          "last": 53,
+          "whip": 0,
+          "actor_focus": true,
+          "lens": {
+            "pos": [
+              -2.020065423433627,
+              -3.0836582969251825,
+              1.3720562969047017
+            ],
+            "target": [
+              -0.42,
+              2.27,
+              0.8832
+            ],
+            "drift_pos": [
+              -0.5872308492891137,
+              -2.3792683851688143,
+              1.2902213220924608
+            ],
+            "drift_target": [
+              -0.42,
+              2.27,
+              0.8832
+            ],
+            "fov_deg": 39.0,
+            "roll_deg": 0.0,
+            "whip_frames": 0
+          },
+          "follow": true,
+          "zoom": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.000145534658612,
+            1.0010269840799584,
+            1.0030341213004286,
+            1.0062425739240977,
+            1.0104836342187975,
+            1.0154140692121856,
+            1.0205859307878145,
+            1.0255163657812025,
+            1.0297574260759024,
+            1.0329658786995715,
+            1.0349730159200417,
+            1.0358544653413881,
+            1.036,
+            1.036,
+            1.036,
+            1.0359433013260173,
+            1.0355848193872885,
+            1.0347222222222223,
+            1.033249199817101,
+            1.0311417466849566,
+            1.0284444444444445,
+            1.0252567443987197,
+            1.0217192501143118,
+            1.0175812459094424,
+            1.0122143023506138,
+            1.0067910006252159,
+            1.0027795561373238,
+            1.0007029970882482,
+            1.0000639949349386,
+            1.0
+          ],
+          "camera_profile": "2a",
+          "accent": 36,
+          "environment": {
+            "kind": "village",
+            "layers": [
+              "terraces",
+              "houses",
+              "power line"
+            ]
+          }
+        }
+      ],
+      "rack_focus": 6.3,
+      "backdrop": {
+        "kind": "village"
+      },
+      "director": true,
+      "start": 0,
+      "transition": "end",
+      "pad": 0,
+      "props": {},
+      "frames": 54,
+      "checks": [
+        0,
+        27,
+        36,
+        53
+      ]
+    }
+  ],
+  "resolution": [
+    1080,
+    1920
+  ],
+  "audio": {
+    "grade": "illustrated"
+  },
+  "max_cuts": 2,
+  "frames": 54,
+  "caps": [
+    {
+      "text": "Du khách",
+      "start": 0.0,
+      "end": 0.5
+    },
+    {
+      "text": "bước về",
+      "start": 0.5,
+      "end": 1.0333333333333334
+    },
+    {
+      "text": "phía ngôi",
+      "start": 1.0333333333333334,
+      "end": 1.5333333333333334
+    },
+    {
+      "text": "làng.",
+      "start": 1.5333333333333334,
+      "end": 1.8
+    }
+  ],
+  "cues": [
+    {
+      "frame": 17,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 26,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 36,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 45,
+      "sfx": "synth:step",
+      "volume_db": -24
+    }
+  ],
+  "warnings": [],
+  "version": 15
+}

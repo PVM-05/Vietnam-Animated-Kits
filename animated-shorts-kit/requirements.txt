@@ -4,3 +4,7 @@ pillow>=10.0.0
 soundfile>=0.12.1
 scipy>=1.11.0
 opencv-python-headless>=4.10.0
+
+# Optional / Separate-Environment Tools (uncomment or install in dedicated venv when needed):
+# pocketsphinx>=5.0.0   # Required only for legacy forced alignment in code/src/engine/tools/align.py
+# omnivoice             # GPU TTS engine (installed in its own CUDA venv; point PVM_VOICES_DIR to voice samples)

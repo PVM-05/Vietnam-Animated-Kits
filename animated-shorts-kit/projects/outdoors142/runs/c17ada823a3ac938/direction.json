@@ -1,0 +1,134 @@
+[
+  {
+    "scene": "rung",
+    "frame": 0,
+    "line": "Du khách bước theo quả bóng.",
+    "decision": {
+      "intent": "walk",
+      "actor": "ban",
+      "object": "bong",
+      "focus": "all",
+      "shot": "wide",
+      "explicit_camera": false,
+      "mentioned": [
+        "ban",
+        "bong"
+      ],
+      "review": false
+    },
+    "actions": {
+      "ban": {
+        "pose": "walk",
+        "look": "bong",
+        "stride": 0.11,
+        "emotion": "neutral",
+        "period": 0.82,
+        "lift": 0.157
+      }
+    },
+    "camera": {
+      "pos": [
+        -3.3788373201389375,
+        -7.020179370277387,
+        2.4121696205051126
+      ],
+      "target": [
+        -0.17499999999999996,
+        0.010000000000000009,
+        0.77
+      ],
+      "drift_pos": [
+        -0.828383912078863,
+        -6.775651372713073,
+        2.2190056590946643
+      ],
+      "drift_target": [
+        -0.17499999999999996,
+        0.010000000000000009,
+        0.77
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 0
+    },
+    "effects": [],
+    "sounds": [
+      {
+        "frame": 49,
+        "sfx": "synth:pop",
+        "volume_db": -14
+      },
+      {
+        "frame": 17,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 26,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 36,
+        "sfx": "synth:step",
+        "volume_db": -24
+      },
+      {
+        "frame": 45,
+        "sfx": "synth:step",
+        "volume_db": -24
+      }
+    ]
+  },
+  {
+    "scene": "ben",
+    "frame": 54,
+    "line": "Bác sĩ nhìn quanh.",
+    "decision": {
+      "intent": "search",
+      "actor": "bs",
+      "object": null,
+      "focus": "bs",
+      "shot": "reaction",
+      "explicit_camera": false,
+      "mentioned": [
+        "bs"
+      ],
+      "review": false
+    },
+    "actions": {
+      "bs": {
+        "pose": "idle",
+        "emotion": "worried",
+        "look": "bs"
+      }
+    },
+    "camera": {
+      "pos": [
+        -1.3424302675551811,
+        -3.3226315068539494,
+        1.7846487540496436
+      ],
+      "target": [
+        0.0,
+        0.0,
+        1.408
+      ],
+      "drift_pos": [
+        -0.36115440749020633,
+        -2.5697471361614235,
+        1.6807456494842248
+      ],
+      "drift_target": [
+        0.0,
+        0.0,
+        1.408
+      ],
+      "fov_deg": 39.0,
+      "roll_deg": 0.0,
+      "whip_frames": 0
+    },
+    "effects": [],
+    "sounds": []
+  }
+]

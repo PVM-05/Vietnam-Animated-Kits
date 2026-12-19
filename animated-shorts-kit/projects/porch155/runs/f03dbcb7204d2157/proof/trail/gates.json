@@ -1,0 +1,61 @@
+{
+  "label": "trail",
+  "gates": {
+    "G1_GROUND": [],
+    "G2_ANATOMY": [],
+    "G3_CLIP": [],
+    "G4_DENSITY": [],
+    "G5_CAMERA_CLEAR": [],
+    "G6_ANIM_IK": [],
+    "G7_CRISP_SHADOW": [],
+    "G8_FACE_TRANSITION": [],
+    "G9_RICKS_PROFILE": []
+  },
+  "status": {
+    "G1_GROUND": "PASS",
+    "G2_ANATOMY": "NOT_APPLICABLE",
+    "G3_CLIP": "NOT_APPLICABLE",
+    "G4_DENSITY": "PASS",
+    "G5_CAMERA_CLEAR": "PASS",
+    "G6_ANIM_IK": "NOT_APPLICABLE",
+    "G7_CRISP_SHADOW": "PASS",
+    "G8_FACE_TRANSITION": "NOT_APPLICABLE",
+    "G9_RICKS_PROFILE": "PASS"
+  },
+  "total": 9,
+  "passed": 5,
+  "ok": true,
+  "samples": [
+    {
+      "frame": 0,
+      "key": "box",
+      "xy": [
+        0.516,
+        0.81
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 15,
+      "key": "box",
+      "xy": [
+        0.488,
+        0.822
+      ],
+      "blocked": false,
+      "outside": false
+    },
+    {
+      "frame": 29,
+      "key": "box",
+      "xy": [
+        0.451,
+        0.833
+      ],
+      "blocked": false,
+      "outside": false
+    }
+  ],
+  "camera_frames": 30
+}

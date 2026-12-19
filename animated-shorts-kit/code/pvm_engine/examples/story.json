@@ -1,0 +1,60 @@
+{
+  "title": "Chiếc đèn lạ",
+  "director": true,
+  "scenes": [
+    {
+      "id": "xuong",
+      "world": "workshop",
+      "light": "interior_warm",
+      "cast": {
+        "tho": {
+          "role": "worker",
+          "at": [
+            -0.34,
+            0.22,
+            0
+          ]
+        }
+      },
+      "props": {
+        "den": {
+          "kind": "lantern",
+          "at": [
+            0.36,
+            -0.12,
+            0.24
+          ],
+          "radius": 0.24,
+          "grounded": true
+        }
+      },
+      "beats": [
+        {
+          "line": "Người thợ cúi nhìn chiếc đèn.",
+          "seconds": 1.92
+        },
+        {
+          "line": "Một tiếng nổ làm anh giật mình!",
+          "seconds": 2.15,
+          "impact": true,
+          "hit": 0.32
+        }
+      ]
+    },
+    {
+      "id": "rung",
+      "world": "forest",
+      "cast": {
+        "khach": {
+          "role": "traveler",
+          "at": [
+            0,
+            0.75,
+            0
+          ]
+        }
+      },
+      "narration": "Ngoài rừng, du khách bước tới. Nghe tiếng nổ, anh nhảy lên!"
+    }
+  ]
+}

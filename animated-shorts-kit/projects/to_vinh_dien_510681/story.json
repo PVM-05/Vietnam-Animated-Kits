@@ -1,0 +1,93 @@
+{
+  "id": "v12_to_vinh_dien",
+  "lines": [
+    {
+      "shot": "beat1_hook",
+      "mood": "hook",
+      "speaker": "narrator",
+      "pause": 0.16,
+      "caption": "Anh lính này | đã [[đạp gốc cây]], | [[bẻ lái]] khẩu pháo cao xạ | nặng [[hơn hai tấn]] | đâm thẳng vào vách núi.",
+      "tts": "Anh lính này đã đạp gốc cây, bẻ lái khẩu pháo cao xạ nặng hơn hai tấn đâm thẳng vào vách núi."
+    },
+    {
+      "shot": "beat2_french",
+      "mood": "mocking",
+      "speaker": "narrator",
+      "pause": 0.18,
+      "caption": "Cuối năm năm ba, | Pháp xây pháo đài | giữa lòng chảo [[Điện Biên Phủ]], | và cười khẩy rằng | [[không ai kéo nổi pháo]] | qua những dãy núi này.",
+      "tts": "Cuối năm năm ba, Pháp xây pháo đài giữa lòng chảo Điện Biên Phủ, và cười khẩy rằng không ai kéo nổi pháo qua những dãy núi này."
+    },
+    {
+      "shot": "beat3_haul",
+      "mood": "normal",
+      "speaker": "narrator",
+      "pause": 0.18,
+      "caption": "Thế nên bộ đội ta | [[kéo bằng tay]]. | Từng mét một, | đêm này qua đêm khác. | Dây thừng cứa vào vai, | dép cao su trượt bùn, | mỗi bước hụt là cả khẩu đội ngã theo.",
+      "tts": "Thế nên bộ đội ta kéo bằng tay. Từng mét một, đêm này qua đêm khác. Dây thừng cứa vào vai, dép cao su trượt bùn, mỗi bước hụt là cả khẩu đội ngã theo."
+    },
+    {
+      "shot": "beat4_pullout",
+      "mood": "punchline",
+      "speaker": "narrator",
+      "pause": 0.48,
+      "caption": "Và đúng lúc pháo | vừa vào đến trận địa, | lệnh mới tới: | [[kéo ra!]]",
+      "tts": "Và đúng lúc pháo vừa vào đến trận địa, lệnh mới tới, kéo ra!"
+    },
+    {
+      "shot": "beat4_pullout",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "pause": 0.24,
+      "caption": "Vì đánh nhanh lúc này, | ta sẽ thua.",
+      "tts": "Vì đánh nhanh lúc này, ta sẽ thua."
+    },
+    {
+      "shot": "beat5_slope",
+      "mood": "suspense",
+      "speaker": "narrator",
+      "pause": 0.34,
+      "caption": "Đêm hai tám Tết, | trên con [[dốc Chuối]] dựng đứng, | khẩu đội trưởng [[Tô Vĩnh Diện]] | đang ghì càng pháo ba bảy ly thì | [[phựt!]]",
+      "tts": "Đêm hai tám Tết, trên con dốc Chuối dựng đứng, khẩu đội trưởng Tô Vĩnh Diện đang ghì càng pháo ba bảy ly thì phựt!"
+    },
+    {
+      "shot": "beat6_pivot",
+      "mood": "tense",
+      "speaker": "narrator",
+      "pause": 0.14,
+      "caption": "[[Dây tời đứt]]. | Khẩu pháo lao thẳng xuống vực. | Anh hét lớn: | [[Thà hy sinh, quyết bảo vệ pháo!]] | rồi chuyển sang càng ngoài, | đạp chân vào gốc cây.",
+      "tts": "Dây tời đứt. Khẩu pháo lao thẳng xuống vực. Anh hét lớn, Thà hy sinh, quyết bảo vệ pháo! rồi chuyển sang càng ngoài, đạp chân vào gốc cây."
+    },
+    {
+      "shot": "beat7_halt",
+      "mood": "emotional",
+      "speaker": "narrator",
+      "pause": 0.55,
+      "caption": "Anh dồn sức | đẩy càng pháo đâm vào vách núi. | Khẩu pháo khựng lại.",
+      "tts": "Anh dồn sức đẩy càng pháo đâm vào vách núi. Khẩu pháo khựng lại."
+    },
+    {
+      "shot": "beat7_halt",
+      "mood": "whisper",
+      "speaker": "narrator",
+      "pause": 0.45,
+      "caption": "Khi đồng đội đưa anh ra, | câu cuối anh hỏi chỉ là: | [[Pháo có việc gì không?]]",
+      "tts": "Khi đồng đội đưa anh ra, câu cuối anh hỏi chỉ là, Pháo có việc gì không?"
+    },
+    {
+      "shot": "beat8_victory",
+      "mood": "dramatic",
+      "speaker": "narrator",
+      "pause": 0.18,
+      "caption": "Bạn thấy đấy, | ở Điện Biên, mỗi khẩu pháo | là [[cả một trận đánh]]. | Sáu tuần sau, | pháo ta đồng loạt khai hỏa | khóa chặt bầu trời và lòng chảo. | [[Năm mươi sáu ngày đêm]] sau, | cờ [[Quyết chiến Quyết thắng]] | tung bay trên nóc hầm Đờ Cát.",
+      "tts": "Bạn thấy đấy, ở Điện Biên, mỗi khẩu pháo là cả một trận đánh. Sáu tuần sau, pháo ta đồng loạt khai hỏa khóa chặt bầu trời và lòng chảo. Năm mươi sáu ngày đêm sau, cờ Quyết chiến Quyết thắng tung bay trên nóc hầm Đờ Cát."
+    },
+    {
+      "shot": "beat9_loop",
+      "mood": "calm",
+      "speaker": "narrator",
+      "pause": 0.04,
+      "caption": "Khẩu pháo ấy hôm nay | vẫn nguyên vẹn là [[Bảo vật Quốc gia]], | chứng minh pháo không tự lên núi được, | mà đi qua dốc Chuối | nhờ những người như",
+      "tts": "Khẩu pháo ấy hôm nay vẫn nguyên vẹn là Bảo vật Quốc gia, chứng minh pháo không tự lên núi được, mà đi qua dốc Chuối nhờ những người như"
+    }
+  ]
+}

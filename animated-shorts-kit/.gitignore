@@ -31,6 +31,7 @@ public/models/*.glb
 *.wav
 *.mp3
 *.flac
+*.ogg
 *.m4a
 *.zip
 *.7z
@@ -38,6 +39,7 @@ code/out/
 out/
 code/public/bgm/
 code/public/sfx/
+library/audio/audio/
 
 # 3. Dependencies, Caches & OS Files
 node_modules/
@@ -52,3 +54,4 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+/reference/private-study/tree-v10-study/

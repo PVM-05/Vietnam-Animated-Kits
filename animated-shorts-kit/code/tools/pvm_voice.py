@@ -2,7 +2,7 @@
 PVM Studio Voice & Audio Mastering Pipeline (OmniVoice GPU + Broadcast FFmpeg + BGM Ducking + SFX)
 
 Features:
-1. Real human voice cloning: auto-uses E:\\Ommivoice\\voices\\pvm_host.wav (+ .txt) if present;
+1. Real human voice cloning (optional): auto-uses $PVM_VOICES_DIR/pvm_host.wav (default: animated-shorts-kit/voices/) if present;
    otherwise generates a warm Vietnamese storyteller anchor once per run.
 2. Dynamic Pacing & Prosody per line via `mood`:
    - hook      : speed 1.12, pause 0.15s (snappy curiosity hook)
@@ -19,7 +19,7 @@ Features:
 6. Automatic BGM Sidechain Ducking (-15 dB base, ducked smoothly under voice) + SFX mixing into `public/<id>/bed.wav`.
 
 Usage:
-  E:\\Ommivoice\\.venv\\Scripts\\python.exe code\\tools\\pvm_voice.py path\\to\\script.json
+  python code/tools/pvm_voice.py path/to/script.json   # Run inside your OmniVoice Python venv; set PVM_VOICES_DIR if needed
 """
 import json
 import os
@@ -35,7 +35,10 @@ KIT_CODE = os.environ.get(
     os.path.abspath(os.path.join(os.path.dirname(__file__), "..")),
 )
 VOICES_DIR = os.environ.get("PVM_VOICES_DIR", os.path.join(os.path.dirname(KIT_CODE), "voices"))
-if not os.path.isdir(VOICES_DIR) and os.path.isdir(r"E:\Ommivoice\voices"):
+_omv_env = os.environ.get("PVM_OMNIVOICE_DIR", "")
+if not os.path.isdir(VOICES_DIR) and _omv_env and os.path.isdir(os.path.join(_omv_env, "voices")):
+    VOICES_DIR = os.path.join(_omv_env, "voices")
+elif not os.path.isdir(VOICES_DIR) and os.path.isdir(r"E:\Ommivoice\voices"):
     VOICES_DIR = r"E:\Ommivoice\voices"
 
 MOOD_PRESETS = {

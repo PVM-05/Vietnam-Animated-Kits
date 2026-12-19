@@ -1,0 +1,17 @@
+{
+  "shots": [
+    {
+      "id": "trench",
+      "f_start": 0,
+      "f_end": 79,
+      "transition_out": "end",
+      "transition_frames": 0,
+      "check_frames": [
+        0,
+        36,
+        39,
+        79
+      ]
+    }
+  ]
+}

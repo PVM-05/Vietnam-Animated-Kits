@@ -104,24 +104,9 @@ def load_v7_asset(asset_id, name=None, loc=(0, 0, 0), rot_deg=(0, 0, 0),
     root.rotation_euler = Euler(tuple(math.radians(v) for v in rot_deg), 'XYZ')
     root.scale = (s, s, s)
 
-    # Optional roughness / brightness harmonization for Ricks Clips visual cohesion
-    if abs(darken_mult - 1.0) > 1e-3 or abs(rough_add) > 1e-3:
-        seen_m = set()
-        for mo in meshes:
-            for slot in mo.material_slots:
-                m = slot.material
-                if m and m.use_nodes and m not in seen_m:
-                    seen_m.add(m)
-                    for nd in m.node_tree.nodes:
-                        if nd.type == 'BSDF_PRINCIPLED':
-                            if abs(rough_add) > 1e-3 and not nd.inputs["Roughness"].is_linked:
-                                nd.inputs["Roughness"].default_value = max(0.05, min(1.0, nd.inputs["Roughness"].default_value + rough_add))
-                            if abs(darken_mult - 1.0) > 1e-3 and nd.inputs["Base Color"].is_linked:
-                                src = nd.inputs["Base Color"].links[0].from_socket
-                                hsv = m.node_tree.nodes.new("ShaderNodeHueSaturation")
-                                hsv.inputs["Value"].default_value = darken_mult
-                                m.node_tree.links.new(src, hsv.inputs["Color"])
-                                m.node_tree.links.new(hsv.outputs["Color"], nd.inputs["Base Color"])
+    # V11.2 Unified Ricks Clips Stylized Toon-Matte Harmonizer (0% photoreal PBR grit, 100% real 3D geometry!)
+    import v10_real3d_kit as v10
+    v10._harmonize_meshes_ricks(meshes, darken_mult=darken_mult, rough_add=rough_add)
     bpy.context.view_layer.update()
     return root
 
@@ -242,29 +227,16 @@ def _make_v7_reallit_torso_mat(uni_png, ambient_floor=(0.08, 0.08, 0.10)):
     tx = nt.nodes.new("ShaderNodeTexImage")
     tx.image = bpy.data.images.load(os.path.join(V6_TEX_DIR, uni_png), check_existing=True)
 
-    # Real woven wool/linen cloth texture + bump so uniform feels like 3D sculpted fabric!
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (7.5, 7.5, 7.5)
-    nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
-    t_nor = nt.nodes.new("ShaderNodeTexImage")
-    t_nor.image = bpy.data.images.load(os.path.join(CC0_TEX_DIR, "rough_linen_nor_gl_1k.jpg"), check_existing=True)
-    try: t_nor.image.colorspace_settings.name = 'Non-Color'
-    except Exception: pass
-    nt.links.new(mp.outputs["Vector"], t_nor.inputs["Vector"])
-
-    nmap = nt.nodes.new("ShaderNodeNormalMap"); nmap.inputs["Strength"].default_value = 0.24
-    nt.links.new(t_nor.outputs["Color"], nmap.inputs["Color"])
-
-    # Subtle height emboss from pockets/belt/buttons so they catch real specular edges!
-    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Strength"].default_value = 0.14; bmp.inputs["Distance"].default_value = 0.008
+    # Clean stylized Ricks Clips painted uniform (NO photoreal rough_linen normal map!)
+    # Subtle micro-emboss from drawn pockets/belt/buttons so they catch gentle light cleanly
+    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Strength"].default_value = 0.06; bmp.inputs["Distance"].default_value = 0.005
     nt.links.new(tx.outputs["Color"], bmp.inputs["Height"])
-    nt.links.new(nmap.outputs["Normal"], bmp.inputs["Normal"])
 
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     nt.links.new(tx.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.80
+    bsdf.inputs["Roughness"].default_value = 0.84
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.16
+        bsdf.inputs["Specular IOR Level"].default_value = 0.12
     nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
 
     if "Emission Color" in bsdf.inputs:
@@ -604,26 +576,11 @@ def make_v7_periscope_studio(name="V7_StudioPeriscope", loc=(-0.12, 0.55, 1.38),
     root.location = loc
     root.rotation_euler = Euler((0.0, 0.0, rot_z), 'XYZ')
 
-    # Clean painted military pale blue-grey steel with subtle rust patina (matching f0805 REF!)
-    body_m = bpy.data.materials.new(f"{name}_PatinaSteel")
-    body_m.use_nodes = True; nt = body_m.node_tree; nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial"); bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    n1 = nt.nodes.new("ShaderNodeTexNoise"); n1.inputs["Scale"].default_value = 5.5; n1.inputs["Detail"].default_value = 6.0
-    nt.links.new(tc.outputs["Object"], n1.inputs["Vector"])
-    rmp = nt.nodes.new("ShaderNodeValToRGB")
-    rmp.color_ramp.elements[0].position = 0.24; rmp.color_ramp.elements[0].color = (0.38, 0.22, 0.14, 1.0)
-    em = rmp.color_ramp.elements.new(0.36); em.color = (0.58, 0.68, 0.76, 1.0)
-    rmp.color_ramp.elements[-1].position = 0.78; rmp.color_ramp.elements[-1].color = (0.72, 0.80, 0.86, 1.0)
-    nt.links.new(n1.outputs["Fac"], rmp.inputs["Fac"])
-    nt.links.new(rmp.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.40; bsdf.inputs["Roughness"].default_value = 0.34
-    bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Strength"].default_value = 0.04
-    nt.links.new(n1.outputs["Fac"], bmp.inputs["Height"]); nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-
-    trim_m = _make_v7_reallit_helmet_mat(f"{name}_DarkBezel", (0.16, 0.15, 0.12), metallic=0.62, rough=0.38, coat=0.22)
-    bolt_m = _make_v7_reallit_helmet_mat(f"{name}_BoltSteel", (0.36, 0.40, 0.44), metallic=0.85, rough=0.28, coat=0.20)
+    # V11.2 Clean Stylized Matte-Toon Slate-Blue Painted Steel (`REF f0805` — ZERO gritty PBR rust noise!)
+    import v10_real3d_kit as v10
+    body_m = v10._make_riveted_steel_patina_mat(f"{name}_PatinaSteel", col_lo=(0.40, 0.52, 0.64), col_hi=(0.54, 0.66, 0.78))
+    trim_m = _make_v7_reallit_helmet_mat(f"{name}_DarkBezel", (0.14, 0.18, 0.24), metallic=0.14, rough=0.66, coat=0.0)
+    bolt_m = _make_v7_reallit_helmet_mat(f"{name}_BoltSteel", (0.28, 0.34, 0.40), metallic=0.28, rough=0.52, coat=0.0)
 
     mir_m = bpy.data.materials.new(f"{name}_OpticalMirror")
     mir_m.use_nodes = True; nt = mir_m.node_tree; nt.nodes.clear()
@@ -632,32 +589,29 @@ def make_v7_periscope_studio(name="V7_StudioPeriscope", loc=(-0.12, 0.55, 1.38),
     bsdf.inputs["Metallic"].default_value = 1.0; bsdf.inputs["Roughness"].default_value = 0.004
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
-    def beveled_box(nm, pl, ps, mat, rot=(0, 0, 0), bev=0.016):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=pl)
-        o = bpy.context.active_object; o.name = f"{name}_{nm}"; o.parent = root
-        o.scale = ps; o.rotation_euler = Euler(rot, 'XYZ')
-        bm_o = o.modifiers.new("Bevel", 'BEVEL'); bm_o.width = bev; bm_o.segments = 3
-        for p in o.data.polygons: p.use_smooth = True
-        o.data.materials.append(mat)
-        return o
+    # V11.1 Real-GLTF Sheet-Metal Periscope Housing (`utility_box_01` shaft + flush solid upper housing + `pf_boardwalk_plank` tight visor & mitered dark bezel — ZERO sky leak!)
+    import v10_real3d_kit as v10
+    v10.spawn_v11_glb_instance("utility_box_01", f"{name}_ShaftGLTF",
+                               loc=(0.0, 0.24, -1.48), rot_deg=(0, 0, 0),
+                               target_dims=(0.90, 0.60, 1.40), parent=root, override_mat=body_m)
+    v10.spawn_v11_glb_instance("utility_box_01", f"{name}_HeadGLTF",
+                               loc=(0.0, 0.24, -0.20), rot_deg=(-5.7, 0, 0),
+                               target_dims=(1.02, 0.78, 0.94), parent=root, override_mat=body_m)
+    v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_HoodGLB",
+                               loc=(0.0, -0.04, 0.72), rot_deg=(-3.5, 0, 0),
+                               target_dims=(1.10, 1.12, 0.055), parent=root, center_z=True, override_mat=trim_m)
 
-    # Tapered beveled lower shaft + main angled box (cleanly BEHIND mirror plane y=-0.16!) + rain visor hood + recessed 4-piece beveled bezel!
-    beveled_box("Shaft", (0.0, 0.28, -0.78), (0.86, 0.54, 1.38), body_m, bev=0.018)
-    beveled_box("Head",  (0.0, 0.34, 0.26),  (0.98, 0.72, 0.94), body_m, rot=(-0.10, 0, 0), bev=0.020)
-    beveled_box("Hood",  (0.0, -0.14, 0.76), (1.08, 1.30, 0.055), trim_m, rot=(-0.05, 0, 0), bev=0.010)
-
-    # 4 crisp mitered dark bezel rails around the recessed mirror (gives real 3D recessed glass depth!)
-    beveled_box("BezelTop", (0.0, -0.13, 0.68),  (1.00, 0.14, 0.09), trim_m, rot=(-0.10, 0, 0), bev=0.010)
-    beveled_box("BezelBot", (0.0, -0.19, -0.14), (1.00, 0.14, 0.10), trim_m, rot=(-0.10, 0, 0), bev=0.010)
-    beveled_box("BezelL",   (-0.46, -0.16, 0.27),(0.09, 0.14, 0.88), trim_m, rot=(-0.10, 0, 0), bev=0.010)
-    beveled_box("BezelR",   (0.46, -0.16, 0.27), (0.09, 0.14, 0.88), trim_m, rot=(-0.10, 0, 0), bev=0.010)
-
-    # Physical 3D hex rivets along side steel plates!
-    for rz in (-0.35, 0.05, 0.45):
-        for sx in (-0.49, 0.49):
-            bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.022, depth=0.03, location=(sx, 0.16, rz))
-            rv = bpy.context.active_object; rv.parent = root; rv.rotation_euler = Euler((0, math.pi / 2, 0), 'XYZ')
-            rv.data.materials.append(bolt_m)
+    # 4 crisp solid `pf_boardwalk_plank` dark gunmetal bezel rails snugly framing the recessed Cycles mirror!
+    for bnm, bpl, bps, brot in [
+        ("BezelTop",   ( 0.00, -0.14,  0.67), (1.02, 0.14, 0.09), (-5.7, 0, 0)),
+        ("BezelBot",   ( 0.00, -0.18, -0.13), (1.02, 0.14, 0.10), (-5.7, 0, 0)),
+        ("BezelL",     (-0.47, -0.16,  0.27), (0.09, 0.14, 0.88), (-5.7, 0, 0)),
+        ("BezelR",     ( 0.47, -0.16,  0.27), (0.09, 0.14, 0.88), (-5.7, 0, 0)),
+        ("NeckCollar", ( 0.00,  0.22, -0.22), (0.98, 0.68, 0.10), ( 0.0, 0, 0)),
+    ]:
+        v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_{bnm}",
+                                   loc=bpl, rot_deg=brot, target_dims=bps,
+                                   parent=root, center_z=True, override_mat=trim_m)
 
     # True Cycles Optical Mirror seated cleanly IN FRONT of Head box (`y=-0.165`) inside dark bezel!
     bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0.0, -0.165, 0.27))
@@ -669,57 +623,35 @@ def make_v7_periscope_studio(name="V7_StudioPeriscope", loc=(-0.12, 0.55, 1.38),
 
 
 def make_v7_wall_seat_bracket(name="V7_WallSeat", loc=(0.24, 0.02, 0.56), wall_y=0.76):
-    """Authentic wall-mounted red-brown curved leather perch seat on a bolted black-steel A-frame bracket
-    anchored flush into the riveted steel tree wall (EXACT f1835 REF — ZERO floating bar stool!)."""
+    """V11.3 100% Real-GLTF/GLB Red-Leather Perch Seat (`wooden_stool_01` + `pf_boardwalk_plank` steel wall brackets — ZERO primitives!)."""
+    import v10_real3d_kit as v10
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
     root.location = loc
 
-    leather_m = _make_v7_reallit_helmet_mat(f"{name}_Leather", (0.58, 0.22, 0.14), metallic=0.08, rough=0.38, coat=0.32)
-    steel_m = _make_v7_reallit_helmet_mat(f"{name}_BlackSteel", (0.07, 0.07, 0.08), metallic=0.82, rough=0.34, coat=0.15)
-    bolt_m = _make_v7_reallit_helmet_mat(f"{name}_Bolt", (0.42, 0.44, 0.48), metallic=0.90, rough=0.24, coat=0.20)
+    leather_m = a.make_matte_mat(f"{name}_LeatherToon", (0.62, 0.16, 0.12), (0.28, 0.06, 0.05), rough=0.72, spec=0.14)
+    steel_m = a.make_matte_mat(f"{name}_BlackSteelToon", (0.08, 0.09, 0.11), (0.03, 0.03, 0.04), rough=0.66, spec=0.16)
 
-    # Ergonomic rounded leather saddle cushion (flush under spotter hip!)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=0.22, depth=0.075, location=(0.0, 0.0, 0.0))
-    pad = bpy.context.active_object; pad.name = f"{name}_Cushion"; pad.parent = root
-    pad.scale = (1.18, 0.92, 1.0)
-    bv = pad.modifiers.new("Bevel", 'BEVEL'); bv.width = 0.024; bv.segments = 3
-    for p in pad.data.polygons: p.use_smooth = True
-    pad.data.materials.append(leather_m)
+    # Real Poly Haven `wooden_stool_01` `.gltf` perch seat tinted rich crimson-leather toon w/ crisp ink rim!
+    stool = v10.spawn_v11_glb_instance("wooden_stool_01", f"{name}_RealStool",
+                                       loc=(0.0, 0.04, -0.36), rot_deg=(0, 0, 22),
+                                       target_dims=(0.46, 0.40, 0.42), parent=root,
+                                       center_z=False, override_mat=leather_m)
+    if stool:
+        v6.add_solidify_ink(stool, thickness=0.014)
 
-    # Under-seat vertical central support post
-    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.032, depth=0.34, location=(0.0, 0.0, -0.19))
-    pst = bpy.context.active_object; pst.name = f"{name}_Post"; pst.parent = root
-    pst.data.materials.append(steel_m)
-
-    # Wall anchor plate bolted directly onto the curved steel cylinder wall behind seat!
+    # Wall anchor plate + horizontal top arm + diagonal support brace from real `pf_boardwalk_plank` (ZERO cube/cylinder primitives!)
     dy_wall = max(0.32, wall_y - loc[1])
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, dy_wall - 0.02, -0.14))
-    wp = bpy.context.active_object; wp.name = f"{name}_WallPlate"; wp.parent = root
-    wp.scale = (0.20, 0.04, 0.44); wp.data.materials.append(steel_m)
-
-    # Horizontal top arm + angled diagonal strut forming rigid triangular A-frame wall mount!
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.024, depth=dy_wall, location=(0.0, dy_wall * 0.5, -0.05))
-    h_arm = bpy.context.active_object; h_arm.name = f"{name}_TopArm"; h_arm.parent = root
-    h_arm.rotation_euler = Euler((math.pi / 2, 0.0, 0.0), 'XYZ'); h_arm.data.materials.append(steel_m)
-
+    v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_WallPlate",
+                               loc=(0.0, dy_wall - 0.02, -0.14), rot_deg=(90, 0, 0),
+                               target_dims=(0.22, 0.44, 0.045), parent=root, center_z=True, override_mat=steel_m)
+    v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_TopArm",
+                               loc=(0.0, dy_wall * 0.5, -0.04), rot_deg=(0, 0, 0),
+                               target_dims=(0.10, dy_wall, 0.045), parent=root, center_z=True, override_mat=steel_m)
     strut_len = math.hypot(dy_wall, 0.28)
-    strut_ang = math.atan2(0.28, dy_wall)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.022, depth=strut_len, location=(0.0, dy_wall * 0.5, -0.19))
-    diag = bpy.context.active_object; diag.name = f"{name}_DiagStrut"; diag.parent = root
-    diag.rotation_euler = Euler((math.pi / 2 - strut_ang, 0.0, 0.0), 'XYZ'); diag.data.materials.append(steel_m)
-
-    # Side triangular braces visible from front camera (exact f1835 silhouette!)
-    for sx in (-0.16, 0.04):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx, 0.08, -0.14))
-        sb = bpy.context.active_object; sb.name = f"{name}_BracketBar"; sb.parent = root
-        sb.scale = (0.032, 0.035, 0.30); sb.data.materials.append(steel_m)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.06, 0.08, -0.18))
-    d2 = bpy.context.active_object; d2.name = f"{name}_CrossBrace"; d2.parent = root
-    d2.scale = (0.28, 0.030, 0.030); d2.rotation_euler = Euler((0.0, -0.78, 0.0), 'XYZ'); d2.data.materials.append(steel_m)
-
-    for bz in (-0.02, -0.26):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.014, location=(-0.16, 0.05, bz))
-        b = bpy.context.active_object; b.parent = root; b.data.materials.append(bolt_m)
+    strut_ang_deg = math.degrees(math.atan2(0.28, dy_wall))
+    v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_DiagStrut",
+                               loc=(0.0, dy_wall * 0.5, -0.18), rot_deg=(-strut_ang_deg, 0, 0),
+                               target_dims=(0.08, strut_len, 0.040), parent=root, center_z=True, override_mat=steel_m)
     return root
 
 
@@ -731,8 +663,23 @@ def make_v7_bunker_studio(name="V7_StudioBunker", loc=(0, 0, 0)):
     - Painted colorful tin canisters + ammo crate + spare Stahlhelm resting flush on back wall shelf!"""
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root); root.location = loc
 
-    wood_wall = v6.make_pbr_planks_mat(f"{name}_WallPlanks", tint=(0.54, 0.36, 0.20))
-    corr_m = _make_v7_reallit_helmet_mat(f"{name}_GalvCorr", (0.52, 0.56, 0.62), metallic=0.82, rough=0.30, coat=0.18)
+    # V9.13 Richer honey-walnut bunker timber wall + dedicated dark weathered walnut floor + rusted gunmetal corrugated iron roof (`REF f0895/0948/1058/1082`!)
+    wood_wall = v6.make_pbr_planks_mat(f"{name}_WallPlanks", tint=(0.40, 0.25, 0.13))
+    wood_floor = v6.make_pbr_planks_mat(f"{name}_DarkFloor", tint=(0.22, 0.13, 0.07))
+    corr_m = bpy.data.materials.new(f"{name}_GalvCorr")
+    corr_m.use_nodes = True; cnt_c = corr_m.node_tree; cnt_c.nodes.clear()
+    cout_c = cnt_c.nodes.new("ShaderNodeOutputMaterial"); cb_c = cnt_c.nodes.new("ShaderNodeBsdfPrincipled")
+    cg_c = cnt_c.nodes.new("ShaderNodeNewGeometry")
+    cn_c = cnt_c.nodes.new("ShaderNodeTexNoise"); cn_c.inputs["Scale"].default_value = 0.85; cn_c.inputs["Detail"].default_value = 4.0; cn_c.inputs["Distortion"].default_value = 0.45
+    cnt_c.links.new(cg_c.outputs["Position"], cn_c.inputs["Vector"])
+    cr_c = cnt_c.nodes.new("ShaderNodeValToRGB")
+    cr_c.color_ramp.elements[0].position = 0.28; cr_c.color_ramp.elements[0].color = (0.30, 0.34, 0.40, 1.0)
+    ec_m = cr_c.color_ramp.elements.new(0.64); ec_m.color = (0.44, 0.48, 0.54, 1.0)
+    cr_c.color_ramp.elements[-1].position = 0.72; cr_c.color_ramp.elements[-1].color = (0.62, 0.24, 0.07, 1.0)
+    cnt_c.links.new(cn_c.outputs["Fac"], cr_c.inputs["Fac"])
+    cnt_c.links.new(cr_c.outputs["Color"], cb_c.inputs["Base Color"])
+    cb_c.inputs["Metallic"].default_value = 0.56; cb_c.inputs["Roughness"].default_value = 0.44
+    cnt_c.links.new(cb_c.outputs["BSDF"], cout_c.inputs["Surface"])
     earth_top = v6.make_hazed_matte(f"{name}_EarthTop", (0.64, 0.50, 0.28), rough=0.92, haze_amt=0.0)
     earth_mid = v6.make_hazed_matte(f"{name}_EarthMid", (0.74, 0.64, 0.42), rough=0.92, haze_amt=0.0)
     paper_m = a.make_matte_mat(f"{name}_Paper", (0.94, 0.92, 0.86), (0.66, 0.62, 0.54), rough=0.88)
@@ -744,22 +691,32 @@ def make_v7_bunker_studio(name="V7_StudioBunker", loc=(0, 0, 0)):
     nt.links.new(tx.outputs["Color"], bsdf.inputs["Base Color"]); bsdf.inputs["Roughness"].default_value = 0.84
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
-    # Room side walls, floor & heavy timber beams + REAL INDIVIDUAL BEVELED BACK PLANK WALL (V8 Dense Craft!)
+    # Room side walls, floor & heavy timber beams + REAL GLB BACK PLANK WALL (V11 100% Real-GLB!)
     import v8_density_dressing as v8
+    import v10_real3d_kit as v10
     v8.make_beveled_plank_wall(f"{name}_BeveledBackWall", loc=(0, 2.16, 1.48), width=7.2, height=3.1,
                                num_planks=14, wood_mat=wood_wall).parent = root
     dark_beam = v6.make_pbr_planks_mat(f"{name}_DarkBeams", tint=(0.32, 0.20, 0.11))
-    for nm_p, pl, ps, mat_p in [
-        ("LeftWall", (-3.4, 0, 1.48), (0.16, 4.8, 3.1), wood_wall),
-        ("RightWall", (3.4, 0, 1.48), (0.16, 4.8, 3.1), wood_wall),
-        ("Floor", (0, 0, -0.05), (7.4, 4.8, 0.14), wood_wall),
-        ("FrontBeamTop", (0, -2.15, 2.95), (7.4, 0.26, 0.24), dark_beam),
-        ("RearBeamTop", (0, 2.02, 2.74), (7.2, 0.22, 0.24), dark_beam),
-        ("MidCrossBeam", (0, 0.30, 2.78), (7.2, 0.18, 0.16), dark_beam),
-        ("FrontBeamBot", (0, -2.15, -0.14), (7.4, 0.26, 0.20), dark_beam),
+    # Side walls from tiled real `pf_oak_plank_tile` + floor from real `pf_boardwalk_plank`!
+    for sx_w, snm in [(-3.4, "LeftWall"), (3.4, "RightWall")]:
+        v10.spawn_v11_glb_instance("pf_oak_plank_tile", f"{name}_{snm}",
+                                   loc=(sx_w, 0.0, 1.48), rot_deg=(0, 90, 0),
+                                   target_dims=(3.1, 4.8, 0.16), parent=root,
+                                   center_z=True, override_mat=wood_wall)
+    for fx_i, fx in enumerate((-2.2, 0.0, 2.2)):
+        v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_Floor_{fx_i}",
+                                   loc=(fx, 0.0, -0.04), rot_deg=(0, 0, 0),
+                                   target_dims=(2.55, 4.8, 0.12), parent=root,
+                                   center_z=True, override_mat=wood_floor)
+    for nm_p, pl, ps in [
+        ("FrontBeamTop", (0, -2.15, 2.95), (7.4, 0.26, 0.24)),
+        ("RearBeamTop",  (0,  2.02, 2.74), (7.2, 0.22, 0.24)),
+        ("MidCrossBeam", (0,  0.30, 2.78), (7.2, 0.18, 0.16)),
+        ("FrontBeamBot", (0, -2.15, -0.14),(7.4, 0.26, 0.20)),
     ]:
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=pl)
-        o = bpy.context.active_object; o.name = f"{name}_{nm_p}"; o.parent = root; o.scale = ps; o.data.materials.append(mat_p)
+        v10.spawn_v11_glb_instance("pf_oak_plank_tile", f"{name}_{nm_p}",
+                                   loc=pl, rot_deg=(0, 0, 0), target_dims=ps,
+                                   parent=root, center_z=True, override_mat=dark_beam)
 
     # Diagonal ceiling conduit / radio wire visible upper-right (matching f1058 REF!)
     cd_w = bpy.data.curves.new(f"{name}_CeilWire", 'CURVE'); cd_w.dimensions = '3D'; cd_w.bevel_depth = 0.008
@@ -768,13 +725,13 @@ def make_v7_bunker_studio(name="V7_StudioBunker", loc=(0, 0, 0)):
     ow_c = bpy.data.objects.new(f"{name}_CeilWireObj", cd_w); bpy.context.collection.objects.link(ow_c)
     ow_c.parent = root; ow_c.data.materials.append(v6.get_limb_ink_mat())
 
-    # Sharp metallic corrugated iron ceiling with warm rust streaks catching bright Edison specular ribs!
-    bm_c = bmesh.new(); nx, ny = 84, 8; grid = []
+    # Authentic fine 46-rib corrugated galvanized iron ceiling (`REF f0895/f0928/f1058` — crisp thin ribs, NOT chunky pipes!)
+    bm_c = bmesh.new(); nx, ny = 192, 8; grid = []
     for iy in range(ny + 1):
         y = -2.1 + iy * (4.4 / ny); row = []
         for ix in range(nx + 1):
             x = -3.4 + ix * (6.8 / nx)
-            row.append(bm_c.verts.new((x, y, 2.86 + 0.055 * math.sin(x * 18.0))))
+            row.append(bm_c.verts.new((x, y, 2.86 + 0.026 * math.sin(x * 42.0))))
         grid.append(row)
     for iy in range(ny):
         for ix in range(nx):
@@ -798,14 +755,17 @@ def make_v7_bunker_studio(name="V7_StudioBunker", loc=(0, 0, 0)):
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=pl)
         eo = bpy.context.active_object; eo.parent = root; eo.scale = ps; eo.data.materials.append(mat)
     rng_e = random.Random(1917)
+    rock_aid = "stone_01" if v10.has_3d_asset("stone_01") else "namaqualand_boulder_02"
     for ri in range(34):
         px = rng_e.uniform(-3.8, 3.8)
         pz = rng_e.choice([rng_e.uniform(3.25, 6.55), rng_e.uniform(-2.75, -0.35)])
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=rng_e.uniform(0.06, 0.17), location=(px, -2.35, pz))
-        pb = bpy.context.active_object; pb.parent = root; pb.scale = (rng_e.uniform(1.1, 1.7), 0.42, rng_e.uniform(0.55, 0.85))
-        pb.rotation_euler = Euler((rng_e.uniform(0, 2), rng_e.uniform(0, 2), rng_e.uniform(0, 2)), 'XYZ')
-        for p in pb.data.polygons: p.use_smooth = True
-        pb.data.materials.append(peb_m)
+        r_s = rng_e.uniform(0.14, 0.34)
+        v10.spawn_v11_glb_instance(
+            rock_aid, f"{name}_EarthRock_{ri}", loc=(px, -2.35, pz),
+            rot_deg=(rng_e.uniform(0, 180), rng_e.uniform(0, 180), rng_e.uniform(0, 180)),
+            target_dims=(r_s * rng_e.uniform(1.1, 1.6), r_s * 0.45, r_s * rng_e.uniform(0.6, 0.9)),
+            parent=root, center_z=True, override_mat=peb_m,
+        )
     # Organic subterranean roots threading down upper cutaway soil
     for rrx in (-2.4, -0.85, 0.72, 2.35):
         cd_r = bpy.data.curves.new(f"{name}_SubRoot_{rrx}", 'CURVE'); cd_r.dimensions = '3D'; cd_r.bevel_depth = 0.022
@@ -828,45 +788,59 @@ def make_v7_bunker_studio(name="V7_StudioBunker", loc=(0, 0, 0)):
     t_cx = (t_min.x + t_max.x) * 0.5
     t_cy = (t_min.y + t_max.y) * 0.5
 
-    # Bunker side furniture & stacked floor supply crates (dense lived-in corners!)
+    # Bunker side furniture & V10 REAL CC0 WW1 military studio equipment (radio, gas mask, jerrycan, grenades, crates!)
+    import v10_real3d_kit as v10
     bunker_bg_clutter = []
     for ch_nm, cx, rz in [("ChairL", -1.95, 90), ("ChairR", 1.95, -90)]:
         co = load_v7_asset("WoodenChair_01", f"{name}_{ch_nm}", loc=(cx, 0.15, 0.02), rot_deg=(0, 0, rz), target_height=0.92)
         if co: co.parent = root; bunker_bg_clutter.append(co)
-    cr_l = load_v7_asset("wooden_military_crate", f"{name}_CornerCrateL", loc=(-2.05, 1.55, 0.02), rot_deg=(0, 0, 12), target_height=0.52)
+    cr_l = v10.load_v10_isolated_asset("old_military_crate", f"{name}_CornerCrateL", loc=(-2.05, 1.55, 0.02),
+                                       rot_deg=(0, 0, 12), keep_submeshes=["_a"], target_height=0.46, darken_mult=0.68)
     if cr_l: cr_l.parent = root; bunker_bg_clutter.append(cr_l)
     cr_r = load_v7_asset("ammo_box", f"{name}_CornerAmmoR", loc=(1.88, 1.58, 0.02), rot_deg=(0, 0, -18), target_height=0.40)
     if cr_r: cr_r.parent = root; bunker_bg_clutter.append(cr_r)
+    jcan = v10.load_v10_isolated_asset("metal_jerrycan_green", f"{name}_CornerJerry", loc=(2.32, 1.48, 0.02),
+                                       rot_deg=(0, 0, -34), target_height=0.48, darken_mult=0.62)
+    if jcan: jcan.parent = root; bunker_bg_clutter.append(jcan)
+    gmask = v10.load_v10_isolated_asset("old_gas_mask", f"{name}_FloorGasMask", loc=(-1.48, 1.62, 0.02),
+                                        rot_deg=(0, 0, 28), target_height=0.34, darken_mult=0.68)
+    if gmask: gmask.parent = root; bunker_bg_clutter.append(gmask)
 
-    # Back Wall Wooden Plank Shelf + Brackets + Packed Clutter (4 Tin Canisters, Tan Crate, Spare Stahlhelm, Bottle, Map Roll!)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.10, 1.94, 1.90))
-    sh_plank = bpy.context.active_object; sh_plank.name = f"{name}_BackShelfPlank"; sh_plank.parent = root
-    sh_plank.scale = (3.85, 0.34, 0.068); sh_plank.data.materials.append(wood_wall)
-    bunker_bg_clutter.append(sh_plank)
+    # V11 REAL-GLB/GLTF Back Wall Plank Shelf (`pf_boardwalk_plank` + `wooden_crate_01` brackets)
+    # + REAL CC0 `russian_food_cans_01`, `vintage_radio_transceiver`, `pot_enamel_01`, `oil_tin`, `medical_box`, `wine_bottles_01`!
+    sh_plank = v10.spawn_v11_glb_instance("pf_boardwalk_plank", f"{name}_BackShelfPlank",
+                                          loc=(-0.10, 1.94, 1.90), rot_deg=(0, 0, 0),
+                                          target_dims=(3.85, 0.36, 0.068), parent=root,
+                                          center_z=True, override_mat=wood_wall)
+    if sh_plank: bunker_bg_clutter.append(sh_plank)
     for bkx in (-1.45, -0.10, 1.25):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(bkx, 1.98, 1.78))
-        bk_b = bpy.context.active_object; bk_b.parent = root; bk_b.scale = (0.06, 0.24, 0.20); bk_b.data.materials.append(dark_beam)
+        v10.spawn_v11_glb_instance("pf_oak_plank_tile", f"{name}_ShelfBrk_{bkx:+.1f}",
+                                   loc=(bkx, 1.98, 1.78), rot_deg=(0, 90, 0),
+                                   target_dims=(0.20, 0.24, 0.065), parent=root,
+                                   center_z=True, override_mat=dark_beam)
     shelf_z = 1.934
-    for ci, (cx, col_c) in enumerate([(-1.54, (0.28, 0.56, 0.30)), (-1.38, (0.76, 0.22, 0.20)),
-                                      (-1.22, (0.24, 0.44, 0.72)), (-1.06, (0.82, 0.70, 0.24))]):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=0.056, depth=0.17, location=(cx, 1.94, shelf_z + 0.085))
-        cn = bpy.context.active_object; cn.name = f"{name}_ShelfCan_{ci}"; cn.parent = root
-        cn.data.materials.append(_make_v7_reallit_helmet_mat(f"{name}_CanM_{ci}", col_c, metallic=0.25, rough=0.42, coat=0.25))
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.54, 1.94, shelf_z + 0.13))
-    sbx = bpy.context.active_object; sbx.name = f"{name}_ShelfBox"; sbx.parent = root
-    sbx.scale = (0.50, 0.28, 0.26); sbx.data.materials.append(a.make_matte_mat(f"{name}_TanBox", (0.78, 0.72, 0.48), (0.50, 0.44, 0.28)))
-    # Spare Stahlhelm dome + rolled tactical paper tube + glass green bottle on shelf!
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=0.17, location=(0.24, 1.92, shelf_z + 0.04))
-    sh_h = bpy.context.active_object; sh_h.name = f"{name}_ShelfHelmet"; sh_h.parent = root
-    sh_h.scale = (1.15, 1.0, 0.85)
-    for p in sh_h.data.polygons: p.use_smooth = True
-    sh_h.data.materials.append(_make_v7_reallit_helmet_mat(f"{name}_ShelfStahl", (0.22, 0.28, 0.36), metallic=0.45, rough=0.32, coat=0.35))
-    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.042, depth=0.42, location=(0.86, 1.92, shelf_z + 0.042))
-    rl_m = bpy.context.active_object; rl_m.parent = root; rl_m.rotation_euler = Euler((0, math.pi / 2, 0.15), 'XYZ'); rl_m.data.materials.append(paper_m)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.045, depth=0.24, location=(1.32, 1.92, shelf_z + 0.12))
-    btl = bpy.context.active_object; btl.parent = root
-    btl.data.materials.append(_make_v7_reallit_helmet_mat(f"{name}_BottleG", (0.14, 0.34, 0.16), metallic=0.12, rough=0.15, coat=0.85))
-    bunker_bg_clutter.extend([sbx, sh_h, rl_m, btl])
+    # Real Poly Haven `russian_food_cans_01` (2 staggered clusters of vintage ration tins!)
+    for ci, (cx, ry) in enumerate([(-1.50, 12), (-1.18, -18)]):
+        cn = v10.load_v10_isolated_asset("russian_food_cans_01", f"{name}_ShelfCans_{ci}",
+                                         loc=(cx, 1.92, shelf_z), rot_deg=(0, 0, ry),
+                                         target_height=0.17, darken_mult=0.88)
+        if cn: cn.parent = root; bunker_bg_clutter.append(cn)
+    # Real 14-mesh Poly Haven `vintage_radio_transceiver` with Morse key & antenna sitting flush on back shelf!
+    sbx = v10.load_v10_isolated_asset("vintage_radio_transceiver", f"{name}_ShelfRadio",
+                                      loc=(-0.54, 1.90, shelf_z), rot_deg=(0, 0, 8),
+                                      target_height=0.38, darken_mult=0.72)
+    if sbx: sbx.parent = root; bunker_bg_clutter.append(sbx)
+    # Real Poly Haven `pot_enamel_01` + `oil_tin` + `wine_bottles_01` + compact `medical_box` resting cleanly on shelf!
+    for aid_s, snm_s, lx_s, rz_s, th_s, use_max in [
+        ("pot_enamel_01",   f"{name}_ShelfEnamelPot", 0.34, -24, 0.20, False),
+        ("medical_box",     f"{name}_ShelfMedBox",    0.72, -12, 0.34, True),
+        ("oil_tin",         f"{name}_ShelfOilTin",    1.04,  18, 0.22, False),
+        ("wine_bottles_01", f"{name}_ShelfBottles",   1.38, -10, 0.28, False),
+    ]:
+        kw = dict(target_max_dim=th_s) if use_max else dict(target_height=th_s)
+        so = v10.load_v10_isolated_asset(aid_s, snm_s, loc=(lx_s, 1.91, shelf_z),
+                                         rot_deg=(0, 0, rz_s), darken_mult=0.78, **kw)
+        if so: so.parent = root; bunker_bg_clutter.append(so)
 
     # 6 HIGH-RES PRINTED TACTICAL INTEL MEMOS, TREE SCHEMATICS & FRONT CHARTS PINNED ON BACK WALL! (EXACT f1058 REF!)
     p_memo, p_schem, p_chart = v8.ensure_bunker_wall_papers()
@@ -909,77 +883,54 @@ def make_v7_bunker_studio(name="V7_StudioBunker", loc=(0, 0, 0)):
     mp.scale = (map_w, map_d, 1.0); mp.data.materials.append(map_m)
     table_props.append(mp)
 
-    # 2. Grounded Miniature Braided Tree on Green-Rimmed Circular Pedestal Base (EXACT f1058 REF!)
+    # 2. Grounded Miniature Braided Tree on Real `chess_set` Pedestal Base (EXACT f1058 REF!)
     mini_root = bpy.data.objects.new(f"{name}_MiniTree", None); bpy.context.collection.objects.link(mini_root)
     mini_root.parent = root; mini_root.location = (t_cx, t_cy + 0.04, tz)
-    ped_m = _make_v7_reallit_helmet_mat(f"{name}_GreenPed", (0.20, 0.38, 0.16), metallic=0.15, rough=0.42, coat=0.20)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.075, depth=0.024, location=(0, 0, 0.012))
-    ped = bpy.context.active_object; ped.parent = mini_root; ped.data.materials.append(ped_m)
-    mini_t = v6.make_v5_braided_tree(f"{name}_MiniTreeTrunk", v6.make_pbr_bark_mat(f"{name}_MiniBark"), loc=(0, 0, 0.020), height=1.2, v_notch=False)
+    ped_m = a.make_matte_mat(f"{name}_GreenPed", (0.20, 0.38, 0.16), (0.08, 0.16, 0.07), rough=0.74, spec=0.14)
+    v10.spawn_v11_glb_instance("chess_set", f"{name}_PedGLTF", loc=(0, 0, 0.0), rot_deg=(0, 0, 0),
+                               target_dims=(0.14, 0.14, 0.032), parent=mini_root,
+                               keep_submeshes=["piece_rook_black_01"], override_mat=ped_m,
+                               cache_key=f"v7_ped_{ped_m.name}")
+    mini_t = v6.make_v5_braided_tree(f"{name}_MiniTreeTrunk", v6.make_pbr_bark_mat(f"{name}_MiniBark"), loc=(0, 0, 0.024), height=1.2, v_notch=False)
     mini_t.parent = mini_root; mini_t.scale = (0.11, 0.11, 0.16)
     table_props.append(mini_root)
 
-    # 3. THREE Squads of 3 Sculpted Helmeted Miniature Toy Soldiers (9 total!) + Red/Blue Tactical Blocks + Command Flags!
-    toy_m = _make_v7_reallit_helmet_mat(f"{name}_ToyArmy", (0.34, 0.40, 0.26), metallic=0.22, rough=0.45, coat=0.18)
-    toy_h = _make_v7_reallit_helmet_mat(f"{name}_ToyHelm", (0.24, 0.29, 0.20), metallic=0.35, rough=0.36, coat=0.25)
-    flag_m = a.make_matte_mat(f"{name}_RedFlag", (0.82, 0.18, 0.16), (0.4, 0.08, 0.08))
-    blue_blk = a.make_matte_mat(f"{name}_BlueBlock", (0.22, 0.36, 0.72), (0.12, 0.18, 0.40))
-    for sq_i, (sq_x, sq_y) in enumerate([(-0.46, t_cy - 0.10), (0.34, t_cy - 0.08), (-0.28, t_cy + 0.16)]):
-        sq_root = bpy.data.objects.new(f"{name}_ToySquad_{sq_i}", None); bpy.context.collection.objects.link(sq_root)
-        sq_root.parent = root; sq_root.location = (sq_x, sq_y, tz)
-        for mi in range(3):
-            ox = mi * 0.056
-            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.021, depth=0.010, location=(ox, 0, 0.005))
-            bs = bpy.context.active_object; bs.parent = sq_root; bs.data.materials.append(toy_h)
-            bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=0.015, radius2=0.011, depth=0.070, location=(ox, 0, 0.045))
-            tb = bpy.context.active_object; tb.parent = sq_root; tb.data.materials.append(toy_m)
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.014, location=(ox, 0, 0.089))
-            th = bpy.context.active_object; th.parent = sq_root; th.data.materials.append(toy_m)
-            bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.022, radius2=0.011, depth=0.013, location=(ox, 0, 0.101))
-            tm = bpy.context.active_object; tm.parent = sq_root; tm.data.materials.append(toy_h)
-            bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.0032, depth=0.090, location=(ox + 0.011, -0.008, 0.070))
-            rf = bpy.context.active_object; rf.parent = sq_root; rf.rotation_euler = Euler((0, -0.32, 0), 'XYZ')
-            rf.data.materials.append(v6.get_limb_ink_mat())
-        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.0038, depth=0.125, location=(-0.052, 0.036, 0.062))
-        fp = bpy.context.active_object; fp.parent = sq_root; fp.data.materials.append(v6.get_limb_ink_mat())
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.024, 0.036, 0.106))
-        fl = bpy.context.active_object; fl.parent = sq_root; fl.scale = (0.052, 0.005, 0.034); fl.data.materials.append(flag_m)
-        table_props.append(sq_root)
+    # 3. REAL Poly Haven `chess_set` Sculpted Tactical Pieces (verified Blender object names!) + Real `pf_office_mug` Enamel Cup!
+    toy_m = a.make_matte_mat(f"{name}_ToyArmy", (0.34, 0.40, 0.26), (0.16, 0.20, 0.12), rough=0.72, spec=0.14)
+    flag_m = a.make_matte_mat(f"{name}_RedFlag", (0.82, 0.18, 0.16), (0.4, 0.08, 0.08), rough=0.72, spec=0.14)
+    blue_blk = a.make_matte_mat(f"{name}_BlueBlock", (0.22, 0.36, 0.72), (0.12, 0.18, 0.40), rough=0.72, spec=0.14)
+    for sq_i, (sq_x, sq_y, sq_mat) in enumerate([
+        (-0.46, t_cy - 0.10, toy_m),
+        ( 0.34, t_cy - 0.08, flag_m),
+        (-0.28, t_cy + 0.16, blue_blk),
+    ]):
+        for mi, sub_k in enumerate(["piece_rook_black_01", "piece_knight_black_01", "piece_pawn_black_01"]):
+            pc = v10.spawn_v11_glb_instance(
+                "chess_set", f"{name}_TacPiece_{sq_i}_{mi}",
+                loc=(sq_x + mi * 0.062, sq_y + (mi % 2) * 0.032, tz),
+                rot_deg=(0, 0, mi * 35), target_height=0.125 if mi == 0 else 0.100,
+                parent=root, keep_submeshes=[sub_k], override_mat=sq_mat,
+                cache_key=f"chess_{sub_k}_{sq_mat.name}",
+            )
+            if pc: table_props.append(pc)
 
-    # Tiny red & blue wooden tactical unit blocks sitting flush on map!
-    for bi, (bx, by, bmat) in enumerate([(-0.28, t_cy - 0.14, blue_blk), (0.28, t_cy - 0.18, flag_m), (0.16, t_cy + 0.16, flag_m)]):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(bx, by, tz + 0.012))
-        blk = bpy.context.active_object; blk.name = f"{name}_TacBlock_{bi}"; blk.parent = root
-        blk.scale = (0.048, 0.030, 0.022); blk.rotation_euler = Euler((0, 0, 0.18 * (bi - 1)), 'XYZ')
-        blk.data.materials.append(bmat)
-        table_props.append(blk)
-
-    # 4. Two Grounded Beveled Wooden Tactical Pointer Rulers lying 100% FLUSH on map (ZERO floating pencils!)
-    ruler_m = a.make_matte_mat(f"{name}_RulerWood", (0.76, 0.58, 0.34), (0.46, 0.34, 0.18), rough=0.62)
-    for ri, (rx, ry, rlen, rrot) in enumerate([(-0.56, t_cy - 0.18, 0.34, 0.16), (0.34, t_cy - 0.25, 0.56, -0.06)]):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(rx, ry, tz + 0.011))
-        rl = bpy.context.active_object; rl.name = f"{name}_MapRuler_{ri}"; rl.parent = root
-        rl.scale = (rlen, 0.024, 0.012); rl.rotation_euler = Euler((0, 0, rrot), 'XYZ')
-        rl.data.materials.append(ruler_m)
-        table_props.append(rl)
-
-    # 5. Dark Blue Glass Inkwell sitting FLUSH on bare wooden plank to the right of the map! (EXACT f1058 REF!)
-    ink_root = bpy.data.objects.new(f"{name}_Inkwell", None); bpy.context.collection.objects.link(ink_root)
-    ink_root.parent = root; ink_root.location = (min(t_max.x - 0.14, 0.90), t_cy + 0.16, tz)
-    ink_m = _make_v7_reallit_helmet_mat(f"{name}_BlueGlass", (0.08, 0.14, 0.34), metallic=0.15, rough=0.16, coat=0.85)
-    cap_m = _make_v7_reallit_helmet_mat(f"{name}_InkCap", (0.14, 0.16, 0.20), metallic=0.75, rough=0.30, coat=0.30)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.052, depth=0.072, location=(0, 0, 0.036))
-    ib = bpy.context.active_object; ib.parent = ink_root; ib.data.materials.append(ink_m)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.028, depth=0.032, location=(0, 0, 0.084))
-    ic = bpy.context.active_object; ic.parent = ink_root; ic.data.materials.append(cap_m)
-    table_props.append(ink_root)
+    # 4. Real `pf_office_mug` Coffee Cup + `wooden_crate_01` mini scale block sitting FLUSH on map edge!
+    t_mug = v10.spawn_v11_glb_instance("pf_office_mug", f"{name}_TableMug",
+                                       loc=(min(t_max.x - 0.16, 0.88), t_cy + 0.16, tz),
+                                       rot_deg=(0, 0, -40), target_height=0.105, parent=root, darken_mult=0.92)
+    if t_mug: table_props.append(t_mug)
+    t_box = v10.spawn_v11_glb_instance("pf_oak_plank_tile", f"{name}_MapRuler",
+                                       loc=(0.34, t_cy - 0.25, tz + 0.008), rot_deg=(0, 0, -4),
+                                       target_dims=(0.54, 0.032, 0.014), parent=root, center_z=True,
+                                       override_mat=a.make_matte_mat(f"{name}_RulerWood", (0.76, 0.58, 0.34), (0.46, 0.34, 0.18), rough=0.62))
+    if t_box: table_props.append(t_box)
 
     # REAL CC0 Poly Haven `caged_hanging_light` hanging cleanly upright on animatable pendulum pivot! (EXACT f1058 REF!)
     lamp_piv = bpy.data.objects.new(f"{name}_LampPivot", None); bpy.context.collection.objects.link(lamp_piv)
     lamp_piv.parent = root; lamp_piv.location = (-0.10, -0.05, 2.84)
     bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.010, depth=0.62, location=(0, 0, -0.31))
     cord = bpy.context.active_object; cord.parent = lamp_piv; cord.data.materials.append(v6.get_limb_ink_mat())
-    cage = load_v7_asset("caged_hanging_light", f"{name}_CageLamp", loc=(0, 0, -0.78), rot_deg=(0, 90, 0), target_max_dim=0.28)
+    cage = load_v7_asset("caged_hanging_light", f"{name}_CageLamp", loc=(0, 0, -0.74), rot_deg=(0, 0, 0), target_max_dim=0.34)
     if cage:
         cage.parent = lamp_piv
     bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.052, location=(0, 0, -0.68))

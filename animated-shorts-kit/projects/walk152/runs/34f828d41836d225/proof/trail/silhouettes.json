@@ -1,0 +1,770 @@
+[
+  {
+    "frame": 0,
+    "actor": "linh",
+    "head_fraction": 0.15057581663131714,
+    "actor_fraction": 0.4809229075908661,
+    "head_to_actor": 0.31309761763192195,
+    "vertical_crop": false
+  },
+  {
+    "frame": 1,
+    "actor": "linh",
+    "head_fraction": 0.150937020778656,
+    "actor_fraction": 0.48227906227111816,
+    "head_to_actor": 0.31296614882651735,
+    "vertical_crop": false
+  },
+  {
+    "frame": 2,
+    "actor": "linh",
+    "head_fraction": 0.15113705396652222,
+    "actor_fraction": 0.48320508003234863,
+    "head_to_actor": 0.31278034981835084,
+    "vertical_crop": false
+  },
+  {
+    "frame": 3,
+    "actor": "linh",
+    "head_fraction": 0.15118134021759033,
+    "actor_fraction": 0.48380720615386963,
+    "head_to_actor": 0.31248261351756046,
+    "vertical_crop": false
+  },
+  {
+    "frame": 4,
+    "actor": "linh",
+    "head_fraction": 0.1513621211051941,
+    "actor_fraction": 0.4842846095561981,
+    "head_to_actor": 0.3125478656939014,
+    "vertical_crop": false
+  },
+  {
+    "frame": 5,
+    "actor": "linh",
+    "head_fraction": 0.15173029899597168,
+    "actor_fraction": 0.48493486642837524,
+    "head_to_actor": 0.31288799692521635,
+    "vertical_crop": false
+  },
+  {
+    "frame": 6,
+    "actor": "linh",
+    "head_fraction": 0.15210211277008057,
+    "actor_fraction": 0.4861443340778351,
+    "head_to_actor": 0.3128743916322759,
+    "vertical_crop": false
+  },
+  {
+    "frame": 7,
+    "actor": "linh",
+    "head_fraction": 0.1524839997291565,
+    "actor_fraction": 0.48834604024887085,
+    "head_to_actor": 0.3122457994160199,
+    "vertical_crop": false
+  },
+  {
+    "frame": 8,
+    "actor": "linh",
+    "head_fraction": 0.15288275480270386,
+    "actor_fraction": 0.49192509055137634,
+    "head_to_actor": 0.31078462501545623,
+    "vertical_crop": false
+  },
+  {
+    "frame": 9,
+    "actor": "linh",
+    "head_fraction": 0.1533036231994629,
+    "actor_fraction": 0.4970627725124359,
+    "head_to_actor": 0.30841904016384053,
+    "vertical_crop": false
+  },
+  {
+    "frame": 10,
+    "actor": "linh",
+    "head_fraction": 0.15375041961669922,
+    "actor_fraction": 0.5035368502140045,
+    "head_to_actor": 0.3053409488329501,
+    "vertical_crop": false
+  },
+  {
+    "frame": 11,
+    "actor": "linh",
+    "head_fraction": 0.15422314405441284,
+    "actor_fraction": 0.5105383098125458,
+    "head_to_actor": 0.30207947394004364,
+    "vertical_crop": false
+  },
+  {
+    "frame": 12,
+    "actor": "linh",
+    "head_fraction": 0.1547185778617859,
+    "actor_fraction": 0.5166215002536774,
+    "head_to_actor": 0.2994814923223563,
+    "vertical_crop": false
+  },
+  {
+    "frame": 13,
+    "actor": "linh",
+    "head_fraction": 0.15522152185440063,
+    "actor_fraction": 0.5199135839939117,
+    "head_to_actor": 0.2985525414858526,
+    "vertical_crop": false
+  },
+  {
+    "frame": 14,
+    "actor": "linh",
+    "head_fraction": 0.15568572282791138,
+    "actor_fraction": 0.5186400711536407,
+    "head_to_actor": 0.30018066764801016,
+    "vertical_crop": false
+  },
+  {
+    "frame": 15,
+    "actor": "linh",
+    "head_fraction": 0.15601778030395508,
+    "actor_fraction": 0.5120865702629089,
+    "head_to_actor": 0.30467071265675727,
+    "vertical_crop": false
+  },
+  {
+    "frame": 16,
+    "actor": "linh",
+    "head_fraction": 0.15613502264022827,
+    "actor_fraction": 0.5110276639461517,
+    "head_to_actor": 0.3055314489915376,
+    "vertical_crop": false
+  },
+  {
+    "frame": 17,
+    "actor": "linh",
+    "head_fraction": 0.15604913234710693,
+    "actor_fraction": 0.5106869041919708,
+    "head_to_actor": 0.305567131379674,
+    "vertical_crop": false
+  },
+  {
+    "frame": 18,
+    "actor": "linh",
+    "head_fraction": 0.1558682918548584,
+    "actor_fraction": 0.5091898441314697,
+    "head_to_actor": 0.3061103705254069,
+    "vertical_crop": false
+  },
+  {
+    "frame": 19,
+    "actor": "linh",
+    "head_fraction": 0.15572446584701538,
+    "actor_fraction": 0.5063932240009308,
+    "head_to_actor": 0.307516883059101,
+    "vertical_crop": false
+  },
+  {
+    "frame": 20,
+    "actor": "linh",
+    "head_fraction": 0.15568846464157104,
+    "actor_fraction": 0.5070779323577881,
+    "head_to_actor": 0.30703064500886057,
+    "vertical_crop": false
+  },
+  {
+    "frame": 21,
+    "actor": "linh",
+    "head_fraction": 0.15630429983139038,
+    "actor_fraction": 0.5131026804447174,
+    "head_to_actor": 0.3046257713873527,
+    "vertical_crop": false
+  },
+  {
+    "frame": 22,
+    "actor": "linh",
+    "head_fraction": 0.15866923332214355,
+    "actor_fraction": 0.5224748849868774,
+    "head_to_actor": 0.3036877711856498,
+    "vertical_crop": false
+  },
+  {
+    "frame": 23,
+    "actor": "linh",
+    "head_fraction": 0.1608068346977234,
+    "actor_fraction": 0.5322678983211517,
+    "head_to_actor": 0.30211635006531656,
+    "vertical_crop": false
+  },
+  {
+    "frame": 24,
+    "actor": "linh",
+    "head_fraction": 0.16265463829040527,
+    "actor_fraction": 0.5395351350307465,
+    "head_to_actor": 0.3014718184778385,
+    "vertical_crop": false
+  },
+  {
+    "frame": 25,
+    "actor": "linh",
+    "head_fraction": 0.16416919231414795,
+    "actor_fraction": 0.5421494841575623,
+    "head_to_actor": 0.30281167300057094,
+    "vertical_crop": false
+  },
+  {
+    "frame": 26,
+    "actor": "linh",
+    "head_fraction": 0.1652166247367859,
+    "actor_fraction": 0.5392836332321167,
+    "head_to_actor": 0.3063631353812547,
+    "vertical_crop": false
+  },
+  {
+    "frame": 27,
+    "actor": "linh",
+    "head_fraction": 0.16556811332702637,
+    "actor_fraction": 0.5315147042274475,
+    "head_to_actor": 0.3115024137811546,
+    "vertical_crop": false
+  },
+  {
+    "frame": 28,
+    "actor": "linh",
+    "head_fraction": 0.16504144668579102,
+    "actor_fraction": 0.5206807553768158,
+    "head_to_actor": 0.3169724346089012,
+    "vertical_crop": false
+  },
+  {
+    "frame": 29,
+    "actor": "linh",
+    "head_fraction": 0.16370010375976562,
+    "actor_fraction": 0.5139494836330414,
+    "head_to_actor": 0.318513995972116,
+    "vertical_crop": false
+  },
+  {
+    "frame": 30,
+    "actor": "linh",
+    "head_fraction": 0.16191929578781128,
+    "actor_fraction": 0.511366218328476,
+    "head_to_actor": 0.3166405796555815,
+    "vertical_crop": false
+  },
+  {
+    "frame": 31,
+    "actor": "linh",
+    "head_fraction": 0.16023439168930054,
+    "actor_fraction": 0.5083926022052765,
+    "head_to_actor": 0.31517844869151307,
+    "vertical_crop": false
+  },
+  {
+    "frame": 32,
+    "actor": "linh",
+    "head_fraction": 0.1597059965133667,
+    "actor_fraction": 0.511137455701828,
+    "head_to_actor": 0.31245214908791813,
+    "vertical_crop": false
+  },
+  {
+    "frame": 33,
+    "actor": "linh",
+    "head_fraction": 0.16020679473876953,
+    "actor_fraction": 0.5189641416072845,
+    "head_to_actor": 0.30870494104388957,
+    "vertical_crop": false
+  },
+  {
+    "frame": 34,
+    "actor": "linh",
+    "head_fraction": 0.1607801914215088,
+    "actor_fraction": 0.529334157705307,
+    "head_to_actor": 0.30374044274508916,
+    "vertical_crop": false
+  },
+  {
+    "frame": 35,
+    "actor": "linh",
+    "head_fraction": 0.16146498918533325,
+    "actor_fraction": 0.5389699637889862,
+    "head_to_actor": 0.2995806817326631,
+    "vertical_crop": false
+  },
+  {
+    "frame": 36,
+    "actor": "linh",
+    "head_fraction": 0.163133442401886,
+    "actor_fraction": 0.5449570715427399,
+    "head_to_actor": 0.2993509964740255,
+    "vertical_crop": false
+  },
+  {
+    "frame": 37,
+    "actor": "linh",
+    "head_fraction": 0.16343122720718384,
+    "actor_fraction": 0.5456194579601288,
+    "head_to_actor": 0.29953335575346474,
+    "vertical_crop": false
+  },
+  {
+    "frame": 38,
+    "actor": "linh",
+    "head_fraction": 0.16352683305740356,
+    "actor_fraction": 0.5409022271633148,
+    "head_to_actor": 0.3023223511483709,
+    "vertical_crop": false
+  },
+  {
+    "frame": 39,
+    "actor": "linh",
+    "head_fraction": 0.16401821374893188,
+    "actor_fraction": 0.5405111610889435,
+    "head_to_actor": 0.30345018855575856,
+    "vertical_crop": false
+  },
+  {
+    "frame": 40,
+    "actor": "linh",
+    "head_fraction": 0.16429364681243896,
+    "actor_fraction": 0.542778342962265,
+    "head_to_actor": 0.3026901292999101,
+    "vertical_crop": false
+  },
+  {
+    "frame": 41,
+    "actor": "linh",
+    "head_fraction": 0.16440540552139282,
+    "actor_fraction": 0.5436860471963882,
+    "head_to_actor": 0.30239033421802514,
+    "vertical_crop": false
+  },
+  {
+    "frame": 42,
+    "actor": "linh",
+    "head_fraction": 0.16488611698150635,
+    "actor_fraction": 0.5429443567991257,
+    "head_to_actor": 0.3036887941032779,
+    "vertical_crop": false
+  },
+  {
+    "frame": 43,
+    "actor": "linh",
+    "head_fraction": 0.16752374172210693,
+    "actor_fraction": 0.5451337844133377,
+    "head_to_actor": 0.3073075757034444,
+    "vertical_crop": false
+  },
+  {
+    "frame": 44,
+    "actor": "linh",
+    "head_fraction": 0.16982418298721313,
+    "actor_fraction": 0.5527919977903366,
+    "head_to_actor": 0.3072117246017447,
+    "vertical_crop": false
+  },
+  {
+    "frame": 45,
+    "actor": "linh",
+    "head_fraction": 0.1746060848236084,
+    "actor_fraction": 0.5639026761054993,
+    "head_to_actor": 0.30963868806138056,
+    "vertical_crop": false
+  },
+  {
+    "frame": 46,
+    "actor": "linh",
+    "head_fraction": 0.17941975593566895,
+    "actor_fraction": 0.5754667371511459,
+    "head_to_actor": 0.3117812800508476,
+    "vertical_crop": false
+  },
+  {
+    "frame": 47,
+    "actor": "linh",
+    "head_fraction": 0.1829540729522705,
+    "actor_fraction": 0.5844505578279495,
+    "head_to_actor": 0.3130360139139922,
+    "vertical_crop": false
+  },
+  {
+    "frame": 48,
+    "actor": "linh",
+    "head_fraction": 0.18510496616363525,
+    "actor_fraction": 0.5886469781398773,
+    "head_to_actor": 0.3144583647546555,
+    "vertical_crop": false
+  },
+  {
+    "frame": 49,
+    "actor": "linh",
+    "head_fraction": 0.18600690364837646,
+    "actor_fraction": 0.5871501713991165,
+    "head_to_actor": 0.3167961327596001,
+    "vertical_crop": false
+  },
+  {
+    "frame": 50,
+    "actor": "linh",
+    "head_fraction": 0.18582403659820557,
+    "actor_fraction": 0.5804409831762314,
+    "head_to_actor": 0.32014286031519995,
+    "vertical_crop": false
+  },
+  {
+    "frame": 51,
+    "actor": "linh",
+    "head_fraction": 0.18472057580947876,
+    "actor_fraction": 0.5702567547559738,
+    "head_to_actor": 0.3239252744818867,
+    "vertical_crop": false
+  },
+  {
+    "frame": 52,
+    "actor": "linh",
+    "head_fraction": 0.18299633264541626,
+    "actor_fraction": 0.5674286335706711,
+    "head_to_actor": 0.32250105443898924,
+    "vertical_crop": false
+  },
+  {
+    "frame": 53,
+    "actor": "linh",
+    "head_fraction": 0.18119263648986816,
+    "actor_fraction": 0.565762460231781,
+    "head_to_actor": 0.320262741390861,
+    "vertical_crop": false
+  },
+  {
+    "frame": 54,
+    "actor": "linh",
+    "head_fraction": 0.1799892783164978,
+    "actor_fraction": 0.5628027468919754,
+    "head_to_actor": 0.31980881278648954,
+    "vertical_crop": false
+  },
+  {
+    "frame": 55,
+    "actor": "linh",
+    "head_fraction": 0.1797899603843689,
+    "actor_fraction": 0.5656291991472244,
+    "head_to_actor": 0.31785834369129234,
+    "vertical_crop": false
+  },
+  {
+    "frame": 56,
+    "actor": "linh",
+    "head_fraction": 0.1805102825164795,
+    "actor_fraction": 0.5741032510995865,
+    "head_to_actor": 0.3144212860156184,
+    "vertical_crop": false
+  },
+  {
+    "frame": 57,
+    "actor": "linh",
+    "head_fraction": 0.18166083097457886,
+    "actor_fraction": 0.5857968777418137,
+    "head_to_actor": 0.3101089095504615,
+    "vertical_crop": false
+  },
+  {
+    "frame": 58,
+    "actor": "linh",
+    "head_fraction": 0.18388116359710693,
+    "actor_fraction": 0.5986066162586212,
+    "head_to_actor": 0.3071819766149447,
+    "vertical_crop": false
+  },
+  {
+    "frame": 59,
+    "actor": "linh",
+    "head_fraction": 0.18763113021850586,
+    "actor_fraction": 0.6092211902141571,
+    "head_to_actor": 0.3079852330030553,
+    "vertical_crop": false
+  },
+  {
+    "frame": 60,
+    "actor": "linh",
+    "head_fraction": 0.19014662504196167,
+    "actor_fraction": 0.6135672181844711,
+    "head_to_actor": 0.3099034945259957,
+    "vertical_crop": false
+  },
+  {
+    "frame": 61,
+    "actor": "linh",
+    "head_fraction": 0.19021522998809814,
+    "actor_fraction": 0.6108492016792297,
+    "head_to_actor": 0.31139474270441025,
+    "vertical_crop": false
+  },
+  {
+    "frame": 62,
+    "actor": "linh",
+    "head_fraction": 0.18808406591415405,
+    "actor_fraction": 0.6109778732061386,
+    "head_to_actor": 0.30784104328880685,
+    "vertical_crop": false
+  },
+  {
+    "frame": 63,
+    "actor": "linh",
+    "head_fraction": 0.18559753894805908,
+    "actor_fraction": 0.6133275032043457,
+    "head_to_actor": 0.3026075595475498,
+    "vertical_crop": false
+  },
+  {
+    "frame": 64,
+    "actor": "linh",
+    "head_fraction": 0.18665379285812378,
+    "actor_fraction": 0.6144501566886902,
+    "head_to_actor": 0.3037736923431065,
+    "vertical_crop": false
+  },
+  {
+    "frame": 65,
+    "actor": "linh",
+    "head_fraction": 0.18934595584869385,
+    "actor_fraction": 0.6129993349313736,
+    "head_to_actor": 0.3088844392790271,
+    "vertical_crop": false
+  },
+  {
+    "frame": 66,
+    "actor": "linh",
+    "head_fraction": 0.19267207384109497,
+    "actor_fraction": 0.6131901890039444,
+    "head_to_actor": 0.3142125841153267,
+    "vertical_crop": false
+  },
+  {
+    "frame": 67,
+    "actor": "linh",
+    "head_fraction": 0.196208655834198,
+    "actor_fraction": 0.6189895272254944,
+    "head_to_actor": 0.31698218985007204,
+    "vertical_crop": false
+  },
+  {
+    "frame": 68,
+    "actor": "linh",
+    "head_fraction": 0.19945663213729858,
+    "actor_fraction": 0.6285557895898819,
+    "head_to_actor": 0.31732526442472103,
+    "vertical_crop": false
+  },
+  {
+    "frame": 69,
+    "actor": "linh",
+    "head_fraction": 0.2019726037979126,
+    "actor_fraction": 0.638773962855339,
+    "head_to_actor": 0.31618790924897583,
+    "vertical_crop": false
+  },
+  {
+    "frame": 70,
+    "actor": "linh",
+    "head_fraction": 0.20346808433532715,
+    "actor_fraction": 0.6462698429822922,
+    "head_to_actor": 0.31483456414490657,
+    "vertical_crop": false
+  },
+  {
+    "frame": 71,
+    "actor": "linh",
+    "head_fraction": 0.2037333846092224,
+    "actor_fraction": 0.6482456475496292,
+    "head_to_actor": 0.3142842306451811,
+    "vertical_crop": false
+  },
+  {
+    "frame": 72,
+    "actor": "linh",
+    "head_fraction": 0.20258069038391113,
+    "actor_fraction": 0.6433000713586807,
+    "head_to_actor": 0.3149085464207255,
+    "vertical_crop": false
+  },
+  {
+    "frame": 73,
+    "actor": "linh",
+    "head_fraction": 0.19982421398162842,
+    "actor_fraction": 0.6317184716463089,
+    "head_to_actor": 0.3163184598051574,
+    "vertical_crop": false
+  },
+  {
+    "frame": 74,
+    "actor": "linh",
+    "head_fraction": 0.1954556703567505,
+    "actor_fraction": 0.6154017150402069,
+    "head_to_actor": 0.3176066390129909,
+    "vertical_crop": false
+  },
+  {
+    "frame": 75,
+    "actor": "linh",
+    "head_fraction": 0.19231927394866943,
+    "actor_fraction": 0.6102527379989624,
+    "head_to_actor": 0.31514692515643644,
+    "vertical_crop": false
+  },
+  {
+    "frame": 76,
+    "actor": "linh",
+    "head_fraction": 0.18968969583511353,
+    "actor_fraction": 0.6023868322372437,
+    "head_to_actor": 0.31489681660306656,
+    "vertical_crop": false
+  },
+  {
+    "frame": 77,
+    "actor": "linh",
+    "head_fraction": 0.18618804216384888,
+    "actor_fraction": 0.5925477594137192,
+    "head_to_actor": 0.3142160934809166,
+    "vertical_crop": false
+  },
+  {
+    "frame": 78,
+    "actor": "linh",
+    "head_fraction": 0.182597815990448,
+    "actor_fraction": 0.5887012630701065,
+    "head_to_actor": 0.3101705864162602,
+    "vertical_crop": false
+  },
+  {
+    "frame": 79,
+    "actor": "linh",
+    "head_fraction": 0.1795492172241211,
+    "actor_fraction": 0.5911883264780045,
+    "head_to_actor": 0.3037090030071853,
+    "vertical_crop": false
+  },
+  {
+    "frame": 80,
+    "actor": "linh",
+    "head_fraction": 0.17896848917007446,
+    "actor_fraction": 0.597515806555748,
+    "head_to_actor": 0.2995209284950971,
+    "vertical_crop": false
+  },
+  {
+    "frame": 81,
+    "actor": "linh",
+    "head_fraction": 0.18042248487472534,
+    "actor_fraction": 0.6041634678840637,
+    "head_to_actor": 0.29863190091021463,
+    "vertical_crop": false
+  },
+  {
+    "frame": 82,
+    "actor": "linh",
+    "head_fraction": 0.18148016929626465,
+    "actor_fraction": 0.60775426030159,
+    "head_to_actor": 0.2986078110027687,
+    "vertical_crop": false
+  },
+  {
+    "frame": 83,
+    "actor": "linh",
+    "head_fraction": 0.18139690160751343,
+    "actor_fraction": 0.6071036010980606,
+    "head_to_actor": 0.2987906862674231,
+    "vertical_crop": false
+  },
+  {
+    "frame": 84,
+    "actor": "linh",
+    "head_fraction": 0.18043935298919678,
+    "actor_fraction": 0.6027332246303558,
+    "head_to_actor": 0.2993685192978313,
+    "vertical_crop": false
+  },
+  {
+    "frame": 85,
+    "actor": "linh",
+    "head_fraction": 0.1807398796081543,
+    "actor_fraction": 0.5958797484636307,
+    "head_to_actor": 0.30331602991066525,
+    "vertical_crop": false
+  },
+  {
+    "frame": 86,
+    "actor": "linh",
+    "head_fraction": 0.1811860203742981,
+    "actor_fraction": 0.5956464856863022,
+    "head_to_actor": 0.3041838149444231,
+    "vertical_crop": false
+  },
+  {
+    "frame": 87,
+    "actor": "linh",
+    "head_fraction": 0.18149876594543457,
+    "actor_fraction": 0.5966246277093887,
+    "head_to_actor": 0.30420930936468354,
+    "vertical_crop": false
+  },
+  {
+    "frame": 88,
+    "actor": "linh",
+    "head_fraction": 0.18170487880706787,
+    "actor_fraction": 0.5967255532741547,
+    "head_to_actor": 0.304503264205927,
+    "vertical_crop": false
+  },
+  {
+    "frame": 89,
+    "actor": "linh",
+    "head_fraction": 0.1818404197692871,
+    "actor_fraction": 0.5963340550661087,
+    "head_to_actor": 0.30493046342813435,
+    "vertical_crop": false
+  },
+  {
+    "frame": 90,
+    "actor": "linh",
+    "head_fraction": 0.1819366216659546,
+    "actor_fraction": 0.5956901460886002,
+    "head_to_actor": 0.3054215733810278,
+    "vertical_crop": false
+  },
+  {
+    "frame": 91,
+    "actor": "linh",
+    "head_fraction": 0.18201619386672974,
+    "actor_fraction": 0.59493388235569,
+    "head_to_actor": 0.3059435666128504,
+    "vertical_crop": false
+  },
+  {
+    "frame": 92,
+    "actor": "linh",
+    "head_fraction": 0.18209302425384521,
+    "actor_fraction": 0.5941609591245651,
+    "head_to_actor": 0.3064708669552111,
+    "vertical_crop": false
+  },
+  {
+    "frame": 93,
+    "actor": "linh",
+    "head_fraction": 0.18217402696609497,
+    "actor_fraction": 0.5934624969959259,
+    "head_to_actor": 0.30696805255302523,
+    "vertical_crop": false
+  },
+  {
+    "frame": 94,
+    "actor": "linh",
+    "head_fraction": 0.18226295709609985,
+    "actor_fraction": 0.5929475128650665,
+    "head_to_actor": 0.30738463884505124,
+    "vertical_crop": false
+  },
+  {
+    "frame": 95,
+    "actor": "linh",
+    "head_fraction": 0.182361900806427,
+    "actor_fraction": 0.5927443653345108,
+    "head_to_actor": 0.30765691159883474,
+    "vertical_crop": false
+  }
+]

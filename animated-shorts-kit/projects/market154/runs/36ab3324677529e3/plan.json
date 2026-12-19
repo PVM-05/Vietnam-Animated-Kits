@@ -1,0 +1,296 @@
+{
+  "title": "Sớm ở chợ đồi",
+  "fps": 30,
+  "director": true,
+  "scenes": [
+    {
+      "id": "trail",
+      "world": "forest",
+      "light": "day_crisp",
+      "seed": 41,
+      "cast": {
+        "linh": {
+          "role": "traveler",
+          "at": [
+            -0.29,
+            1.6,
+            0.0
+          ],
+          "yaw": 12,
+          "scale": 0.91
+        },
+        "mai": {
+          "role": "worker",
+          "background": true,
+          "chore": "sweep",
+          "at": [
+            -1.16,
+            4.24,
+            0.0
+          ],
+          "scale": 0.86,
+          "yaw": 12
+        },
+        "ba": {
+          "role": "boss",
+          "background": true,
+          "chore": "sort",
+          "at": [
+            1.18,
+            4.06,
+            0.0
+          ],
+          "scale": 0.9,
+          "yaw": -10
+        }
+      },
+      "beats": [
+        {
+          "seconds": 3.2,
+          "line": "Du khách bước qua phiên chợ sớm.",
+          "shot": "track",
+          "focus": "linh",
+          "actions": {
+            "linh": {
+              "pose": "walk",
+              "stride": 0.166,
+              "lift": 0.138,
+              "period": 0.92,
+              "emotion": "soft_smile",
+              "glance": {
+                "at": 0.58,
+                "degrees": 24
+              },
+              "look": "linh"
+            },
+            "mai": {
+              "pose": "idle",
+              "look": "mai",
+              "emotion": "neutral"
+            },
+            "ba": {
+              "pose": "idle",
+              "look": "ba",
+              "emotion": "neutral"
+            }
+          },
+          "camera": {
+            "pos": [
+              -0.47,
+              -5.1,
+              1.48
+            ],
+            "target": [
+              -0.08,
+              1.2,
+              1.04
+            ],
+            "end_pos": [
+              0.24,
+              -4.95,
+              1.29
+            ],
+            "end_target": [
+              0.06,
+              0.92,
+              1.03
+            ],
+            "fov": 40
+          },
+          "sounds": [
+            {
+              "sfx": "synth:step",
+              "at": 0.25,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.35,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.44999999999999996,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.5499999999999999,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.65,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.7499999999999999,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.85,
+              "db": -24
+            }
+          ],
+          "direction": {
+            "intent": "walk",
+            "actor": "linh",
+            "object": null,
+            "focus": "linh",
+            "shot": "track",
+            "explicit_camera": true,
+            "mentioned": [
+              "linh"
+            ],
+            "review": false
+          },
+          "move": {},
+          "first": 0,
+          "frames": 96,
+          "last": 95,
+          "whip": 0,
+          "actor_focus": true,
+          "lens": {
+            "pos": [
+              -0.47,
+              -5.1,
+              1.48
+            ],
+            "target": [
+              -0.08,
+              1.2,
+              1.04
+            ],
+            "drift_pos": [
+              0.24,
+              -4.95,
+              1.29
+            ],
+            "drift_target": [
+              0.06,
+              0.92,
+              1.03
+            ],
+            "fov_deg": 40.0,
+            "roll_deg": 0.0,
+            "whip_frames": 0
+          },
+          "follow": false,
+          "environment": {
+            "kind": "village",
+            "layers": [
+              "terraces",
+              "houses",
+              "power line"
+            ],
+            "residents": {
+              "mai": {
+                "chore": "sweep",
+                "start": 0
+              },
+              "ba": {
+                "chore": "sort",
+                "start": 0
+              }
+            }
+          }
+        }
+      ],
+      "rack_focus": 11,
+      "backdrop": {
+        "kind": "village"
+      },
+      "director": true,
+      "start": 0,
+      "transition": "end",
+      "pad": 0,
+      "props": {},
+      "frames": 96,
+      "checks": [
+        0,
+        4,
+        13,
+        20,
+        28,
+        42,
+        46,
+        48,
+        70,
+        74,
+        95
+      ]
+    }
+  ],
+  "resolution": [
+    1080,
+    1920
+  ],
+  "audio": {
+    "grade": "illustrated"
+  },
+  "max_cuts": 2,
+  "frames": 96,
+  "caps": [
+    {
+      "text": "Du khách",
+      "start": 0.0,
+      "end": 0.9
+    },
+    {
+      "text": "bước qua",
+      "start": 0.9,
+      "end": 1.8333333333333333
+    },
+    {
+      "text": "phiên chợ",
+      "start": 1.8333333333333333,
+      "end": 2.7333333333333334
+    },
+    {
+      "text": "sớm.",
+      "start": 2.7333333333333334,
+      "end": 3.2
+    }
+  ],
+  "cues": [
+    {
+      "frame": 24,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 33,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 43,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 52,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 62,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 71,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 81,
+      "sfx": "synth:step",
+      "volume_db": -24
+    }
+  ],
+  "warnings": [],
+  "version": 15
+}

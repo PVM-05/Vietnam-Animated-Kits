@@ -1,0 +1,448 @@
+{
+  "fps": 30,
+  "total_frames": 645,
+  "duration": 21.5,
+  "source_slice": [
+    24.65,
+    46.15
+  ],
+  "landmarks": {
+    "f_phut": 160,
+    "f_tha_hy_sinh": 281,
+    "f_dap_goc_cay": 366,
+    "f_khung_lai": 495,
+    "f_phao_co_viec_gi_khong": 595
+  },
+  "shot_starts": {
+    "b1": 0,
+    "b2": 185,
+    "b3": 405
+  },
+  "words": [
+    {
+      "word": "Đêm",
+      "start": 0.145,
+      "end": 0.225
+    },
+    {
+      "word": "hai",
+      "start": 0.225,
+      "end": 0.375
+    },
+    {
+      "word": "tám",
+      "start": 0.375,
+      "end": 0.615
+    },
+    {
+      "word": "Tết,",
+      "start": 0.615,
+      "end": 0.815
+    },
+    {
+      "word": "trên",
+      "start": 0.815,
+      "end": 1.195
+    },
+    {
+      "word": "con",
+      "start": 1.195,
+      "end": 1.345
+    },
+    {
+      "word": "[[dốc]]",
+      "start": 1.345,
+      "end": 1.485
+    },
+    {
+      "word": "[[Chuối]]",
+      "start": 1.485,
+      "end": 1.825
+    },
+    {
+      "word": "dựng",
+      "start": 1.825,
+      "end": 2.085
+    },
+    {
+      "word": "đứng,",
+      "start": 2.085,
+      "end": 2.675
+    },
+    {
+      "word": "khẩu",
+      "start": 2.675,
+      "end": 2.825
+    },
+    {
+      "word": "đội",
+      "start": 2.825,
+      "end": 3.045
+    },
+    {
+      "word": "trưởng",
+      "start": 3.045,
+      "end": 3.325
+    },
+    {
+      "word": "[[Tô]]",
+      "start": 3.325,
+      "end": 3.365
+    },
+    {
+      "word": "[[Vĩnh]]",
+      "start": 3.365,
+      "end": 3.675
+    },
+    {
+      "word": "[[Diện]]",
+      "start": 3.675,
+      "end": 3.955
+    },
+    {
+      "word": "đang",
+      "start": 3.955,
+      "end": 4.175
+    },
+    {
+      "word": "ghì",
+      "start": 4.175,
+      "end": 4.375
+    },
+    {
+      "word": "càng",
+      "start": 4.375,
+      "end": 4.625
+    },
+    {
+      "word": "pháo",
+      "start": 4.625,
+      "end": 4.835
+    },
+    {
+      "word": "ba",
+      "start": 4.835,
+      "end": 4.885
+    },
+    {
+      "word": "bảy",
+      "start": 4.885,
+      "end": 5.025
+    },
+    {
+      "word": "ly",
+      "start": 5.025,
+      "end": 5.155
+    },
+    {
+      "word": "thì",
+      "start": 5.155,
+      "end": 5.345
+    },
+    {
+      "word": "[[phựt!]]",
+      "start": 5.345,
+      "end": 5.715
+    },
+    {
+      "word": "[[Dây]]",
+      "start": 6.313,
+      "end": 6.443
+    },
+    {
+      "word": "[[tời]]",
+      "start": 6.443,
+      "end": 6.623
+    },
+    {
+      "word": "[[đứt]].",
+      "start": 6.623,
+      "end": 6.763
+    },
+    {
+      "word": "Khẩu",
+      "start": 6.763,
+      "end": 7.393
+    },
+    {
+      "word": "pháo",
+      "start": 7.393,
+      "end": 7.593
+    },
+    {
+      "word": "lao",
+      "start": 7.593,
+      "end": 7.673
+    },
+    {
+      "word": "thẳng",
+      "start": 7.673,
+      "end": 7.853
+    },
+    {
+      "word": "xuống",
+      "start": 7.853,
+      "end": 8.233
+    },
+    {
+      "word": "vực.",
+      "start": 8.233,
+      "end": 8.423
+    },
+    {
+      "word": "Anh",
+      "start": 8.423,
+      "end": 9.003
+    },
+    {
+      "word": "hét",
+      "start": 9.003,
+      "end": 9.133
+    },
+    {
+      "word": "lớn:",
+      "start": 9.133,
+      "end": 9.373
+    },
+    {
+      "word": "[[Thà]]",
+      "start": 9.373,
+      "end": 9.553
+    },
+    {
+      "word": "[[hy]]",
+      "start": 9.553,
+      "end": 9.643
+    },
+    {
+      "word": "[[sinh]]",
+      "start": 9.643,
+      "end": 9.853
+    },
+    {
+      "word": "[[quyết]]",
+      "start": 9.853,
+      "end": 10.243
+    },
+    {
+      "word": "[[bảo]]",
+      "start": 10.243,
+      "end": 10.413
+    },
+    {
+      "word": "[[vệ]]",
+      "start": 10.413,
+      "end": 10.573
+    },
+    {
+      "word": "[[pháo!]]",
+      "start": 10.573,
+      "end": 10.713
+    },
+    {
+      "word": "rồi",
+      "start": 10.713,
+      "end": 11.283
+    },
+    {
+      "word": "chuyển",
+      "start": 11.283,
+      "end": 11.623
+    },
+    {
+      "word": "sang",
+      "start": 11.623,
+      "end": 11.833
+    },
+    {
+      "word": "càng",
+      "start": 11.833,
+      "end": 12.023
+    },
+    {
+      "word": "ngoài,",
+      "start": 12.023,
+      "end": 12.203
+    },
+    {
+      "word": "đạp",
+      "start": 12.203,
+      "end": 12.523
+    },
+    {
+      "word": "chân",
+      "start": 12.523,
+      "end": 12.773
+    },
+    {
+      "word": "vào",
+      "start": 12.773,
+      "end": 13.003
+    },
+    {
+      "word": "gốc",
+      "start": 13.003,
+      "end": 13.203
+    },
+    {
+      "word": "cây.",
+      "start": 13.203,
+      "end": 13.323
+    },
+    {
+      "word": "Anh",
+      "start": 13.7,
+      "end": 13.84
+    },
+    {
+      "word": "dồn",
+      "start": 13.84,
+      "end": 13.97
+    },
+    {
+      "word": "sức",
+      "start": 13.97,
+      "end": 14.3
+    },
+    {
+      "word": "đẩy",
+      "start": 14.3,
+      "end": 14.37
+    },
+    {
+      "word": "càng",
+      "start": 14.37,
+      "end": 14.66
+    },
+    {
+      "word": "pháo",
+      "start": 14.66,
+      "end": 14.89
+    },
+    {
+      "word": "đâm",
+      "start": 14.89,
+      "end": 15.09
+    },
+    {
+      "word": "vào",
+      "start": 15.09,
+      "end": 15.32
+    },
+    {
+      "word": "vách",
+      "start": 15.32,
+      "end": 15.6
+    },
+    {
+      "word": "núi.",
+      "start": 15.6,
+      "end": 16.19
+    },
+    {
+      "word": "Khẩu",
+      "start": 16.19,
+      "end": 16.4
+    },
+    {
+      "word": "pháo",
+      "start": 16.4,
+      "end": 16.5
+    },
+    {
+      "word": "khựng",
+      "start": 16.5,
+      "end": 16.84
+    },
+    {
+      "word": "lại.",
+      "start": 16.84,
+      "end": 16.93
+    },
+    {
+      "word": "Khi",
+      "start": 17.759,
+      "end": 17.889
+    },
+    {
+      "word": "đồng",
+      "start": 17.889,
+      "end": 18.089
+    },
+    {
+      "word": "đội",
+      "start": 18.089,
+      "end": 18.229
+    },
+    {
+      "word": "đưa",
+      "start": 18.229,
+      "end": 18.389
+    },
+    {
+      "word": "anh",
+      "start": 18.389,
+      "end": 18.489
+    },
+    {
+      "word": "ra,",
+      "start": 18.489,
+      "end": 18.549
+    },
+    {
+      "word": "câu",
+      "start": 18.549,
+      "end": 18.969
+    },
+    {
+      "word": "cuối",
+      "start": 18.969,
+      "end": 19.179
+    },
+    {
+      "word": "anh",
+      "start": 19.179,
+      "end": 19.299
+    },
+    {
+      "word": "hỏi",
+      "start": 19.299,
+      "end": 19.449
+    },
+    {
+      "word": "chỉ",
+      "start": 19.449,
+      "end": 19.669
+    },
+    {
+      "word": "là:",
+      "start": 19.669,
+      "end": 19.829
+    },
+    {
+      "word": "[[Pháo]]",
+      "start": 19.829,
+      "end": 20.389
+    },
+    {
+      "word": "[[có]]",
+      "start": 20.389,
+      "end": 20.439
+    },
+    {
+      "word": "[[việc]]",
+      "start": 20.439,
+      "end": 20.699
+    },
+    {
+      "word": "[[gì]]",
+      "start": 20.699,
+      "end": 20.859
+    },
+    {
+      "word": "[[không?]]",
+      "start": 20.859,
+      "end": 21.119
+    }
+  ]
+}

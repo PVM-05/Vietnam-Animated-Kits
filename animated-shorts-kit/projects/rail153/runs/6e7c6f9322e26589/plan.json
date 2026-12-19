@@ -1,0 +1,346 @@
+{
+  "title": "Chuyến tàu qua đèo",
+  "fps": 30,
+  "director": true,
+  "scenes": [
+    {
+      "id": "trail",
+      "world": "forest",
+      "light": "day_crisp",
+      "seed": 41,
+      "cast": {
+        "linh": {
+          "role": "traveler",
+          "at": [
+            -0.42,
+            2.27,
+            0.0
+          ],
+          "yaw": 17,
+          "scale": 0.96
+        }
+      },
+      "beats": [
+        {
+          "seconds": 3.2,
+          "line": "Du khách bước qua lối rừng khi đoàn tàu vượt cầu.",
+          "shot": "track",
+          "focus": "linh",
+          "actions": {
+            "linh": {
+              "pose": "walk",
+              "stride": 0.188,
+              "lift": 0.138,
+              "period": 0.92,
+              "emotion": "soft_smile",
+              "look": "linh",
+              "glance": {
+                "at": 0.6,
+                "degrees": -28
+              }
+            }
+          },
+          "sounds": [
+            {
+              "sfx": "synth:step",
+              "at": 0.25,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.35,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.44999999999999996,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.5499999999999999,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.65,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.7499999999999999,
+              "db": -24
+            },
+            {
+              "sfx": "synth:step",
+              "at": 0.85,
+              "db": -24
+            }
+          ],
+          "direction": {
+            "intent": "walk",
+            "actor": "linh",
+            "object": null,
+            "focus": "linh",
+            "shot": "track",
+            "explicit_camera": false,
+            "mentioned": [
+              "linh"
+            ],
+            "review": false
+          },
+          "move": {},
+          "first": 0,
+          "frames": 96,
+          "last": 95,
+          "whip": 0,
+          "actor_focus": true,
+          "lens": {
+            "pos": [
+              -2.886107439964614,
+              -2.93532878965584,
+              1.3871311606859038
+            ],
+            "target": [
+              -0.42,
+              2.27,
+              0.8832
+            ],
+            "drift_pos": [
+              0.06744228367753474,
+              -1.9108820457998852,
+              1.2514573866550835
+            ],
+            "drift_target": [
+              -0.42,
+              2.27,
+              0.8832
+            ],
+            "fov_deg": 39.0,
+            "roll_deg": 0.0,
+            "whip_frames": 0
+          },
+          "follow": true,
+          "zoom": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.000145534658612,
+            1.0010269840799584,
+            1.0030341213004286,
+            1.0062425739240977,
+            1.0104836342187975,
+            1.0154140692121856,
+            1.0205859307878145,
+            1.0255163657812025,
+            1.0297574260759024,
+            1.0329658786995715,
+            1.0349730159200417,
+            1.0358544653413881,
+            1.036,
+            1.036,
+            1.036,
+            1.0359433013260173,
+            1.0355848193872885,
+            1.0347222222222223,
+            1.033249199817101,
+            1.0311417466849566,
+            1.0284444444444445,
+            1.0252567443987197,
+            1.0217192501143118,
+            1.018,
+            1.014280749885688,
+            1.0107432556012803,
+            1.0075555555555555,
+            1.0048582533150434,
+            1.0027508001828989,
+            1.0012777777777777,
+            1.0004151806127115,
+            1.0000566986739827,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "camera_profile": "2a",
+          "accent": 65,
+          "environment": {
+            "kind": "railway",
+            "warning": 23,
+            "passing": 52,
+            "glance": 57,
+            "clear": 104
+          }
+        }
+      ],
+      "rack_focus": 6.3,
+      "backdrop": {
+        "kind": "railway",
+        "beat": 0,
+        "actor": "linh",
+        "at": 0.55,
+        "speed": 3.65,
+        "timing": {
+          "kind": "railway",
+          "warning": 23,
+          "passing": 52,
+          "glance": 57,
+          "clear": 104
+        }
+      },
+      "director": true,
+      "start": 0,
+      "transition": "end",
+      "pad": 0,
+      "props": {},
+      "frames": 96,
+      "checks": [
+        0,
+        23,
+        48,
+        52,
+        57,
+        65,
+        69,
+        95
+      ]
+    }
+  ],
+  "resolution": [
+    1080,
+    1920
+  ],
+  "audio": {
+    "grade": "illustrated"
+  },
+  "max_cuts": 2,
+  "frames": 96,
+  "caps": [
+    {
+      "text": "Du khách",
+      "start": 0.0,
+      "end": 0.5666666666666667
+    },
+    {
+      "text": "bước qua",
+      "start": 0.5666666666666667,
+      "end": 1.1666666666666667
+    },
+    {
+      "text": "lối rừng",
+      "start": 1.1666666666666667,
+      "end": 1.7333333333333334
+    },
+    {
+      "text": "khi đoàn",
+      "start": 1.7333333333333334,
+      "end": 2.3333333333333335
+    },
+    {
+      "text": "tàu vượt",
+      "start": 2.3333333333333335,
+      "end": 2.9
+    },
+    {
+      "text": "cầu.",
+      "start": 2.9,
+      "end": 3.2
+    }
+  ],
+  "cues": [
+    {
+      "frame": 24,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 33,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 43,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 52,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 62,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 71,
+      "sfx": "synth:step",
+      "volume_db": -24
+    },
+    {
+      "frame": 81,
+      "sfx": "synth:step",
+      "volume_db": -24
+    }
+  ],
+  "warnings": [],
+  "version": 15
+}

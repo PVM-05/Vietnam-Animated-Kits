@@ -1,0 +1,22 @@
+[
+  {
+    "scene": "trail",
+    "actor": "linh",
+    "frames": 96,
+    "start": 0,
+    "stance_pairs": 88,
+    "peak_drift_mm": 0.00024027400458748784,
+    "ankle_excursion_cm": {
+      "l": 13.25,
+      "r": 13.1
+    },
+    "cropped": [],
+    "actor_height_percent": [
+      48.09,
+      64.82
+    ],
+    "camera_arc_deg": 26.05,
+    "max_camera_speed_m_s": 1.466,
+    "review": false
+  }
+]

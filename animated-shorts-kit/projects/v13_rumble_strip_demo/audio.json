@@ -1,0 +1,19 @@
+{
+  "bgm_track": "bgm-carefree.mp3",
+  "bgm_db": -16.0,
+  "bgm_start_sec": 0.0,
+  "silence_windows": [],
+  "ambience": "night_wind.wav",
+  "ambience_db": -30.0,
+  "sfx": [
+    {"file": "whoosh.wav",       "at": 1.75, "db": -11.0, "dur": 0.9},
+    {"file": "pop.wav",          "at": 3.55, "db": -10.0, "dur": 0.5},
+    {"file": "heavy_impact.wav", "at": 4.40, "db": -12.0, "dur": 0.8},
+    {"file": "rope_snap.wav",    "at": 6.95, "db": -13.0, "dur": 0.7},
+    {"file": "shock.wav",        "at": 8.65, "db": -13.5, "dur": 0.9},
+    {"file": "whoosh.wav",       "at": 10.75,"db":  -9.5, "dur": 1.1},
+    {"file": "ding.wav",         "at": 12.10,"db":  -9.0, "dur": 0.8},
+    {"file": "bell.wav",         "at": 12.65,"db": -10.5, "dur": 1.0},
+    {"file": "crowd_cheer.wav",  "at": 12.90,"db": -15.0, "dur": 1.1}
+  ]
+}
