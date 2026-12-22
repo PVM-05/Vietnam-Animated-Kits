@@ -25,6 +25,11 @@ jobs:
         run: npm run test
       - name: TypeScript typecheck across all video projects
         run: npm run typecheck
+      # Polyfork models are not committed (license), so fetch them for the gates.
+      - name: Restore Polyfork models
+        run: |
+          npm install --no-save --ignore-scripts polyfork@0.1.1
+          python3 tools/restore_models.py
       - name: Strict gates on templates and benchmark
         env:
           PVM_STRICT_STORY: '1'
