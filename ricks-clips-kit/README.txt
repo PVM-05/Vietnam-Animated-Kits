@@ -6,4 +6,4 @@ Ricks Clips kit: the scripts behind "The Captain Who Poured Oil On The Storm" (v
   cast_*.py       character art (SVG -> painted PNG), pour + rowing poses, hue-copied extras
   assemble_full.py  joins everything into build_full_<tag>.py + zip
   post_full.py    grade, 1-2 word captions, SFX, mix, loudness
-  build_full_f16.py the final build script (reference)
+  build_full_f16.py is generated, not stored: run  python assemble_full.py f16
