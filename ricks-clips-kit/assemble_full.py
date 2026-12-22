@@ -1,5 +1,5 @@
-import sys, ast, zipfile
-K='/home/claude/kit/'; O='/home/claude/oil/'; tag=sys.argv[1]
+import os, sys, ast, zipfile
+O=os.path.join(os.path.dirname(os.path.abspath(__file__)),''); K=os.path.join(O,'kit',''); tag=sys.argv[1]
 tail=open(K+'part_tail.py').read().replace('f"tower_{TAG}.blend"','f"oilfull_{TAG}.blend"')
 i=tail.index("        for s in (int(x) for x in ARG.split(\",\")):"); j=tail.index("except Exception:", i)
 tail=tail[:i]+'''        for chunk in ARG.split(","):
