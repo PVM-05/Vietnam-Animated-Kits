@@ -1,13 +1,13 @@
-# Phong cách & Mỹ thuật Kênh PVM (`@pvm219` · Chuẩn V15)
+# Phong cách & Mỹ thuật Kênh PVM (`@pvm219`)
 
 Chi tiết môi trường theo [quy chuẩn bối cảnh](pvm-environment-quality.md).
 - **Chọn đúng 1 trong 2 nhánh chuẩn (chi tiết tại `animated-shorts-kit/SKILL.md`):**
-  - **Nhánh A — PVM Studio Engine V15 (`code/pvm_engine/` + Blender 5.3.1 Cycles RTX, skill `blender-53-cycles`):** Mặc định cho mọi video hero/hành động/tương tác 3D thật.
+  - **Nhánh A — PVM Studio Engine (`code/pvm_engine/` + Blender 5.3.1 Cycles RTX, skill `blender-53-cycles`):** Mặc định cho mọi video hero/hành động/tương tác 3D thật.
     - **Nhân vật 360° Crisp Cel:** Đầu trắng tinh `#FFFFFF` **Crisp 2-Tone Cel (`NOT FLAT`)** có bóng lưỡi liềm xanh-tím nhạt theo hướng Sun thực + viền highlight trắng cạnh nắng + nhận bóng đổ thật (ban đêm vẫn trắng sạch) + `RageFlush` tím; **29 biểu cảm + `blend_emotions()` trộn vô hạn** chuyển mượt **11 frame (`f0..f10`, CẤM snap cứng 1f!)** + **Volume-Preserving Head Squash & Stretch Bounce**.
     - **Quần áo 360° & Mũ/Tóc:** UV trụ 360° thật (`1024×512` mặt trước/hông/lưng riêng — không nhân đôi cà vạt/khóa kéo sau lưng), bên sáng/bên tối theo Sun + nếp gấp vải + rim light + nhận bóng đổ thật; mũ/tóc gắn trục đầu tự nghiêng/nhún và có highlight riêng.
     - **Khung xương 3D 11 khớp chuẩn giải phẫu:** 1 chiếc giày bo tròn mịn mỗi chân (không lỗi 2 bàn chân), đi bộ tiến trục `-Y` giữ rộng hông `±0.15m` (không chéo chân chữ X, vung tay ngược nhịp, quay mặt đúng hướng đi), quỳ 1 gối 90° (không móc chữ J), và luôn quay ngực/mặt đối diện vật 3D cầm tay qua `PropGripSocket`.
     - **Ánh sáng & FX:** 1 nguồn Sun thực (`0.85°–1.3°`) đổ bóng realtime + `CloudGobo` + đèn pha đêm; World-Reactive FX (rãnh lõm 3D, tia lửa + khói bụi bám mũi cắt, móp va chạm, nốt nhạc 3D).
-  - **Nhánh B — Three.js + Remotion (`code/src/`, skill `remotion-*` + `threejs-*`):** Cho video dựng nhanh, sơ đồ/bản đồ 2D-3D cách điệu mảng phẳng + InkPass `~3 px`.
+  - **Nhánh B — Three.js + Remotion (`code/src/`, [thư viện tùy chọn](../library/INDEX.md)):** Cho video dựng nhanh, sơ đồ/bản đồ 2D-3D cách điệu mảng phẳng + InkPass `~3 px`.
   - Không lip-sync nhân vật. Hướng dẫn giọng và chữ chỉ áp dụng khi làm bản có tiếng hoặc chữ.
 - **Bản sắc Người Việt & Ngôn ngữ Bối cảnh:**
   - Tập phát hành chính thức kể chuyện về người Việt, lịch sử/khoa học/đời sống Việt Nam (hoặc kỳ tích thế giới có góc nhìn kể chuyện tự nhiên cho khán giả Việt) với trang phục & đạo cụ đúng thời đại.

@@ -1,0 +1,47 @@
+{
+  "title": "Ngoái nhìn dưới tán rừng",
+  "fps": 30,
+  "director": true,
+  "scenes": [
+    {
+      "id": "trail",
+      "world": "forest",
+      "light": "day_crisp",
+      "seed": 41,
+      "cast": {
+        "linh": {
+          "role": "traveler",
+          "at": [
+            -0.42,
+            2.27,
+            0
+          ],
+          "yaw": 17
+        }
+      },
+      "beats": [
+        {
+          "seconds": 3.2,
+          "line": "Du khách bước qua lối rừng.",
+          "shot": "track",
+          "focus": "linh",
+          "actions": {
+            "linh": {
+              "pose": "walk",
+              "stride": 0.188,
+              "lift": 0.138,
+              "period": 0.92,
+              "emotion": "soft_smile",
+              "glance": {
+                "at": 0.63,
+                "degrees": -25
+              }
+            }
+          }
+        }
+      ],
+      "rack_focus": 6.3
+    }
+  ],
+  "studio_profile": "v25"
+}

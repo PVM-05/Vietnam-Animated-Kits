@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PVM Studio Engine V15 — Visual-first production CLI.
+"""PVM Studio Engine V18 — Visual-first production CLI.
 
 Usage:
   python code/pvm_engine/pvm.py init <slug> --title "Title"
@@ -121,7 +121,7 @@ def cmd_mix(args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="PVM Studio Engine V15 — flow and legacy tools")
+    ap = argparse.ArgumentParser(description="PVM Studio Engine V18 — flow and legacy tools")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_init = sub.add_parser("init")

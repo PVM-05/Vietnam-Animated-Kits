@@ -52,11 +52,16 @@ def plan_story(doc):
             line=b.get("line","").lower().replace("[[","").replace("]]","")
             who=mentions(line,cast)
             what=mentions(line,props)
+            previous=scene["beats"][i-1].get("transfer") if i else None
+            # A catch establishes the next subject unless the script directs us elsewhere.
+            if previous and not who and "subject" not in b:
+                b["subject"]=previous["to"]
+                if not what:b.setdefault("object",previous["prop"])
             actor=b.get("subject",next(iter(who),last_actor))
             item=b.get("object",next(iter(what),last_item))
             if actor and actor not in cast:raise ValueError("Unknown story subject "+actor)
             if item and item not in props:raise ValueError("Unknown story object "+item)
-            last_actor,last_item=actor,item
+            last_actor,last_item=b.get("transfer",{}).get("to",actor),item
             intent,pose,emotion=next(((k,p,e) for k,pat,p,e in RULES if re.search(r"\b(?:"+pat+r")\b",line)),
                                     ("establish","idle","neutral"))
             focus=item if item and intent in ("inspect","detail","impact") else (
@@ -108,7 +113,7 @@ def plan_story(doc):
                 b.setdefault("sounds",[]).append(dict(sfx="synth:rain",db=-28))
             b["direction"]=dict(intent=intent,actor=actor,object=item,focus=b["focus"],
                 shot=b["shot"],explicit_camera=bool(b.get("camera")),mentioned=who+what,
-                review=not who and len(cast)>1 or not what and len(props)>1)
+                review=(not who and not b.get("subject") and len(cast)>1) or (not what and not b.get("object") and len(props)>1))
             if i and "whip" not in b:
                 b["whip"]=min(round(fps*(.34 if intent in ("reaction","impact") else .36)),
                               round(float(scene["beats"][i-1]["seconds"])*fps)-2)

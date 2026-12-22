@@ -267,7 +267,8 @@ class FlyingCameraSpline:
         # For 2 keys, use smootherstep ease; for 3+ keys, Catmull-Rom gives continuous flow!
         mode = k1.get("segment")
         if len(ks) == 2 or mode in ("drift", "whip"):
-            u = (.85*u_lin + .15*u_lin**2*(3-2*u_lin)
+            blend = k1.get("drift_ease",.15)
+            u = ((1-blend)*u_lin + blend*u_lin**2*(3-2*u_lin)
                  if mode == "drift" else _smootherstep(u_lin))
             pos = k1["pos"].lerp(k2["pos"], u)
             tgt = k1["target"].lerp(k2["target"], u)
@@ -325,7 +326,13 @@ class FlyingCameraSpline:
             # Superimpose Ricks signature 6-7f alternating-sign decaying Impact Kick
             for kc in self.kicks:
                 df = f - kc["f_hit"]
-                if 0 <= df < kc["duration"]:
+                if getattr(self,'soft_impact',False):
+                    age=df*30/self.fps
+                    if 0<=age<kc['duration']:
+                        impulse=math.sin(1.16*age)*math.exp(-.49*age)
+                        pos=pos+Vector((kc['amp_xy']*impulse,0,kc['amp_z']*impulse))
+                        roll+=kc['roll_deg']*impulse
+                elif 0 <= df < kc["duration"]:
                     dec = math.exp(-0.55 * df)
                     sgn = 1.0 if (df % 2 == 0) else -1.0
                     pos = pos + Vector((sgn * kc["amp_xy"] * dec, 0.0, sgn * kc["amp_z"] * dec))

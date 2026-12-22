@@ -1,0 +1,51 @@
+{
+  "wide": {
+    "size": [
+      1920,
+      1080
+    ],
+    "frames": "2160",
+    "rate": "24/1",
+    "duration": "90.000000",
+    "streams": [
+      "h264",
+      "aac",
+      "mov_text"
+    ],
+    "audio": " -18.6 LUFS\r\n    Threshold: -29.5 LUFS\r\n\r\n  Loudness range:\r\n    LRA:         9.1 LU\r\n    Threshold: -39.6 LUFS\r\n    LRA low:   -26.4 LUFS\r\n    LRA high:  -17.2 LUFS\r\n\r\n  True peak:\r\n    Peak:       -1.6 dBFS\r\n[out#0/null @ 00000221800cb0c0] video:894KiB audio:8438KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown\r\nframe= 2160 fps=939 q=-0.0 Lsize=N/A time=00:01:30.00 bitrate=N/A speed=39.1x elapsed=0:00:02.30    \r\n",
+    "picture_tests": {
+      "last_black": true,
+      "flash": [
+        1416,
+        1417,
+        1418
+      ],
+      "tested_frames": 28
+    }
+  },
+  "tall": {
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": "2160",
+    "rate": "24/1",
+    "duration": "90.000000",
+    "streams": [
+      "h264",
+      "aac",
+      "mov_text"
+    ],
+    "audio": "-18.6 LUFS\r\n    Threshold: -29.5 LUFS\r\n\r\n  Loudness range:\r\n    LRA:         9.1 LU\r\n    Threshold: -39.6 LUFS\r\n    LRA low:   -26.4 LUFS\r\n    LRA high:  -17.2 LUFS\r\n\r\n  True peak:\r\n    Peak:       -1.6 dBFS\r\n[out#0/null @ 0000020d8a221e00] video:894KiB audio:8438KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown\r\nframe= 2160 fps=1437 q=-0.0 Lsize=N/A time=00:01:30.00 bitrate=N/A speed=59.9x elapsed=0:00:01.50    \r\n",
+    "picture_tests": {
+      "last_black": true,
+      "flash": [
+        1416,
+        1417,
+        1418
+      ],
+      "tested_frames": 28
+    }
+  },
+  "srt_cues": 21
+}

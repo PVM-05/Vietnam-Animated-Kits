@@ -1,4 +1,4 @@
-"""V15 project workflow. Runs are isolated by input revision, with no writes into legacy output."""
+"""V25 production defaults on the V18 project workflow. Runs are isolated by input revision, with no writes into legacy output."""
 from pathlib import Path
 import hashlib, json, math, os, shutil, subprocess, sys, re
 from .schema import (ENGINE_DIR, PROJECTS_DIR, load_json, save_json,
@@ -50,6 +50,8 @@ def prepare(slug,source=None,projects_root=PROJECTS_DIR,materialize=True,with_au
     if source:
         raw=load_json(source)
         need(raw is not None,'Recipe not found')
+        if raw.get('renderer')!='tabletop' and (not recipe.exists() or load_json(recipe).get('studio_profile')=='v25'):
+            raw.setdefault('studio_profile','v25')
         candidate=compile_episode(raw)
         if with_audio:check_sound(candidate)
         need(not verify_timeline(candidate), '; '.join(verify_timeline(candidate)))
@@ -80,6 +82,8 @@ def prepare(slug,source=None,projects_root=PROJECTS_DIR,materialize=True,with_au
         return run,plan
     run.mkdir(parents=True,exist_ok=True)
     save_json(run/'plan.json',plan)
+    from .studio import rundown
+    save_json(run/'events.json',rundown(plan))
     save_json(run/'direction.json',[dict(scene=s["id"],frame=s["start"]+b["first"],line=b["line"],
         decision=b.get("direction"),backdrop=b.get("environment"),profile=b.get("camera_profile"),contacts=b.get("contacts",[]),actions=b["actions"],camera=b["lens"],effects=b.get("fx",[]),
         sounds=[c for c in plan["cues"] if s["start"]+b["first"]<=c["frame"]<=s["start"]+b["last"]])
@@ -116,7 +120,8 @@ def report(run,plan,mode):
             tiles.append((file,f"{s['id']}  /  {f+s['start']:04d}"))
     result=dict(revision=run.name,mode=mode,ok=all(r['ok'] for r in reports),
                 editorial=load_json(run/'editorial.json'),scenes=reports)
-    save_json(run/mode/'report.json',result)
+    from .quality import ledger
+    ledger(run/mode,plan,result)
     compose_contact_sheet(tiles,run/mode/'review.jpg',cols=min(5,len(tiles)),tile_w=216,tile_h=round(216*plan['resolution'][1]/plan['resolution'][0]))
     return result
 
@@ -233,28 +238,16 @@ def align_voice(run,plan,voice):
     audio.generate_ricks_hardswap_ass(run/"spoken.json",run/"spoken.ass")
 
 def motion_review(movie,plan):
-    # Decode the delivered stream. Small changes may be deliberate holds.
-    cmd=['ffmpeg','-v','error','-i',str(movie),'-vf','scale=48:80,format=gray','-f','rawvideo','-']
-    scores=[]
-    prev=None
-    with subprocess.Popen(cmd,stdout=subprocess.PIPE) as proc:
-        while data:=proc.stdout.read(3840):
-            need(len(data)==3840,'Partial decoded frame')
-            scores.append(round(sum(abs(x-y) for x,y in zip(data,prev))/3840,4) if prev else 0)
-            prev=data
-        need(proc.wait()==0 and len(scores)==plan['frames'],'Incomplete visual review')
-    holds=[]
-    for s in plan['scenes']:
-        a=s['start']
-        end=a+s['frames']
-        for f in range(a+1,end+1):
-            if f==end or scores[f]>.22:
-                if f-a>=math.ceil(.4*plan['fps']):
-                    holds.append(dict(scene=s['id'],first=a,last=f-1))
-                a=f
-    save_json(movie.parent/'motion.json',dict(mean_absolute_luma_delta=scores,review=holds))
-    if holds:print('Review possible holds',holds)
-    return holds
+    from .screen_review import inspect
+    from .quality import ledger
+    folder=movie.parent
+    data=inspect(movie,plan,folder)
+    from .performance import face_light
+    face_light(movie,plan,folder)
+    report=load_json(folder/'report.json')
+    findings=ledger(folder,plan,report,data)
+    print(len(findings),'items for visual review:',folder/'quality.json')
+    return data['review']
 
 def assemble(run,plan,mode,voice):
     fps=plan['fps']
@@ -326,7 +319,7 @@ def finish_audio(run,plan,mode,voice,draft):
 def command(args):
     mode=args.stage
     run,plan=prepare(args.slug,args.source,args.projects_root,materialize=mode!='status',with_audio=mode not in ('plan','proof','visual','status'))
-    print('V15',run,plan['frames'],'frames',flush=True)
+    print('V25' if plan.get('studio_profile')=='v25' else 'V18',run,plan['frames'],'frames',flush=True)
     for warning in plan['warnings']:print('WARN',warning)
     if mode=='plan':return
     if any('antigravity' in s for s in plan['scenes']):
@@ -337,9 +330,26 @@ def command(args):
             media=load_json(run/key/'media.json',{})
             if media.get('status')=='PASS' and not (run/key/(key+'.mp4')).is_file():
                 media={'status':'MISSING_OUTPUT'}
+            if gates.get('quality'):print(key,'review:',gates['quality'])
             print(key,'gates:',('PASS' if gates['ok'] else 'FAIL') if 'ok' in gates else 'NOT_RUN',
                   'media:',media or 'NOT_RUN')
         return
+    if plan.get('renderer')=='tabletop':
+        from .exhibit import render_set
+        need(not (args.voice or args.tts or args.omnivoice),'Silent exhibit')
+        return render_set(run,plan,mode)
+    if mode in ('visual','preview') and plan.get('studio_profile')=='v25':
+        proof=load_json(run/'proof'/'report.json',{})
+        if not proof.get('ok') or proof.get('revision')!=run.name or not all(
+                (run/'proof'/s['id']/f'{f:06}.png').is_file() for s in plan['scenes'] for f in s['checks']):
+            render(run,plan,'proof')
+        for s in plan['scenes']:
+            if 'antigravity' in s or (mode=='visual' and plan.get('native_visual')):continue
+            folder=run/mode/s['id']
+            folder.mkdir(parents=True,exist_ok=True)
+            for f in s['checks']:
+                image=folder/f'{f:06}.png'
+                if not image.exists():shutil.copy2(run/'proof'/s['id']/image.name,image)
     if mode=="visual":
         need(not (args.voice or args.tts or args.omnivoice),"Visual stage has no narration")
         render(run,plan,mode)
@@ -355,6 +365,9 @@ def command(args):
         need(load_json(source/"plan.json")==plan,"Cannot reuse a preview from a different plan")
         draft=source/"preview"/"draft.mp4"
         need(draft.is_file() and load_json(source/"preview"/"report.json",{}).get("ok"),"Missing checked preview")
+    if mode=='proof':
+        render(run,plan,mode)
+        return
     voice=omni_voice(run) if args.omnivoice else narration(run,plan,args.voice,args.tts)
     if mode=="dub":
         need(voice.is_file(),"Provide narration for dubbing")
@@ -367,15 +380,14 @@ def command(args):
         return
     if mode=='final':need(voice.is_file(),'Missing narration')
     render(run,plan,mode)
-    if mode!='proof':
-        try:
-            assemble(run,plan,mode,voice)
-        except (ValueError, OSError, KeyError, IndexError, subprocess.CalledProcessError) as exc:
-            save_json(run/mode/'media.json',dict(status='FAIL',reason=str(exc)))
-            raise
+    try:
+        assemble(run,plan,mode,voice)
+    except (ValueError, OSError, KeyError, IndexError, subprocess.CalledProcessError) as exc:
+        save_json(run/mode/'media.json',dict(status='FAIL',reason=str(exc)))
+        raise
 
 def register(sub):
-    parser=sub.add_parser('flow',help='V15 multi-scene production')
+    parser=sub.add_parser('flow',help='Multi-scene production (default profile v25)')
     parser.add_argument('slug')
     parser.add_argument('--source',type=Path)
     parser.add_argument('--projects-root',type=Path,default=PROJECTS_DIR,

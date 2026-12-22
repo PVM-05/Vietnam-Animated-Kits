@@ -1,7 +1,7 @@
-# Quy chuẩn Chất lượng Bối cảnh 3D PVM (`V15`)
+# Quy chuẩn Chất lượng Bối cảnh 3D PVM
 
 - **Thiết kế trước khi code:** Lập `sets/<ten>.md` (nơi/thời đại/thời tiết, góc máy sáng tạo, vật chính tương tác 3D, bố cục 3 lớp `FG/MG/BG`, các hiệu ứng bối cảnh phản ứng với câu chuyện).
-- **CẤM KHỐI HỘP TRƠN THÔ — CHUẨN THẾ GIỚI 3D ĐA CHI TIẾT TỪ SCRATCH + `.glb`/`.gltf` SẠCH (`V15 World Standard`):**
+- **CẤM KHỐI HỘP TRƠN THÔ — CHUẨN THẾ GIỚI 3D ĐA CHI TIẾT TỪ SCRATCH + `.glb`/`.gltf` SẠCH:**
   - **TUYỆT ĐỐI CẤM** đặt khối vuông/trụ/cầu trơn không texture không chi tiết hay mặt đất phẳng một màu.
   - **Ưu tiên #1 — Xây 3D đa chi tiết từ scratch theo đúng bối cảnh từng câu chuyện (`code/pvm_engine/scratch_world.py` + module riêng của tập):** Mọi công trình, địa hình, phương tiện, đạo cụ cầm tay dựng tách rời từng bộ phận để chuyển động độc lập tương ứng với hành động trong kịch bản (bánh xe tự xoay tỷ lệ `-dist/r`, cửa/nắp mở bản lề, cơ cấu máy xoay/giật, vật thể cắt lõm/vỡ/móp thật) + **texture thủ tục/canvas giàu chi tiết đúng chất liệu thật** (vân gỗ, gạch/bê tông, nhựa đường/đất bùn, thép xước, vải/da khâu, cây cỏ 3D, bầu trời & mây 3D).
   - **Hỗ trợ thêm `.glb`/`.gltf` thật (Polyfork / Poly Haven CC0 qua `world_kit.py`):** Cô lập sub-mesh sạch, làm dịu về bề mặt cách điệu đồng nhất (không ảnh chụp PBR gai góc, không dán ảnh cắt ghép).

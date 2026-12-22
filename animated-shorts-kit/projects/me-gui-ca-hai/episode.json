@@ -1,0 +1,224 @@
+{
+  "title": "Mẹ gửi cả hai",
+  "fps": 15,
+  "native_visual": true,
+  "resolution": [
+    1080,
+    1920
+  ],
+  "color": "sunlit",
+  "library": {
+    "cast": {
+      "nam": {
+        "role": "worker",
+        "scale": 0.94,
+        "hat": "pith_vn",
+        "uniform": "field_olive",
+        "at": [
+          -0.62,
+          0.15,
+          0
+        ],
+        "yaw": 15
+      },
+      "binh": {
+        "role": "traveler",
+        "scale": 0.94,
+        "hat": "pith_vn",
+        "uniform": "field_khaki",
+        "at": [
+          0.62,
+          0.15,
+          0
+        ],
+        "yaw": -15
+      }
+    },
+    "props": {
+      "mail": {
+        "kind": "letter",
+        "radius": 0.165,
+        "at": [
+          -0.525,
+          -0.205,
+          0.81
+        ]
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "doc",
+      "world": "forest",
+      "light": "day_crisp",
+      "seed": 41,
+      "transition": "cut",
+      "cast": {
+        "nam": {
+          "use": "nam",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      },
+      "props": {
+        "thu": {
+          "use": "mail",
+          "at": [
+            0,
+            -0.367,
+            0.86
+          ]
+        }
+      },
+      "beats": [
+        {
+          "seconds": 1.6,
+          "line": "Nam có thư mẹ.",
+          "shot": "insert",
+          "focus": "thu",
+          "actions": {
+            "nam": {
+              "hold": "thu",
+              "look": "thu",
+              "emotion": "soft_smile"
+            }
+          }
+        },
+        {
+          "seconds": 1.8,
+          "line": "Anh chợt nhìn sang.",
+          "shot": "reaction",
+          "focus": "nam",
+          "whip": 9,
+          "actions": {
+            "nam": {
+              "hold": "thu",
+              "emotion": "worried",
+              "yaw": 17
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "duong",
+      "world": "forest",
+      "seed": 41,
+      "light": "dawn_mist",
+      "transition": "cut",
+      "rack_focus": 6.3,
+      "cast": {
+        "binh": {
+          "use": "binh",
+          "at": [
+            -0.42,
+            2.27,
+            0
+          ],
+          "yaw": 17
+        }
+      },
+      "beats": [
+        {
+          "seconds": 3.2,
+          "line": "Bình đã ba tháng không nhận được thư.",
+          "shot": "track",
+          "focus": "binh",
+          "actions": {
+            "binh": {
+              "pose": "walk",
+              "stride": 0.188,
+              "lift": 0.138,
+              "period": 0.92,
+              "emotion": "sad",
+              "glance": {
+                "at": 0.63,
+                "degrees": -25
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "trao",
+      "world": "forest",
+      "framing": "group",
+      "seed": 41,
+      "light": "day_crisp",
+      "cast": {
+        "nam": {
+          "use": "nam"
+        },
+        "binh": {
+          "use": "binh"
+        }
+      },
+      "props": {
+        "thu": {
+          "use": "mail"
+        }
+      },
+      "beats": [
+        {
+          "seconds": 2.6,
+          "line": "Nam đưa lá thư cho Bình.",
+          "transfer": {
+            "from": "nam",
+            "to": "binh",
+            "prop": "thu",
+            "release": 0.43,
+            "flight": 0.4
+          },
+          "actions": {
+            "nam": {
+              "emotion": "soft_smile"
+            },
+            "binh": {
+              "emotion": "surprised"
+            }
+          }
+        },
+        {
+          "seconds": 1.8,
+          "line": "Bình cúi nhìn dòng cuối.",
+          "shot": "reaction",
+          "focus": "binh",
+          "whip": 10,
+          "actions": {
+            "nam": {
+              "look": "binh",
+              "emotion": "soft_smile"
+            },
+            "binh": {
+              "look": "thu",
+              "emotion": "stunned"
+            }
+          }
+        },
+        {
+          "seconds": 2.2,
+          "line": "Cả hai cùng cười.",
+          "shot": "wide",
+          "focus": "all",
+          "whip": 10,
+          "actions": {
+            "nam": {
+              "look": "binh",
+              "emotion": "happy"
+            },
+            "binh": {
+              "look": "nam",
+              "emotion": "soft_smile"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "studio_profile": "v25"
+}

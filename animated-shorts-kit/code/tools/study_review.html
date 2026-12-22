@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Strangest Tree · Phòng duyệt</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui;background:#131619;color:#f3eee4;margin:0 auto;max-width:1140px;padding:14px}h1{font:600 22px system-ui;margin:0 0 12px}small,p{color:#afb8be}main{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}video{width:100%;height:min(55vh,47vw);display:block;background:#090b0d;margin:7px 0}header,section{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}button,select{background:#27313a;color:#fff;border:1px solid #51606b;border-radius:6px;padding:8px;font:inherit;cursor:pointer}button:hover,button:focus,#play{background:#ffca70;color:#1c1512}input{flex:1;min-width:120px;accent-color:#ffca70}output{font:15px monospace;color:#ffca70}section{margin:12px 0}#rows{max-height:240px;overflow:auto}#rows button{width:100%;text-align:left;font-size:14px;margin:2px 0}p{line-height:1.45}select{max-width:100%}
+</style>
+<header><h1>The Strangest Tree</h1><small>PVM Studio · Duyệt chuyển động</small></header>
+<main><div>Tham chiếu<video muted playsinline></video></div><div>Lần trước<video muted playsinline></video></div><div>Bản mới<video muted playsinline></video></div></main>
+<section><button id="play">Phát</button><button id="prev">−1</button><button id="next">+1</button>
+<select id="speed"><option>1</option><option>0.5</option><option>0.25</option></select><input id="time" type="range" min="0" value="0" aria-label="Khung hình"><output id="frame"></output></section>
+<section><select id="mode"><option value="old">Cảnh báo lần trước</option><option value="new">Cảnh báo trên MP4 mới</option></select>
+<select id="filter"><option value="">Mọi trạng thái</option><option value="persists">Còn ở đúng khung</option><option value="nearby">Còn gần đó</option><option value="absent">Không còn trong ±3 khung</option><option value="unknown">Chưa đủ dữ liệu</option></select><strong id="count"></strong></section>
+<div id="rows"></div>
+<p>Chọn một dòng để dừng cả ba video tại cùng khung. Mốc đánh dấu “gần mẫu” chỉ cho biết bộ đo gặp cảnh báo cùng loại trong khoảng ±3 khung của video tham chiếu. Với zoom, hai chuyển động còn phải cùng chiều. Hãy xem chuyển động thực tế trước khi duyệt.</p>
+<script>
+const movies=__MOVIES__,fps=__FPS__,total=__TOTAL__,items=__ROWS__,alerts=__NEWFLAGS__;
+const $=s=>document.getElementById(s),vid=[...document.querySelectorAll('video')],lead=vid[2],slider=$('time');
+const types={zoom_spike:'Zoom nhanh',reversal:'Đảo hướng',quiet:'Ít chuyển động',multiple_peaks:'Nhiều lần tăng tốc',camera_uncertain:'Khó đo chuyển động nền',camera_hold:'Giữ máy'};
+const labels={persists:'Còn tại chỗ',nearby:'Còn gần đó',unknown:'Thiếu dữ liệu',absent:'Không còn trong ±3 khung'};
+slider.max=total-1;
+vid.forEach((v,i)=>{v.src=movies[i];v.preload='auto'});
+function show(n){slider.value=n;$('frame').textContent=n+' / '+(total-1)+' · '+(n/fps).toFixed(2)+' s'}
+function pause(){vid.forEach(v=>v.pause());$('play').textContent='Phát'}
+function seek(n){pause();n=Math.max(0,Math.min(total-1,n));vid.forEach(v=>v.currentTime=(n+.25)/fps);show(n)}
+$('play').onclick=()=>{if(!lead.paused){pause();return}if(lead.ended)seek(0);Promise.all(vid.map(v=>v.play())).then(()=>{$('play').textContent='Dừng'}).catch(()=>{pause();$('frame').textContent='Kiểm tra đường dẫn MP4'})}
+$('speed').onchange=()=>vid.forEach(v=>v.playbackRate=+$('speed').value);
+$('prev').onclick=()=>seek(+slider.value-1);$('next').onclick=()=>seek(+slider.value+1);slider.oninput=()=>seek(+slider.value);
+lead.onended=pause;
+function paint(){if(!lead.paused){show(Math.min(total-1,Math.floor(lead.currentTime*fps)));for(let v of vid.slice(0,2))if(!v.seeking&&Math.abs(v.currentTime-lead.currentTime)>.065)v.currentTime=lead.currentTime}requestAnimationFrame(paint)}
+function list(){let old=$('mode').value==='old';$('filter').disabled=!old;let set=old?items.filter(x=>!$('filter').value||x.state===$('filter').value):alerts;$('count').textContent=set.length+' mục';$('rows').replaceChildren();for(let x of set){let b=document.createElement('button'),n=x.frame??x.first;b.textContent='F'+n+'   ·   '+x.scene+'   ·   '+(types[x.kind]||x.kind)+(old?'   ·   '+labels[x.state]+(x.reference_near?'   ·   gần mẫu':''):'');b.onclick=()=>seek(n);$('rows').appendChild(b)}}
+$('mode').onchange=list;$('filter').onchange=list;show(0);list();paint()
+</script></html>

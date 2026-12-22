@@ -664,6 +664,14 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
     crack_target_w = Vector((-0.46, 0.74, 1.34))
     for f in range(F_START, F_END + 1):
         saw_wave = math.sin((f - 500) * (math.tau / 6.5)) if f <= 553 else 0.0
+        # Transfer load through hips, then shoulders and head. Preserve the
+        # independent world-space grips and the planted feet on both rigs.
+        effort = 1.0 - v9.smootherstep(max(0., min(1., (f - 549) / 9.)))
+        phase = (f - 500) * (math.tau / 6.5)
+        lean = math.sin(phase - .48) * effort
+        lag = math.sin(phase - 1.07) * effort
+        listen = v9.smootherstep(max(0.,min(1.,(f-502)/19.))) * (1.-v9.smootherstep(max(0.,min(1.,(f-550)/12.))))
+        recoil = math.exp(-((f - 578) / 5.)**2)
         drop_u = v9.smootherstep((f - 573) / 6.0) if f >= 573 else 0.0
         look_up = v9.interp_track(f, [(500, 0.0, "hold"), (555, 0.0, "smooth"), (562, 1.0, "hold"), (586, 1.0, "smooth"), (592, 0.0, "hold"), (F_END, 0.0)])
 
@@ -671,8 +679,8 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
         v9.set_v9_pose(
             sl, f,
             hip_offset=(0.0, 0.0, 0.012 * math.sin(f * 0.14)),
-            hip_rot=(-0.05 * look_up, 0.04, 0.0),
-            head_rot=(-0.14 * look_up, 0.04, -0.06),
+            hip_rot=(-0.05 * look_up, 0.07 + .22*listen - .14*recoil, .018*lean),
+            head_rot=(-0.14 * look_up, .04+.08*listen+.02*lag, -.06+.18*listen),
             hand_l_local=(-0.22, -0.04, 0.94),  # Right arm (screen-left) akimbo on hip (`f0535/f0582`!)
             hand_r_world=lan_pos + Vector((0.0, 0.0, 0.36)),  # Gripping oil lantern bail handle!
             elbow_pole_l=Vector((-1.35, -0.15, 0.20)),
@@ -687,8 +695,8 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
             v9.set_v9_pose(
                 sr, f,
                 hip_offset=(0.06 * saw_wave, 0.0, -0.02 * abs(saw_wave)),
-                hip_rot=(0.05, -0.18 + 0.08 * saw_wave, 0.0),
-                head_rot=(-0.12 * look_up, 0.06 - 0.04 * saw_wave, 0.10),
+                hip_rot=(.05+.073*effort, -.08-.23*effort+.138*lean, .065*lean),
+                head_rot=(-0.12 * look_up, -.021-.052*lag, .10-.09*effort),
                 hand_l_world=hr_grip_l,
                 hand_r_world=hr_grip_r,
                 elbow_pole_l=Vector((-0.55, -0.65, -0.25)),
@@ -699,7 +707,7 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
             v9.set_v9_pose(
                 sr, f,
                 hip_offset=(0.06 * drop_u, 0.0, 0.01 * math.sin(f * 0.15)),
-                hip_rot=(-0.04 * look_up, -0.04, 0.0),
+                hip_rot=(-.04 * look_up, -.07+.19*recoil, 0.),
                 head_rot=(-0.14 * look_up, 0.0, 0.08),
                 hand_l_local=(-0.24, -0.08, 0.90),
                 hand_r_local=(0.24, -0.08, 0.90),
@@ -717,8 +725,8 @@ def build_act3_v9(w=540, h=960, samples=24, motion_blur=False):
                 sp, f,
                 root_loc=sp_loc, root_rot_z=sp_rz,
                 hip_offset=(0.05 * saw_wave, 0.0, 0.0),
-                hip_rot=(0.04, 0.12 + 0.06 * saw_wave, 0.0),
-                head_rot=(-0.10 * look_up, 0.0, -0.12),
+                hip_rot=(.04+.06*effort, .09+.13*effort+.123*lean, -.065*lean),
+                head_rot=(-.10*look_up, -.04*lag, -.12+.11*effort),
                 hand_l_world=saw_l_grip[f] + Vector((0.0, 0.02, -0.14)),
                 hand_r_world=saw_l_grip[f],
                 elbow_pole_l=Vector((-0.85, -0.50, -0.20)),

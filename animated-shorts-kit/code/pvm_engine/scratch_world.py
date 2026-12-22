@@ -363,7 +363,17 @@ def generate_wrapped_clothing_png(style: str, out_path: str | Path, w=1024, h=51
                 if v > 0.92:
                     r, g, b = 0.14, 0.16, 0.15
 
-            if tailored:
+            if style in ('field_olive','field_khaki'):
+                r,g,b=(.32,.40,.21) if style=='field_olive' else (.55,.51,.30)
+                d=abs(du)
+                if d<.005 or .91<v<.95:r,g,b=.13,.16,.08
+                if .023<d<.117 and .42<v<.65:
+                    if min(d-.023,.117-d)<.005 or min(v-.42,.65-v)<.009 or abs(v-.586)<.009:r,g,b=.12,.14,.07
+                if d<.023 and min(abs(v-z) for z in (.31,.48,.65,.81))<.015:r,g,b=.79,.68,.39
+                if .14<v<.235 or abs(du-.23*(v-.44))<.022:r,g,b=.22,.13,.071
+                if d<.04 and .158<v<.218:r,g,b=.66,.52,.23
+                if .75<v<.96 and abs(d-(v-.75)*.34)<.015:r,g,b=.18,.22,.09
+            elif tailored:
                 # Piped edges, hem, pocket flaps and a cloth fold either side of the zip.
                 dist=abs(du)
                 shadow=1-.17*max(0,1-abs(dist-.088-.019*math.sin(8*v))/.022)

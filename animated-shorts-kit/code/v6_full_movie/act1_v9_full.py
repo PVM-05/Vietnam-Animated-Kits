@@ -963,51 +963,34 @@ def build_act1_part1(w=720, h=1280, samples=28, motion_blur=True):
     # Local handle runs Z=-0.78 (fawn's-foot butt grip) .. +0.74 (eye center) .. +0.86 (top tongue).
     # Blade edge faces -X (curved crescent tip at X=-0.225, Z=+0.72).
     # Both hands grip CLOSE TOGETHER near the butt end (Z=-0.64 & Z=-0.46) matching `crop_char_chop.png` 1:1!
-    axe_loc_track = [
-        (0,   Vector((1.20, 0.46, 1.40)), "smooth"),    # Wind-up #1: compact sleek blade right beside right helmet rim (`REF f0000`!)
-        (5,   Vector((1.24, 0.46, 1.46)), "expo_in"),   # Peak anticipation coil
-        (6,   Vector((0.88, 0.44, 1.62)), "linear"),    # Overhead whip
-        (7,   Vector((0.58, 0.46, 1.26)), "linear"),    # Mid downswing
-        (8,   Vector((0.24, 0.50, 1.02)), "hold"),      # CHOP #1 IMPACT! Sleek blade deep in V-notch, hands compact at chest!
-        (11,  Vector((0.24, 0.50, 1.02)), "ease_in"),   # Hold in V-notch
-        (12,  Vector((0.58, 0.46, 0.90)), "linear"),    # Yank out
-        (13,  Vector((1.20, 0.40, 0.80)), "linear"),    # Low backswing sweep cleanly outside RIGHT shin (`REF f0013`!)
-        (15,  Vector((1.26, 0.42, 1.02)), "smooth"),    # Behind right hip
-        (18,  Vector((1.22, 0.45, 1.34)), "smooth"),    # Raising up for Wind-up #2
-        (22,  Vector((1.26, 0.45, 1.48)), "expo_in"),   # Peak Wind-up #2
-        (23,  Vector((0.88, 0.44, 1.64)), "linear"),    # Overhead whip #2
-        (24,  Vector((0.56, 0.46, 1.26)), "linear"),    # Downswing #2
-        (25,  Vector((0.22, 0.50, 1.06)), "linear"),    # CHOP #2 IMPACT!
-        (31,  Vector((0.18, 0.52, 1.00)), "smooth"),    # Driving through fibers
-        (33,  Vector((0.22, 0.52, 1.02)), "smooth"),    # Severance follow-through
-        (37,  Vector((0.68, 0.44, 1.08)), "smooth"),    # Relaxing upright with axe diagonal
-        (41,  Vector((0.78, 0.36, 0.94)), "expo_in"),   # Turning axe vertical downward right ahead of stance
-        (44,  Vector((0.86, 0.34, 0.68)), "out_back"),  # PLANT BLADE IN MUD: steel head visible at z=0.02..0.15, butt knob @ z=1.32!
-        (175, Vector((0.86, 0.34, 0.68)), "hold"),
+    # Work on the tree side of the face. The shaft stays in front of the
+    # chest, and recovers along a low arc instead of spinning through the hat.
+    # frame, centre XYZ, pitch about Y, yaw about Z
+    strokes = [
+        (0,  .38,.17,1.32, -.60,-.14),
+        (4,  .50,.15,1.49, -.32,-.10),
+        (5,  .51,.15,1.52, -.29,-.10),
+        (6,  .43,.14,1.50, -.55,-.13),
+        (7,  .34,.18,1.26,-1.12,-.22),
+        (8,  .24,.30, .94,-1.78,-.37),
+        (11, .24,.30, .94,-1.78,-.37),
+        (13, .53,.17, .82,-2.02,-.18),
+        (15, .60,.13, .75,-2.14,-.10),
+        (18, .45,.13,1.03,-1.44,-.18),
+        (21, .46,.15,1.43, -.43,-.15),
+        (22, .52,.15,1.52, -.28,-.10),
+        (23, .42,.15,1.48, -.57,-.13),
+        (24, .34,.18,1.22,-1.15,-.24),
+        (25, .22,.30, .93,-1.78,-.37),
+        (31, .18,.30, .91,-1.84,-.37),
+        (33, .22,.30, .94,-1.78,-.37),
+        (37, .58,.20,.94,-1.61,-.19),
+        (41, .78,.36, .94,-2.37,-.04),
+        (44, .86,.34, .68,2*math.pi-9.42,.04),
+        (175,.86,.34, .68,2*math.pi-9.42,.04),
     ]
-
-    axe_rot_track = [
-        (0,   Vector((0.0,  0.14, -0.08)), "smooth"),
-        (5,   Vector((0.0,  0.26, -0.08)), "expo_in"),
-        (6,   Vector((0.0, -0.45, -0.10)), "linear"),
-        (7,   Vector((0.0, -1.16, -0.12)), "linear"),
-        (8,   Vector((0.0, -1.78, -0.14)), "hold"),      # Blade deep in V-notch, handle sloping slightly UP to soldier's hands (`crop_char_chop.png`!)
-        (11,  Vector((0.0, -1.78, -0.14)), "ease_in"),
-        (12,  Vector((0.0, -2.18, -0.12)), "linear"),
-        (13,  Vector((0.0, -3.22, -0.08)), "linear"),    # Low swing past knees!
-        (15,  Vector((0.0, -4.52, -0.06)), "smooth"),    # Wraps around right hip
-        (18,  Vector((0.0, -5.80, -0.08)), "smooth"),    # Rising up back
-        (22,  Vector((0.0, -6.02, -0.08)), "expo_in"),   # Cocked high (+0.26 rad!)
-        (23,  Vector((0.0, -6.78, -0.10)), "linear"),    # Overhead #2
-        (24,  Vector((0.0, -7.46, -0.12)), "linear"),
-        (25,  Vector((0.0, -8.06, -0.14)), "linear"),    # CHOP #2 IMPACT!
-        (31,  Vector((0.0, -8.20, -0.16)), "smooth"),
-        (33,  Vector((0.0, -8.16, -0.14)), "smooth"),
-        (37,  Vector((0.0, -7.35, -0.08)), "smooth"),    # Relaxing diagonal
-        (41,  Vector((0.0, -8.65, -0.04)), "expo_in"),   # Swinging blade down toward mud
-        (44,  Vector((0.0, -9.42,  0.04)), "out_back"),  # Vertical blade planted cleanly half-deep in mud!
-        (175, Vector((0.0, -9.42,  0.04)), "hold"),
-    ]
+    axe_loc_track = [(f,Vector((x,y,z)),"linear") for f,x,y,z,ry,rz in strokes]
+    axe_rot_track = [(f,Vector((0,ry,rz)),"linear") for f,x,y,z,ry,rz in strokes]
 
     # Hip lean, squash/stretch, head lag, helmet bounce & foot stance tracks!
     hip_lean_track = [

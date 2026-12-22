@@ -195,6 +195,33 @@ def build_act6a_v9(w=540, h=960, samples=24, motion_blur=False):
         v6.key_loc(po, 1505, (0, 0, 0)); v6.key_loc(po, 1532, (dx, dy, 0))
         v6.key_loc(po, 1605, (dx, dy, 0)); v6.key_loc(po, 1638, (0, 0, 0))
 
+    # Continue the close-up of the exposed observation port from 5f.
+    # Retract the hatch with the shell before exposing the main tube.
+    port=bpy.data.objects.new('PeelHatch',None)
+    bpy.context.collection.objects.link(port)
+    port.parent=pt['root']
+    rim=v6.a.make_matte_mat('TornRim',(.49,.24,.082),(.17,.069,.025),rough=.84)
+    for dep,width,height,mat in [(0,.204,.383,rim),(-.015,.164,.328,hollow_cap_m),(-.032,.138,.286,dark_armor_m)]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=20,radius=1.,location=(0,dep,0))
+        panel=bpy.context.object
+        panel.parent=port
+        panel.scale=(width,.061,height)
+        panel.data.materials.append(mat)
+        for face in panel.data.polygons:face.use_smooth=True
+    bpy.ops.mesh.primitive_cube_add(size=1.,location=(0,-.102,.064))
+    lip=bpy.context.object
+    lip.parent=port
+    lip.dimensions=(.288,.043,.022)
+    lip.data.materials.append(flange_m)
+    for frame,depth in [(1495,-.535),(1507,-.535),(1517,-.21)]:
+        v6.key_loc(port,frame,(0,depth,2.15))
+    for obj in port.children:
+        obj.visible_shadow=False
+        obj.hide_render=False
+        obj.keyframe_insert('hide_render',frame=1516)
+        obj.hide_render=True
+        obj.keyframe_insert('hide_render',frame=1517)
+
     # V9.13 UNDERGROUND EARTH-CUTAWAY TIMBER TUNNEL (`REF f1655 / f1695` 1:1: flush sliced dark topsoil, burnt-sienna flanks, speckled mauve-sandstone subsoil!)
     tun_grp = bpy.data.objects.new("V9_UndergroundTunnelGrp", None); bpy.context.collection.objects.link(tun_grp)
     earth_top_m    = _make_cutaway_earth_mat("V9_TunEarthTop", (0.10, 0.042, 0.020), (0.040, 0.018, 0.010), strata_scale=2.8, bump_str=0.40)
@@ -450,24 +477,27 @@ def build_act6b_v9(w=540, h=960, samples=24, motion_blur=False):
 
     spot = v9.build_v9_char(
         "V9_TreeSpotter", loc=(0.18, -0.06, -0.06), uniform_png="uni_british.png",
-        face_png="face_shut_sweat_teeth.png", helmet_style="none", scale=1.02,
+        face_png="face_look_left.png", helmet_style="none", scale=1.02,
         ambient_floor=(0.24, 0.22, 0.22), rim_col=(0.88, 0.92, 1.0), rim_str=0.14,
-        extra_faces=["face_shut_sweat_teeth.png", "face_worried_sweat.png", "face_officer_deadpan.png", "face_sly_side_smirk.png", "face_deadpan_blink.png"],
+        extra_faces=["face_look_left.png", "face_skeptical_listen.png", "face_officer_deadpan.png", "face_smug.png", "face_deadpan_blink.png"],
     )
     _mute_british_khaki(spot, sat=0.62, val=0.84)
-    # Exact 4-beat Ricks Clips Spotter arc (`REF_FULL_07`: f1755 strained clench+sweat -> f1785 tired side-eye -> f1815 deadpan -> f1845 smug grin!)
+    # Four beats, with a glance before the head follows.
     v9.schedule_faces_with_blinks(
         spot,
-        [(1740, "face_shut_sweat_teeth.png"), (1770, "face_worried_sweat.png"), (1800, "face_officer_deadpan.png"), (1825, "face_sly_side_smirk.png")],
+        [(1740, "face_look_left.png"), (1770, "face_skeptical_listen.png"), (1800, "face_officer_deadpan.png"), (1825, "face_smug.png")],
         blink_frames=(1794, 1821), default_blink="face_deadpan_blink.png",
     )
     for f in range(1740, 1859):
-        sigh = 0.022 * math.sin((f - 1740) * 0.14)
+        sigh = 0.013 * math.sin((f - 1740) * 0.14)
+        settle=v9.smootherstep(max(0.,min(1.,(f-1768)/14.)))
+        focus=v9.smootherstep(max(0.,min(1.,(f-1818)/19.)))
+        tilt=.09*settle-.23*focus
         v9.set_v9_pose(
             spot, f,
             hip_offset=(0.0, 0.0, sigh),
-            hip_rot=(0.0, 0.05 + 0.02 * math.sin(f * 0.14), 0.0),
-            head_rot=(0.02 * math.sin(f * 0.14), 0.04, -0.08),
+            hip_rot=(.015, -.033 + .022*math.sin(f*.14) + .20*tilt, -.045),
+            head_rot=(.025*math.sin(f*.14)+.047*focus, -.17+tilt, -.32-.21*focus),
             hand_l_world=Vector((-0.24, -0.18, 1.56)),   # Left hand firmly gripping binocular left barrel!
             hand_r_world=Vector((-0.18, -0.10, 1.53)),   # Right hand firmly gripping binocular right barrel!
             elbow_pole_l=Vector((-0.85, -0.45, -0.55)),
@@ -483,8 +513,8 @@ def build_act6b_v9(w=540, h=960, samples=24, motion_blur=False):
     if "Cam_Act6B" in bpy.data.objects:
         bpy.data.objects.remove(bpy.data.objects["Cam_Act6B"], do_unlink=True)
     smart_cam = sd.SmartRicksCamera("Cam_Act6B_V9", f_start=1740, f_end=1858)
-    smart_cam.add_segment(1740, 1805, (-0.16, -3.15, 1.44), (-0.16, -2.75, 1.46), (0.02, 0.05, 1.42), (-0.04, 0.05, 1.44), 30.5, 31.5, curve="ease_in_out")
-    smart_cam.add_segment(1805, 1858, (-0.16, -2.75, 1.46), (-0.18, -2.42, 1.46), (-0.04, 0.05, 1.44), (-0.08, 0.00, 1.42), 31.5, 31.0, curve="smootherstep")
+    smart_cam.add_segment(1740, 1805, (-0.16, -3.15, 1.44), (-0.16, -2.75, 1.46), (0.02, 0.05, 1.42), (-0.04, 0.05, 1.44), 36.0, 36.5, curve="ease_in_out")
+    smart_cam.add_segment(1805, 1858, (-0.16, -2.75, 1.46), (-0.18, -2.42, 1.46), (-0.04, 0.05, 1.44), (-0.08, 0.00, 1.42), 36.5, 37.0, curve="smootherstep")
     smart_cam.bake(sc, motion_blur=motion_blur, shutter=0.16)
     v9.audit_v9_animation_integrity([spot], label="Act6B_TunnelSeat")
     return sc

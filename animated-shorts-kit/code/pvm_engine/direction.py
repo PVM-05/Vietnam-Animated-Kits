@@ -1,4 +1,4 @@
-"""V15 episode compiler. Time is in integer frames, ranges include both endpoints."""
+"""V18 episode compiler. Time is in integer frames, ranges include both endpoints."""
 import math
 import ast
 from functools import lru_cache
@@ -85,8 +85,17 @@ def compile_episode(source):
     need(isinstance(fps,int) and 12<=fps<=60,"Invalid frame rate")
     need(len(size)==2 and all(isinstance(x,int) and x>=128 and x%2==0 for x in size),"Invalid resolution")
     need(doc.get("scenes") and doc.get("title"),"Missing title or scenes")
+    if doc.get('renderer')=='tabletop':
+        from .exhibit import compile_exhibit
+        return compile_exhibit(doc)
+    from . import studio,contact_scan
+    from . import production
+    production.configure(doc)
+    studio.expand(doc)
     from .antigravity import prepare_archives
     prepare_archives(doc)
+    for archive in doc["scenes"]:
+        if "antigravity" in archive:contact_scan.validate(archive)
     from .story_director import plan_story,direct_lens,match_cuts
     if doc.get("director") or any(s.get("director") for s in doc["scenes"]):
         plan_story(doc)
@@ -134,7 +143,7 @@ def compile_episode(source):
             points[key][2]+=1.55*a["scale"]
         for key,p in props.items():
             ident(key)
-            need(p["kind"] in ("ball","lantern","crate","barrel","wheel","asset"),"Unknown prop")
+            need(p["kind"] in ("ball","lantern","crate","barrel","wheel","asset","letter"),"Unknown prop")
             if p["kind"]=="asset":need(p.get("asset_id"),"Missing catalog asset")
             p["at"]=vector(p["at"])
             need(.02<p.setdefault("radius",.2)<5,"Invalid prop size")
@@ -145,6 +154,7 @@ def compile_episode(source):
         points["all"]=[sum(p[i] for p in primary.values())/len(primary) for i in range(3)]
         from .staging import simulate,envelope
         positions={k:v["at"] for k,v in {**cast,**props}.items()}
+        owners={}
         length=0
         checks=set()
         for i,b in enumerate(scene["beats"]):
@@ -154,7 +164,14 @@ def compile_episode(source):
             need(focus in points,f"Unknown focus {focus}")
             actions=b.setdefault("actions",{})
             if b.get("react"):need(scene.get("director"),"Contact reactions need director")
+            initial=dict(positions)
+            studio.carry_forward(b,owners)
             simulate(b,positions,props,cast,n,fps)
+            if 'transfer' in b:
+                studio.transfer(b,cast,props,positions,n,fps)
+                event=b['event']
+                owners[event['prop']]=event['receiver']
+                checks.update(length+v for v in (event['release'],event['catch'],(event['release']+event['catch'])//2))
             b.pop('_auto_fx',None)
             need(actions.keys()<=cast.keys(),f"{sid} unknown actor")
             for actor,action in actions.items():
@@ -174,8 +191,12 @@ def compile_episode(source):
                 if act.get('pose') in ('walk','run'):
                     cycles=max(.5,round(n/(fps*act.get('period',.88))*2)/2)
                     d=4*act.get('stride',.20)*spec['scale']*cycles
-                    x+=d*math.sin(yaw)
-                    y-=d*math.cos(yaw)
+                    from .performance import travel
+                    turn=act.get("turn_deg",0)
+                    need(abs(turn)<=120 and abs(turn)<=60*cycles,"Turn too sharp for the stride count")
+                    dx,dy,yaw=travel(yaw,math.radians(turn),d,1)
+                    x+=dx
+                    y+=dy
                     positions[actor]=[x,y,z]
                 if act.get('hold') and scene.get('director'):
                     r=spec['scale']
@@ -203,6 +224,8 @@ def compile_episode(source):
                          "Glance requires directed walk, at 0..1 and degrees -36..36")
             if b.get("direction",{}).get("review"):warnings.append(f"{sid}/{i}: confirm inferred subject or prop")
             b['follow']=b.get('follow',focus!='all' and 'target' not in b.get('camera',{}))
+            if focus=='all' and (scene.get('framing')=='group' or 'event' in b) and not (b.get('camera') or scene.get('match') or scene.get('override')):
+                studio.group_lens(b,scene,initial,positions,aspect)
             checks.update([length,length+n//2,length+n-1])
             envelope(b,n,fps)
             if 'accent' in b:checks.add(length+b['accent'])
@@ -250,9 +273,12 @@ def compile_episode(source):
                 f=d["fire"]
                 need(d["kind"]=="cannon" and fps==30 and type(f)==int and 0<=f<length,"Invalid recoil event")
                 checks.update([f,min(length-1,f+2)])
+        if doc.get('studio_profile')=='v25':
+            production.schedule(scene,checks,fps,length)
         scene.update(frames=length,checks=sorted(checks))
+        contact_scan.validate(scene)
         cursor+=length
     need(cuts<=doc.get("max_cuts",2),"Hard-cut budget exceeded")
-    doc.update(frames=cursor,caps=caps,cues=cues,warnings=warnings,version=15)
+    doc.update(frames=cursor,caps=caps,cues=cues,warnings=warnings,version=18)
     match_cuts(doc)
     return doc

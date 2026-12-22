@@ -1,3 +1,3 @@
-"""PVM Studio Engine V15. Start with pvm.py flow and V15.md."""
+"""PVM Studio Engine V18. Start with pvm.py flow and V18.md."""
 
-__version__ = "15.0.0"
+__version__ = "18.0.0"

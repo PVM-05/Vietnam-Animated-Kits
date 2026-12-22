@@ -1063,11 +1063,12 @@ def set_v12_pose(ch: dict, frame: int, **kwargs):
                 kwargs[f"elbow_pole_{side}"] = Vector((sign, .08, .0))
                 kwargs["arm_seg_len"] = .375
             key = f"foot_{side}_local"
-            if key in kwargs and kwargs[key] is not None:
+            if key in kwargs and kwargs[key] is not None and "sole_turn_"+side not in kwargs:
                 x,y,z = kwargs[key]
                 raised = max(0., min(1., (z-.015)/.15))
                 kwargs[key] = (x+(.027-.015*raised)*sign, y, z)
                 kwargs[f"knee_pole_{side}"] = Vector(((.12+.75*raised)*sign, -1., .18))
+    sole_turn={s:kwargs.pop("sole_turn_"+s,None) for s in ("l","r")}
     shoe_pitch_l = kwargs.pop("shoe_pitch_l", 0.0)
     shoe_pitch_r = kwargs.pop("shoe_pitch_r", 0.0)
 
@@ -1084,7 +1085,13 @@ def set_v12_pose(ch: dict, frame: int, **kwargs):
             so = v12.get(sk)
             if so is not None:
                 so.location = Vector((pt[0], pt[1], max(0.0, pt[2] - 0.010)))
+                syaw+=sole_turn[sk[-1]] or 0
                 so.rotation_euler = Euler((spitch, 0.0, syaw), 'XYZ')
+                if ch.get('fit_sole'):
+                    # The shoe origin is not the sole. Account for the actual toe pitch and scale.
+                    row=so.rotation_euler.to_matrix()[2]
+                    base=min(sum(row[i]*so.scale[i]*v.co[i] for i in range(3)) for v in so.data.vertices)
+                    so.location.z=max(0.,pt[2]-.015)-base
                 so.keyframe_insert("location", frame=frame)
                 so.keyframe_insert("rotation_euler", frame=frame)
 
