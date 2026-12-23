@@ -41,6 +41,23 @@ youtube-mcp-server/
 *.obj
 *.blend
 *.psd
+# Ảnh, HDRI và dữ liệu hình học: giữ trên máy, không đưa lên GitHub
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.tif
+*.tiff
+*.avif
+*.hdr
+*.exr
+*.bin
+*.aac
+*.aiff
+*.m4v
+*.blend1
 *.zip
 *.7z
 *.rar
