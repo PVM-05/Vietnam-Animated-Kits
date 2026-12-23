@@ -747,7 +747,7 @@ def build_act5d_v9(w=540, h=960, samples=24, motion_blur=False):
         bt.parent = intro_grp
     cr_i = v7.load_v7_asset("wooden_military_crate", "V9_SnipCampCrate", loc=(2.9, 1.8, -3.26), rot_deg=(0, 0, -24), target_height=1.05, darken_mult=0.52)
     if cr_i: cr_i.parent = intro_grp
-    v6.key_vis_tree(intro_grp, F_START, True); v6.key_vis_tree(intro_grp, 1237, False)
+    v6.key_vis_tree(intro_grp, F_START, True); v6.key_vis_tree(intro_grp, 1242, False)
 
     # 3. Animated Crackling Electric-Cyan Lightning Bolts (crisp multi-kink jagged anime-toon arcs!) & Stylized Toon-Matte Pebbles (`REF f1258`!)
     fx_grp = bpy.data.objects.new("V9_SniperMacroFX", None); bpy.context.collection.objects.link(fx_grp)
@@ -785,7 +785,7 @@ def build_act5d_v9(w=540, h=960, samples=24, motion_blur=False):
         if rk:
             v6.add_solidify_ink(rk, thickness=0.045)
             v6.key_loc(rk, 1237, (rx, ry, rz - 0.06)); v6.key_loc(rk, 1258, (rx, ry, rz)); v6.key_loc(rk, 1267, (rx, ry, rz + 0.06))
-    v6.key_vis_tree(fx_grp, F_START, False); v6.key_vis_tree(fx_grp, 1237, True)
+    v6.key_vis_tree(fx_grp, F_START, False); v6.key_vis_tree(fx_grp, 1256, True)
 
     # 4. 2-BEAT CAMERA: Hero Medium Behind Dark Sandbags & Bell Tents (`f1225..f1236`) -> Super-Tight Left-Eye Cyan Macro (`f1237..f1267`, `REF f1258`!)
     smart_cam = sd.SmartRicksCamera("Cam_Act5D_V9", f_start=F_START, f_end=F_END)

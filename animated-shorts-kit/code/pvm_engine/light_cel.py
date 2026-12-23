@@ -141,7 +141,7 @@ def make_cloud_gobo(name="V12_CloudShadowGobo", z_height=26.0, size=64.0,
 
 # ==================== 7 CALIBRATED TIME-OF-DAY PRESETS ====================
 
-def setup_v12_lighting(preset="day_crisp", with_cloud_gobo=False, f_start=0, f_end=180):
+def setup_v12_lighting(preset="day_crisp", with_cloud_gobo=False, f_start=0, f_end=180, warm_day=False):
     """Apply one of 7 Ricks-calibrated Cycles RTX lighting presets with CRISP shadows
     and auto-synced `ACTIVE_LIGHT_STATE` for cel-clean characters."""
     st = dict(ACTIVE_LIGHT_STATE)
@@ -154,6 +154,13 @@ def setup_v12_lighting(preset="day_crisp", with_cloud_gobo=False, f_start=0, f_e
         st.update(sun_dir=sdir, is_night=False,
                   head_clean_floor=(0.24, 0.25, 0.28), head_shade_tint=(0.80, 0.84, 0.92),
                   rim_col=(1.0, 0.96, 0.86), rim_str=0.30, haze_col=(0.68, 0.78, 0.92))
+        if warm_day:
+            sun.data.color=(1.,.811,.542)
+            sun.data.energy=5.6
+            sun.data.angle=math.radians(1.06)
+            st.update(rim_col=(1.,.82,.52),rim_str=.37)
+            from pvm_engine.study_golden import clouds
+            clouds(bpy.context.scene)
         if with_cloud_gobo:
             make_cloud_gobo(f_start=f_start, f_end=f_end)
 

@@ -1,4 +1,4 @@
-"""Generic V15 scene runner inside Blender. Input is data only."""
+"""Generic V18 scene runner inside Blender. Input is data only."""
 import math, sys, json
 from pathlib import Path
 import bpy
@@ -7,6 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from pvm_engine import (flow_sets,cast_rig as rig,reference_cast,reference_fx as fx,
                         camera_spline,light_cel,scratch_world,gates_check as qa)
 from pvm_engine.direction import ease
+from pvm_engine import performance
 from pvm_engine import art_direction
 from pvm_engine.story_director import GAITS
 
@@ -20,6 +21,7 @@ def finish_person(ch,spec):
         v.co.x=v.co.x*(1+(width-1)*jaw)+skew*jaw*jaw
     head.data.update()
     art_direction.tailor(ch,role)
+    ch['fit_sole']=True
     for side in ("l","r"):
         for limb in ("leg_","arm_"):
             curve=ch["v9"].get(limb+side,{}).get("obj")
@@ -52,7 +54,7 @@ def actor(k,a,light,folder,tailored=False):
     if role in ('doctor','boss'):
         return reference_cast.build(role,k,a['at'],light,a['scale'])
     worker=role=='worker'
-    tex=scratch_world.generate_wrapped_clothing_png('hivis_worker' if worker else 'plaid_vest_tie',folder/(k+'.png'),tailored=tailored)
+    tex=scratch_world.generate_wrapped_clothing_png(a.get('uniform','hivis_worker' if worker else 'plaid_vest_tie'),folder/(k+'.png'),tailored=tailored)
     ch=rig.build_v12_char(k,a['at'],uni_png_path=tex,helmet_style=a.get('hat','hard_hat' if worker else 'cap_striped'),
                           reference_style=True,use_360_uv=True,scale=a['scale'],light_state=light,unique_head_mat=True)
     reference_cast.sculpt_portrait(ch["head_mesh"])
@@ -87,22 +89,24 @@ def tracks(scene,fps):
                 t=(u*u/.3 if u<.15 else 1-.15-(1-u)**2/.3 if u>.85 else u-.075)/.85
                 if act.get('pose')=='run':
                     t=ease(max(0,(u-.09)/.91))
-                distance=4*stride*a['scale']*cycles*t
-                paths[k].append(origin+Vector((math.sin(yaw),-math.cos(yaw),0))*distance)
+                dx,dy,theta=performance.travel(yaw,math.radians(act.get('turn_deg',0)),4*stride*a['scale']*cycles,t)
+                paths[k].append(origin+Vector((dx,dy,0)))
                 if act.get('pose')=='jump':
                     paths[k][-1].z+=jump(u)*act.get("height",.43)
-                poses[k].append((act,yaw,cycles*t,u))
+                poses[k].append((act,theta,cycles*t,u))
             if act.get('hold') and scene.get("director"):
                 item=act['hold']
                 start=paths[item][-n]
                 for i in range(n):
+                    yaw=poses[k][-n+i][1]
                     goal=paths[k][-n+i]+Vector((.39*math.sin(yaw),-.39*math.cos(yaw),.86))*a["scale"]
                     paths[item][-n+i]=start.lerp(goal,ease(i/max(1,n*.38)))
     total=scene['frames']+scene['pad']
     for p in list(paths.values())+list(poses.values()):
         p.extend([p[-1]]*scene['pad'])
     anchors={k:[v+Vector((0,0,1.55*scene['cast'][k]['scale'] if k in poses else 0)) for v in path] for k,path in paths.items()}
-    anchors['all']=[sum((v[f] for v in anchors.values()),Vector())/len(anchors) for f in range(total)]
+    main=[v for k,v in anchors.items() if not scene['cast'].get(k,{}).get('background')] or list(anchors.values())
+    anchors['all']=[sum((v[f] for v in main),Vector())/len(main) for f in range(total)]
     return paths,poses,anchors
 
 def pose_at(act,yaw,t,u,f,fps):
@@ -178,6 +182,8 @@ def animate(scene,chars,props,fps):
             events.extend([(cue-10 if social['sender'] else cue-4,'one_brow_up' if social['sender'] else 'surprised'),
                            (caught+4,'soft_smile')])
         rig.schedule_face_transitions(ch,events,0,last,auto_blink_interval=max(35,round(fps*2.8)))
+        # Stable per-actor rhythm, even when two extras share the same rig.
+        offset=sum((i+1)*ord(c) for i,c in enumerate(k))*2.39996
         prev=None
         for b in scene['beats']:
             old=prev
@@ -227,7 +233,11 @@ def animate(scene,chars,props,fps):
                         hit=.84 if act.get("pose")=="jump" else b.get("hit",.5)
                         z=1-.083*math.exp(-((u-hit)/.061)**2)+.036*math.exp(-((u-hit-.092)/.07)**2)
                         p["head_scale"]=(z**-.5,z**-.5,z)
-                    bob=.009*math.sin(4.2*f/(period*fps)+lag)
+                    breath=4.2*f/(period*fps)+lag+offset
+                    bob=.009*math.sin(breath)
+                    if act.get('pose','idle')=='idle' and not social and not scene['cast'][k].get('chore'):
+                        h=p.get('hip_rot',(0,0,0))
+                        p['hip_rot']=(h[0]+.012*math.sin(breath-.45),h[1]+.019*math.sin(.51*breath),h[2])
                     if act.get("pose") in ("walk","run"):
                         bob+=.013*math.sin(2*phase-1.08)
                     p["head_offset"]=(0,0,bob)
@@ -263,6 +273,22 @@ def animate(scene,chars,props,fps):
                         time=f/fps-social['release']
                         turn=(-1 if social['sender'] else 1)*1.36*ease((time+.98)/.48)*(1-ease((time-1)/.7))
                         down=-.6*math.sin(math.pi*ease((time+.09)/.56))
+                    e=b.get('event')
+                    if e and k in (e['actor'],e['receiver']):
+                        # Eyes lead the ball, shoulders absorb its weight after contact.
+                        local=f-b['first']
+                        end=min(b['last'],f+round(.095*fps))
+                        delta=anchors[e['prop']][end]-anchors[k][f]
+                        turn=math.atan2(delta.x,-delta.y)-yaw
+                        turn=math.atan2(math.sin(turn),math.cos(turn))
+                        down=math.atan2(-delta.z,max(.01,math.hypot(delta.x,delta.y)))
+                        give=k==e['actor']
+                        dt=(local-e['release' if give else 'catch'])/fps
+                        bend=.095*math.exp(-((dt+(.16 if give else -.08))/.105)**2)
+                        bend-=.041*math.exp(-((dt-(.04 if give else .23))/.11)**2)
+                        hip=p.get('hip_rot',(0,0,0))
+                        p['hip_rot']=(hip[0]+bend,hip[1],hip[2]+.11*math.tanh(turn))
+                        p['head_rot']=(p['head_rot'][0]-.52*bend,*p['head_rot'][1:])
                     for eye,base in eyes:
                         eye.location=base+Vector((.017*math.tanh(turn),0,-.012*math.sin(down)))
                         eye.keyframe_insert("location",frame=f)
@@ -276,9 +302,27 @@ def animate(scene,chars,props,fps):
                     key=act['hold']
                     for side,sgn in [('l',-1),('r',1)]:
                         p['hand_'+side+'_world']=paths[key][f]+Vector((math.cos(yaw),math.sin(yaw),0))*(sgn*scene['props'][key]['radius'])
+                if 'event' in b:
+                    from pvm_engine.studio import perform_transfer
+                    perform_transfer(p,b,k,f,fps,paths,yaw,scene)
                 if directed and scene['cast'][k].get('chore'):
                     from pvm_engine.village import perform
                     perform(p,scene['cast'][k],f/fps)
+                if directed and act.get("pose") in ("walk","run"):
+                    cycles=max(.5,round(b['frames']/(fps*act.get('period',.88))*2)/2)
+                    heading=math.radians(act.get('yaw',scene['cast'][k].get('yaw',0)))
+                    for side,sign in [('l',-1),('r',1)]:
+                        point,twist=performance.foot_path(t,sign,act.get('stride',.20),act.get('lift',.145),
+                                heading,math.radians(act.get('turn_deg',0)),cycles)
+                        p['foot_'+side+'_local']=point
+                        p['sole_turn_'+side]=twist
+                    if scene.get('studio_profile')=='v25':
+                        from pvm_engine.production import detachable
+                        if detachable(scene['cast'][k]):
+                            phase=math.tau*t*cycles
+                            weight=math.sin(math.pi*t)**2
+                            p['helmet_rot']=Vector(p.get('helmet_rot',(0,0,0)))+weight*Vector((
+                                .027*math.sin(2*phase-.63),.042*math.sin(phase-.41),0))
                 rig.set_v12_pose(ch,f,root_loc=paths[k][f],expected_ground_z=paths[k][f].z,**p)
                 prev=p
     return anchors
@@ -286,9 +330,11 @@ def animate(scene,chars,props,fps):
 def direct(sc,scene,fps,anchors):
     end=scene['frames']+scene['pad']-1
     fly=camera_spline.FlyingCameraSpline(f_start=0,f_end=end,fps=fps)
+    fly.soft_impact=scene.get('studio_profile')=='v25' and not scene.get('override') and not any(b.get('camera') for b in scene['beats'])
     beats=scene['beats']
     for b in beats:
         fly.add_beat(b['first'],**b['lens'])
+        if b.get('group_lens'):fly.keys[-2]['drift_ease']=.64
         if b.get('impact'):fly.add_impact_kick(b['first']+round((b['frames']-1)*b.get('hit',.5)))
         for effect in b.get('fx',[]):
             key=effect['at']
@@ -329,7 +375,7 @@ def direct(sc,scene,fps,anchors):
                     lead+=future*(.74*weight)
             if scene.get("director"):
                 for i,b in enumerate(beats):
-                    if b.get("camera") or scene.get("match"):continue
+                    if b.get("camera") or b.get("group_lens") or scene.get("match"):continue
                     stop=beats[i+1]["first"]-beats[i+1]["whip"] if i+1<len(beats) else end
                     if b["first"]<=f<=stop:
                         u=(f-b["first"])/max(1,stop-b["first"])
@@ -392,14 +438,16 @@ def direct(sc,scene,fps,anchors):
 def run(doc,scene,folder,mode):
     fps=doc['fps']
     w,h=doc['resolution']
-    if mode!='final':
+    if mode!='final' and not (mode=='visual' and doc.get('native_visual')):
         scale=min(1,480/max(w,h))
         w,h=[2*round(v*scale/2) for v in (w,h)]
     sc=light_cel.setup_v12_cycles_rtx(None,w=w,h=h,samples=doc.get('samples',24) if mode=='final' else 4)
     sc.render.fps=fps
     sc.frame_start=0
     sc.frame_end=scene['frames']+scene['pad']-1
-    light=light_cel.setup_v12_lighting(scene['light'],with_cloud_gobo=bool(scene.get("director") and scene["world"]=="forest"))
+    from pvm_engine import production
+    modern=scene.get('studio_profile')=='v25'
+    light=light_cel.setup_v12_lighting(scene['light'],warm_day=modern and scene['warm_day'] and scene['light']=='day_crisp' and scene['world']!='workshop',with_cloud_gobo=bool(scene.get("director") and scene["world"]=="forest"))
     layers,props=flow_sets.build(scene)
     landmarks={}
     if scene.get('backdrop'):
@@ -412,9 +460,14 @@ def run(doc,scene,folder,mode):
         dress(scene)
     chars={k:actor(k,a,light,folder,scene.get('director',False)) for k,a in scene['cast'].items()}
     anchors=animate(scene,chars,props,fps)
+    ranges={}
+    if modern:save_json(folder/'accessories.json',production.secondary(sc,scene,chars,props))
     sc["flow_folder"]=str(folder)
     fly,cam=direct(sc,scene,fps,anchors)
     checks=scene['checks']
+    keys={k:performance.cheek_keys(ch) for k,ch in chars.items()} if scene.get('director') else {}
+    held_feet={}
+    diagnostics=dict(samples=0,max_px=0,heads=[])
     from bpy_extras.object_utils import world_to_camera_view
 
     def belongs(obj, root):
@@ -464,13 +517,18 @@ def run(doc,scene,folder,mode):
     body_stats=[]
     camera_issues=[]
     ground_issues=[]
+    grips=[]
+    from pvm_engine.contact_scan import Scan
+    scan=Scan(scene,sc.objects)
     has_flight=any('samples' in m for b in scene['beats'] for m in b['move'].values())
     must_ground=[k for k,v in scene['props'].items() if v.get('grounded')]
     all_targets=[k for k in chars if not scene["cast"][k].get("background") or k in scene.get("pass_fruit",[])]+list(props)
     for f in range(sc.frame_end+1):
         sc.frame_set(f)
         bpy.context.view_layer.update()
+        if modern:production.nearby(scene,chars,props,f,ranges)
         if scene.get("director"):
+            performance.observe(sc,cam,chars,keys,f,world_to_camera_view,held_feet,diagnostics)
             for actor_id,ch in chars.items():
                 def projected(o):
                     pts=[world_to_camera_view(sc,cam,o.matrix_world@Vector(v)) for v in o.bound_box]
@@ -484,6 +542,7 @@ def run(doc,scene,folder,mode):
                         vertical_crop=min(feet)<0 or max(head)>1))
         main=min(f,scene['frames']-1)
         beat=next(b for b in scene['beats'] if b['first']<=main<=b['last'])
+        scan.frame(f,beat,chars,props)
         focus=beat['focus']
         for nxt in scene['beats'][1:]:
             if nxt['first']-nxt['whip']/2<=main<nxt['first']:
@@ -498,6 +557,18 @@ def run(doc,scene,folder,mode):
                     blocked=bool(obstruction),outside=outside))
                 if f==(first+last)//2 and (outside or obstruction):
                     camera_issues.append(f"{label}@{f}: "+("outside" if outside else "behind "+obstruction))
+        if 'event' in beat:
+            e=beat['event']
+            local=main-beat['first']
+            holder=e['actor'] if local<=e['release'] else e['receiver'] if local>=e['catch'] else None
+            if holder:
+                item=props[e['prop']].matrix_world.translation
+                radius=scene['props'][e['prop']]['radius']
+                for side in ('l','r'):
+                    hand=chars[holder]['v9']['arm_'+side]['hand'].matrix_world.translation
+                    error=abs((hand-item).length-radius)
+                    grips.append(error)
+                    if error>.002:ground_issues.append(f'{holder}@{f} {side} grip error {error:.4f}m')
         for key,m in beat['move'].items():
             if 'samples' not in m:continue
             sample=m['samples'][min(beat['frames']-1,f-beat['first'])]
@@ -509,7 +580,8 @@ def run(doc,scene,folder,mode):
             gap=props[key].matrix_world.translation.z-scene['props'][key]['radius']
             if abs(gap)>.03:
                 ground_issues.append(f"{key}@{f} ground offset {gap:.3f}m")
-        for key in all_targets if focus=='all' else [focus]:
+        targets=beat.get('group_lens',all_targets)
+        for key in targets if focus=='all' else [focus]:
             obj=chars[key]['head_mesh'] if key in chars else props[key]
             root=chars[key]['root'] if key in chars else obj
             point=obj.matrix_world.translation
@@ -523,12 +595,28 @@ def run(doc,scene,folder,mode):
                                     blocked=bool(block),outside=outside))
             if block or outside:
                 camera_issues.append(f"{key}@{f}: "+("outside" if outside else "behind "+block))
+    diagnostics['camera']=performance.camera_metrics(json.loads((folder/'camera.json').read_text()),fps)
+    diagnostics['feet_state']=('REVIEW' if diagnostics['max_px']>2 else 'PASS') if diagnostics['samples'] else 'NO_SAMPLE'
+    save_json(folder/'performance.json',diagnostics)
+    if modern:
+        scans=production.clearance(sc,chars,props,ranges)
+        save_json(folder/'prop-clearance.json',scans)
+        for r in scans:
+            if r['intersections']:
+                ground_issues.append(f"{r['prop']} vs {r['actor']} at {r['intersections'][0]} (prop-clearance.json)")
+    contact=scan.finish()
+    save_json(folder/'contacts.json',contact)
+    if not contact['ok']:ground_issues.append('Blocking contact error, see contacts.json')
+    if any('event' in b for b in scene['beats']) and not grips:
+        ground_issues.append('Empty grip scan')
     sc.frame_set(checks[len(checks)//2])
     report=qa.run_all_scene_gates(sc,cam,fly,list(chars.values()),*layers,check_frames=checks,
               is_outdoor=scene['world']!='workshop',label=scene['id'],camera_issues=camera_issues,
-              ground_issues=ground_issues if must_ground or has_flight else "NOT_APPLICABLE")
-    report.update(samples=metrics, camera_frames=sc.frame_end+1)
+              ground_issues=ground_issues if ground_issues or must_ground or has_flight else "NOT_APPLICABLE")
+    report.update(contact_frames=scan.count,grip_samples=len(grips),max_grip_error_mm=1000*max(grips,default=0),samples=metrics, camera_frames=sc.frame_end+1)
     save_json(folder/'gates.json',report)
+    if modern and mode!='proof' and not report['ok']:
+        raise ValueError(f"Scene QA failed: {folder}/gates.json")
     if scene.get("director"):save_json(folder/"silhouettes.json",body_stats)
     for f in checks if mode=='proof' else range(sc.frame_end+1):
         dest=folder/f"{f:06}.png"

@@ -26,7 +26,7 @@ def functions(module):
 class V15(unittest.TestCase):
     def test_catalog(self):
         doc=compile_episode(recipe('library'))
-        self.assertEqual((doc['version'],doc['frames'],len(doc['scenes'])),(15,2000,17))
+        self.assertEqual((doc['version'],doc['frames'],len(doc['scenes'])),(18,2000,17))
         self.assertFalse(verify_timeline(doc))
         grades=json.loads(GRADE.read_text())
         self.assertEqual(set(grades),set(BY_NAME))
@@ -244,7 +244,7 @@ class V15(unittest.TestCase):
         self.assertIn('saturation=1.14',grade_filters("archive_rich")[0])
 
     def test_sources(self):
-        self.assertEqual(__version__,'15.0.0')
+        self.assertEqual(__version__,'18.0.0')
         subprocess.run([sys.executable,'-X','utf8',str(CODE/'tools/sync_skill.py'),'--check'],check=True)
         for path in [KIT/'SKILL.md',KIT/'references/01_WORKFLOW.md',*(KIT.parent/'.agents/rules').glob('pvm-*.md')]:
             self.assertNotRegex(path.read_text(encoding='utf-8-sig'),r'V13\.1|V14\.3|gTTS')

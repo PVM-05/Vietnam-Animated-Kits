@@ -848,11 +848,27 @@ def build_act4_p3_bunker(w=540, h=960, samples=24, motion_blur=False):
 
     # CONTINUOUS CRANE-DOWN (`f0832` surface) -> BUNKER WIDE (`f0928`) -> MID PUSH-IN (`f0938`) -> TIGHT GENERAL MAP (`f0948`!)
     smart_cam = sd.SmartRicksCamera("Cam_Act4P3", f_start=F_START, f_end=F_END)
-    smart_cam.add_segment(816, 842, (0.0, -7.8, 8.20), (0.0, -7.8, 7.22), (0.0, 0.0, 6.20), (0.0, 0.0, 5.10), 31.0, 31.5, curve="linear")
-    smart_cam.add_segment(842, 895, (0.0, -7.8, 7.22), (0.0, -6.9, 1.62), (0.0, 0.0, 5.10), (0.0, 0.0, 1.50), 31.5, 33.5, curve="smootherstep")
-    smart_cam.add_segment(895, 926, (0.0, -6.9, 1.62), (0.0, -6.1, 1.56), (0.0, 0.0, 1.50), (0.0, 0.35, 1.44), 33.5, 34.5, curve="ease_in_out")
-    smart_cam.add_segment(926, 948, (0.0, -6.1, 1.56), (0.0, -2.32, 1.90),(0.0, 0.35, 1.44),(0.0, 0.28, 1.24), 34.5, 34.0, curve="smootherstep")
-    smart_cam.add_segment(948, 955, (0.0, -2.32, 1.90),(0.0, -2.24, 1.91),(0.0, 0.28, 1.24),(0.0, 0.28, 1.23), 34.0, 34.4, curve="linear", creep_hold=True)
+    # Complete the exposed soil below and beside the room for a wide cutaway.
+    for x,z,width,height in [(0,-6.04,16.,12.),(-5.42,1.31,5.16,2.7),(5.42,1.31,5.16,2.7)]:
+        bpy.ops.mesh.primitive_cube_add(size=1.,location=(x,-2.71,z))
+        earth=bpy.context.object
+        earth.name='Bunker_section'
+        earth.dimensions=(width,.23,height)
+        bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        earth.data.materials.append(strata_m)
+    # Track down from the surface, hold the wide section through 910,
+    # then pass through the open wall to the general's map.
+    marks=[
+        (816,(0.,-8.4,9.8),(0.,0.,7.24),31.),
+        (837,(0.,-10.2,9.3),(0.,0.,6.63),31.),
+        (868,(0.,-17.9,3.5),(0.,0.,2.38),31.),
+        (893,(0.,-15.,2.37),(0.,0.,1.86),31.5),
+        (910,(0.,-13.6,2.13),(0.,0.,1.79),32.),
+        (928,(0.,-7.5,1.65),(0.,0.,1.42),33.),
+        (942,(0.,-3.62,1.64),(0.,.35,1.31),34.),
+        (955,(0.,-2.18,1.85),(0.,.28,1.24),34.4)]
+    for (a,u,v,m),(b,w,y,n) in zip(marks,marks[1:]):
+        smart_cam.add_segment(a,b,u,w,v,y,m,n,curve="linear")
     smart_cam.set_auto_rack_focus(lambda f: Vector((0.0, 0.35, 1.25)) if f > 860 else Vector((0.0, 6.0, 6.8)), fstop=9.5)
     smart_cam.bake(sc, motion_blur=motion_blur, shutter=0.16)
 

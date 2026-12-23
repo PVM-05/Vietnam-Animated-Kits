@@ -1,0 +1,175 @@
+{
+  "title": "Studio staging checks",
+  "fps": 30,
+  "director": true,
+  "color": "sunlit",
+  "library": {
+    "sets": {
+      "forest": {
+        "world": "forest",
+        "framing": "group",
+        "seed": 41
+      },
+      "harbor": {
+        "world": "harbor",
+        "framing": "group",
+        "seed": 42
+      },
+      "workshop": {
+        "world": "workshop",
+        "framing": "group",
+        "seed": 43
+      }
+    },
+    "cast": {
+      "left": {
+        "role": "worker",
+        "scale": 0.94,
+        "at": [
+          -0.62,
+          0.15,
+          0
+        ],
+        "yaw": 15
+      },
+      "right": {
+        "role": "traveler",
+        "scale": 0.94,
+        "at": [
+          0.62,
+          0.15,
+          0
+        ],
+        "yaw": -15
+      }
+    },
+    "props": {
+      "small": {
+        "kind": "ball",
+        "at": [
+          -0.525,
+          -0.205,
+          0.81
+        ],
+        "radius": 0.12
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "forest",
+      "use": "forest",
+      "cast": {
+        "a": {
+          "use": "left"
+        },
+        "b": {
+          "use": "right"
+        }
+      },
+      "props": {
+        "ball": {
+          "use": "small"
+        }
+      },
+      "beats": [
+        {
+          "seconds": 1.8,
+          "line": "Chuyền bóng.",
+          "transfer": {
+            "from": "a",
+            "to": "b",
+            "prop": "ball"
+          }
+        }
+      ]
+    },
+    {
+      "id": "harbor",
+      "use": "harbor",
+      "cast": {
+        "a": {
+          "use": "left"
+        },
+        "b": {
+          "use": "right",
+          "role": "boss",
+          "at": [
+            0.8,
+            0.3,
+            0
+          ]
+        }
+      },
+      "props": {
+        "ball": {
+          "use": "small"
+        }
+      },
+      "beats": [
+        {
+          "seconds": 1.8,
+          "line": "Chuyền bóng.",
+          "transfer": {
+            "from": "a",
+            "to": "b",
+            "prop": "ball"
+          }
+        },
+        {
+          "seconds": 1.8,
+          "line": "Chuyền bóng.",
+          "transfer": {
+            "from": "b",
+            "to": "a",
+            "prop": "ball"
+          }
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "use": "workshop",
+      "cast": {
+        "a": {
+          "use": "left"
+        },
+        "b": {
+          "use": "right",
+          "role": "doctor",
+          "at": [
+            0.8,
+            0.3,
+            0
+          ]
+        }
+      },
+      "props": {
+        "ball": {
+          "use": "small"
+        }
+      },
+      "beats": [
+        {
+          "seconds": 1.8,
+          "line": "Chuyền bóng.",
+          "transfer": {
+            "from": "a",
+            "to": "b",
+            "prop": "ball"
+          }
+        },
+        {
+          "seconds": 1.3,
+          "line": "Giữ bóng.",
+          "focus": "all",
+          "actions": {
+            "b": {
+              "pose": "idle"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

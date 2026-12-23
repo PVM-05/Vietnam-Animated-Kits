@@ -1,0 +1,46 @@
+{
+  "title": "Dọc lối rừng",
+  "fps": 24,
+  "director": true,
+  "scenes": [
+    {
+      "id": "trail",
+      "world": "forest",
+      "light": "day_crisp",
+      "seed": 41,
+      "cast": {
+        "linh": {
+          "role": "boss",
+          "at": [
+            -0.42,
+            2.27,
+            0
+          ],
+          "yaw": -6
+        }
+      },
+      "beats": [
+        {
+          "seconds": 2.75,
+          "line": "Du khách bước qua lối rừng.",
+          "shot": "track",
+          "focus": "linh",
+          "actions": {
+            "linh": {
+              "pose": "walk",
+              "stride": 0.176,
+              "lift": 0.129,
+              "period": 0.94,
+              "emotion": "soft_smile",
+              "glance": {
+                "at": 0.68,
+                "degrees": -19
+              },
+              "turn_deg": 32
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

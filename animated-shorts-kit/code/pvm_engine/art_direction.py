@@ -112,14 +112,28 @@ def dress(scene,sc,props):
     bark=grain("Split bark",(.055,.035,.028),(.28,.16,.071),(6,6,.44))
     iron=material("Blued steel",(.055,.074,.101),.37)
     gold=material("Aged brass",(.57,.305,.097),.34)
-    linen=material("Canvas",(.61,.48,.31))
     world=scene["world"]
+    linen=grain("Hemp fibres",(.31,.174,.072),(.84,.70,.44),(19,21,4))
+    canvas=grain("Woven sail",(.52,.39,.22),(.87,.75,.53),(17,2,24))
+    if world=="harbor":
+        sea=grain("Tidal bands",(.017,.15,.27),(.072,.46,.51),(.41,4.8,1))
+        nodes=sea.node_tree.nodes
+        nodes.get("Principled BSDF").inputs["Roughness"].default_value=.23
+        noise=next(n for n in nodes if n.type=='TEX_NOISE')
+        w=noise.inputs["W"]
+        sea.node_tree.links.remove(w.links[0])
+        w.default_value=0
+        w.keyframe_insert("default_value",frame=0)
+        w.default_value=sc.frame_end/sc.render.fps*.29
+        w.keyframe_insert("default_value",frame=sc.frame_end)
     # Build from a snapshot so instances added below are not visited twice.
     trees=[]
     for o in list(sc.objects):
         label=o.name.split('.')[0]
         if label in ("Floor","Panel","Brace","Beam","Post","Trunk","Shaft","Strut"):
             o.data.materials[0]=bark if label in ("Trunk","Beam","Post","Shaft") else wood
+        if world=="harbor" and label=="Sea":o.data.materials[0]=sea
+        if label in ("Sail","Canvas","Awning") and o.type=="MESH" and o.data.materials:o.data.materials[0]=canvas
         if label=="Pendant":
             x,y,z=o.location
             part("Shade rim",(x,y,z+.025),(.234,.234,.036),iron,"cyl")
@@ -127,6 +141,11 @@ def dress(scene,sc,props):
             part("Socket",(x,y,z+.191),(.06,.06,.069),iron,"cyl")
         if label=="Floor":
             o.scale.y=.978
+            # Stagger seams and recessed fixings along the deck.
+            x=rng.uniform(-1.45,1.45)
+            part("Board seam",(x,o.location.y,.0006),(.005,.169,.00055),bark)
+            for dx in (-.052,.052):
+                part("Flush nail",(x+dx,o.location.y+.09,.001),(.011,.011,.001),iron,"cyl")
         if label=="Trunk":trees.append(o)
         if world=="workshop" and label in ("Spool","Shelf","Hammer","Shaft") and abs(o.location.x)<1.26:
             o.hide_render=True

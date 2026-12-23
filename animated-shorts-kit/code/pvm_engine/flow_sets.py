@@ -46,6 +46,17 @@ def prop(key,p,m):
     if kind=='asset':
         return world_kit.spawn_prop(p['asset_id'],key,loc=p['at'],target_height=r*2,with_ink=True)
     body=material(key,p['color']) if 'color' in p else m['red']
+    if kind=='letter':
+        paper=material(key+' ivory',(.95,.79,.48))
+        ink=material(key+' sepia',(.25,.12,.055))
+        o=part(key,p['at'],(r,.045*r,.64*r),paper)
+        for sign in (-1,1):
+            edge=part('Fold',(.48*r*sign,-.054*r,.26*r),(.594*r,.012*r,.018*r),ink,parent=o)
+            edge.rotation_euler.y=-sign*.59
+        seal=part('Seal',(0,-.073*r,-.05*r),(.15*r,.025*r,.15*r),m['red'],'sphere',o)
+        for j in range(3):
+            part('Address',(-.53*r,.054*r,(.31-j*.18)*r),((.31-.05*j)*r,.01*r,.024*r),ink,parent=o)
+        return o
     if kind=='ball':
         o=part(key,p['at'],(r,r,r),body,'sphere')
         reference_cast.rig.v6.add_solidify_ink(o,thickness=.014*r)
