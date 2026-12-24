@@ -42,7 +42,7 @@ class V18(unittest.TestCase):
         with self.assertRaises(ValueError):compile_episode(dict(d,cast_swap={'none':'boss'}))
     def test_clock(self):
         plan=compile_episode(doc('doc_chuoi18'))
-        old=load_json(CODE.parent/'projects/to_vinh_dien_510681/timeline.json')
+        old=load_json(CODE/'tools/fixtures/doc_chuoi_clock.json')
         self.assertEqual(list(old['shot_starts'].values()),[s['start'] for s in plan['scenes']])
         self.assertEqual(old['total_frames'],plan['frames'])
         self.assertFalse(verify_timeline(plan))

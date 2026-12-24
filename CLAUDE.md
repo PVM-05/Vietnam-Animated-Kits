@@ -28,4 +28,5 @@ Tư liệu ở `animated-shorts-kit/reference/`. Trước khi sửa một cảnh
 - Xem hình và chuyển động thật trước khi nói đã đạt. Qua cổng kỹ thuật chưa có nghĩa là đẹp. Nói rõ điểm còn yếu.
 - Giữ bản phim và lượt duyệt cũ. Mỗi lượt duyệt có thư mục riêng.
 - Xem `git status` trước khi sửa. Không pull, reset hay xóa khi còn thay đổi chưa commit của Minh.
+- GitHub chỉ chứa skill và workflow engine. Không đưa dự án video (`projects/`, kịch bản, mã dựng riêng của từng tập) hay tệp media lên.
 - Không đưa video gốc của Ricks, model `.glb` hay khóa API lên GitHub.

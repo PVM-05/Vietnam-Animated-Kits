@@ -1,1 +1,0 @@
-{"label": "act1b", "profile": "archive-study", "camera_frames": 124, "status": {"source_range": "PASS", "visible_mesh": "PASS", "camera_transform": "PASS", "graded_png": "PASS"}, "gates": {"source_range": [], "visible_mesh": [], "camera_transform": [], "graded_png": []}, "passed": 4, "total": 4, "ok": true}
