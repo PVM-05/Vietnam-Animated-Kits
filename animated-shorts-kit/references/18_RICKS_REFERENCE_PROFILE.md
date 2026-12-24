@@ -8,7 +8,7 @@
 | Beerwerd, tài liệu phân tích và sổ mẫu trong `code/tools/ricks-clips-checker/research/` | Đếm điểm nối, đo thời lượng, phụ đề, cấu trúc lời dẫn và âm thanh. Nguồn gồm 10 video, dùng lưới đo 24 khung hình mỗi giây, video nguồn khoảng 30 |
 | [Mromidev, bản lưu trong dự án](../reference/mromidev-repo/references/STYLE_BIBLE.md) | Bảy báo cáo chuyên đề trên cùng bộ nghiên cứu 20 video. `reference/mromidev-repo/references/reports/` là nguồn báo cáo duy nhất |
 | Finn và nhóm `00_METHOD.md`, `12_GUIDES.md` | Chọn hình tham chiếu trước, duyệt một khung hình thật và dựng theo yêu cầu từng cảnh |
-| `../rick-style-short/references/` | Bộ tham khảo bổ sung về dáng, bố cục, hoạt ảnh và vật liệu. Đối chiếu thông số với chuẩn PVM trước khi áp dụng vào dự án chính |
+| `23_RICKS_CAMERA.md`, `24_CHUYEN_DONG.md`, `25_NGHIEN_CUU_RICKS.md` | Bộ tham khảo bổ sung về máy quay, hoạt ảnh và nghiên cứu kênh. Đối chiếu thông số với chuẩn PVM trước khi áp dụng vào dự án chính |
 
 Tra [bảng ghép mẫu](17_REFERENCE_SAMPLE_MAP.csv) để gộp sáu tiêu đề trùng đã tìm được. Số đo của từng nghiên cứu giữ nguyên mẫu và cách tính. Phân tích phong cách giúp dựng câu chuyện và hình ảnh nguyên bản cho PVM. Dùng tư liệu kênh gốc để đối chiếu nội bộ.
 

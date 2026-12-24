@@ -136,7 +136,7 @@ def make_pbr_ground_mat(slug="brown_mud_rocks_01", uv_scale=8.0, sat=1.18, val=0
 def load_hdri_world_split(slug="belfast_sunset_puresky", cam_strength=1.22, cam_sat=1.35,
                           light_strength=0.68, rot_z_deg=0.0):
     """
-    Split-HDRI Cinema Sky (from rick-style-short `sets.sky()`):
+    Split-HDRI Cinema Sky (from the old Salted Cows kit `sets.sky()`):
       - Camera rays see a lush, rich 1.35x saturated real 2K HDRI sky!
       - Diffuse/glossy lighting rays see a softer, clamped copy so ambient never washes out
         contrast and the HDRI sun NEVER casts a second conflicting shadow!

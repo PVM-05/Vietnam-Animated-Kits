@@ -1,0 +1,10 @@
+# ten: Cái cổng không có hàng rào
+# co-that: khong
+la: Đêm nào bác Tư cũng khóa cổng thật kỹ, dù quanh nhà bác chẳng có hàng rào.
+vi_sao: Bạn thấy đấy, trong làng đang có một tên trộm, và nhà nào cũng mất ngủ vì hắn. Vậy khóa một cái cổng đứng trơ trọi để làm gì?
+nghi_ngo: Hàng xóm cười phá lên. Bác khóa cho gió xem à?
+doi_thu: Còn anh Ba nhà bên thì khôn hơn nhiều. Anh xây tường cao, cắm mảnh chai, rồi nuôi thêm hai con chó dữ.
+leo_thang: Đêm đầu tiên, có tiếng chân ngoài ngõ. Đêm thứ hai, tiếng chân đi vòng quanh nhà bác Tư. Rồi đêm thứ ba, trời tối đen, tên trộm mang theo cả một túi đồ nghề.
+tai_hoa: Hắn quẳng cho hai con chó khúc xương, trèo qua tường, và dọn sạch nhà anh Ba. Sáng ra, anh chỉ còn đúng bức tường.
+giai_thich: Nhưng khoan, sao nhà bác Tư còn nguyên? Hóa ra tên trộm nào cũng tin rằng chỗ có khóa là chỗ có của. Hắn đứng trước cái cổng, cạy ổ khóa suốt hai tiếng, giống con chuột chỉ nhìn miếng mồi mà quên cái bẫy. Bác Tư nằm trong nhà nghe tiếng lách cách, rồi thong thả gọi cả làng.
+nhac_lai: Từ hôm ấy, đêm nào cả làng cũng khóa cổng. Và chẳng nhà nào cần hàng rào.

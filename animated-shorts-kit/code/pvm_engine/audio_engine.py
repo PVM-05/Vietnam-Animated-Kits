@@ -108,7 +108,7 @@ def mix_audio_master(voice_wav: str | Path, audio_cfg: dict, out_wav: str | Path
     filters = [
         f"[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad=whole_dur={dur:.3f}[v]"
     ]
-    mix_labels = ["[v]"]
+    mix_labels = []
     idx = 1
 
     bgm_id = (audio_cfg.get("bgm_track") or "").strip()
@@ -119,13 +119,12 @@ def mix_audio_master(voice_wav: str | Path, audio_cfg: dict, out_wav: str | Path
             gain = 10.0 ** (db / 20.0)
             wins = audio_cfg.get("silence_windows") or []
             vol_expr = _silence_window_volume_expr(gain, wins)
-            fo = max(0.4, dur - 1.1)
             args.extend(["-stream_loop", "-1", "-i", str(bgm_p)])
             filters.append(
                 f"[{idx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
                 f"atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,"
                 f"volume='{vol_expr}':eval=frame,"
-                f"afade=t=in:st=0:d=0.45,afade=t=out:st={fo:.3f}:d=1.05[bgm]"
+                f"afade=t=in:st=0:d=0.05[bgm]"
             )
             mix_labels.append("[bgm]")
             idx += 1
@@ -163,16 +162,46 @@ def mix_audio_master(voice_wav: str | Path, audio_cfg: dict, out_wav: str | Path
 
     out_p = Path(out_wav)
     out_p.parent.mkdir(parents=True, exist_ok=True)
-    if len(mix_labels) == 1:
-        filters.append("[v]loudnorm=I=-14:TP=-1.5:LRA=11[out]")
-    else:
+    # Measured Ricks mix: -14 LUFS, LRA 1.6-3.5 LU, everything under the voice ducks, no tail fade.
+    squeeze = "acompressor=threshold=-16dB:ratio=1.6:attack=15:release=250:makeup=2.5"
+    if mix_labels:
+        filters.append("[v]asplit=2[vo][key]")
         filters.append(
-            f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,"
-            f"alimiter=limit=0.95:latency=1,loudnorm=I=-14:TP=-1.5:LRA=11[out]"
+            f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=longest:normalize=0,"
+            f"atrim=0:{dur:.3f}[bed]"
         )
-    args.extend(["-filter_complex", ";".join(filters), "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_p)])
-    subprocess.run(args, check=True)
+        filters.append("[bed][key]sidechaincompress=threshold=0.03:ratio=3:attack=12:release=220[low]")
+        filters.append(f"[vo][low]amix=inputs=2:duration=first:normalize=0,{squeeze}[out]")
+    else:
+        filters.append(f"[v]{squeeze}[out]")
+    raw = out_p.with_name(out_p.stem + ".premaster.wav")
+    args.extend(["-filter_complex", ";".join(filters), "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_f32le", str(raw)])
+    try:
+        subprocess.run(args, check=True)
+        _master_to_lufs(raw, out_p)
+    finally:
+        raw.unlink(missing_ok=True)
     return out_p
+
+
+def _master_to_lufs(raw: Path, out_p: Path, target: float = -14.0) -> None:
+    """Static gain plus limiter. Single-pass loudnorm would ride the level and widen the range."""
+    def loudness(path):
+        log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
+                             capture_output=True, check=True).stderr.decode("utf8", "ignore").rsplit("Summary:", 1)[-1]
+        hit = re.search(r"I:\s*(-?[\d.]+)", log)
+        return float(hit[1]) if hit else -70.0
+
+    level = loudness(raw)
+    gain = target - level if level > -60 else 0.0     # silence stays silence
+    for _ in range(4):
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af",
+                        f"volume={gain:.2f}dB,alimiter=limit=0.78:level=0:attack=3:release=60",
+                        "-ar", "48000", "-c:a", "pcm_s16le", str(out_p)], check=True)
+        got = loudness(out_p)
+        if level <= -60 or abs(got - target) < 0.3:
+            break
+        gain += target - got
 
 
 def _fmt_ass(sec: float) -> str:
