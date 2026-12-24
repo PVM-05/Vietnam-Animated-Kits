@@ -1,0 +1,14 @@
+{
+ "shot_starts": {
+  "beat1_hook": 0,
+  "beat2_french": 142,
+  "beat3_haul": 330,
+  "beat4_pullout": 575,
+  "beat5_slope": 740,
+  "beat6_pivot": 925,
+  "beat7_halt": 1147,
+  "beat8_victory": 1390,
+  "beat9_loop": 1738
+ },
+ "total_frames": 1941
+}

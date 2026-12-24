@@ -1,9 +1,0 @@
-{
-  "schema": "pvm_audio_v12",
-  "bgm_track": "",
-  "bgm_volume_db": -16.0,
-  "silence_windows": [],
-  "ambience": "",
-  "ambience_db": -24.0,
-  "cues": []
-}

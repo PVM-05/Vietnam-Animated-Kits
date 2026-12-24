@@ -84,3 +84,14 @@ build/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 4. Dự án video cá nhân: chỉ giữ trên máy. GitHub chỉ chứa skill và workflow engine
+/animated-shorts-kit/projects/
+/animated-shorts-kit/me-gui-ca-hai.json
+/animated-shorts-kit/code/blender/projects/
+/animated-shorts-kit/code/v12_to_vinh_dien/*
+!/animated-shorts-kit/code/v12_to_vinh_dien/gen_dbp_textures.py
+/animated-shorts-kit/code/src/videos/*
+!/animated-shorts-kit/code/src/videos/_template_short/
+!/animated-shorts-kit/code/src/videos/_template_long/
+!/animated-shorts-kit/code/src/videos/07_fake_tree_benchmark/
