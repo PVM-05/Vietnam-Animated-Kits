@@ -1,5 +1,7 @@
 # Ricks Clips camera grammar: measured
 
+> Độ dài hòa hình: theo số đo mới hơn trên mười Short, dùng khoảng 6 khung (4 đến 8) ở 24 fps, tức 7 đến 8 khung ở 30 fps. Con số 3 đến 6 hoặc 4 khung bên dưới là đo cũ.
+
 > **Ghi chép nghiên cứu và bản dựng parking-meter.** Các ngưỡng và giới hạn của bản dựng cũ bên dưới thuộc phạm vi thử nghiệm đó. Khi dựng video PVM mới, dùng [hồ sơ áp dụng](18_RICKS_REFERENCE_PROFILE.md) cho thời lượng hòa mờ, nhịp chuyển động và cách kiểm chứng.
 
 Study only. The frames in this folder are contact sheets made for analysis. None of them go into the project.

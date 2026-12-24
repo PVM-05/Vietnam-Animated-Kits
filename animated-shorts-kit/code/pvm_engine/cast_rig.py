@@ -578,8 +578,11 @@ def _eval_face_state(face_rig: dict, frame: int, st: dict, blink: float = 0.0,
 
 def schedule_face_transitions(ch: dict, events: list[tuple[int, str | dict]],
                               f_start: int, f_end: int,
-                              auto_blink_interval: int = 85, blink_frames=()) -> list[dict]:
-    """Bake V13 11-Frame Smooth Ricks Transitions (`f0..f10`, ZERO 1-frame snap!):
+                              auto_blink_interval: int = 85, blink_frames=(), swap: str = "snap") -> list[dict]:
+    """swap="snap" (default): the drawn face changes in one frame and holds, as measured in ten Ricks shorts.
+    The head squash and bounce still sells the change. swap="ease" keeps the older 11-frame morph below.
+
+    Bake V13 11-Frame Smooth Ricks Transitions (`f0..f10`, ZERO 1-frame snap!):
       - `pill <-> wide`: CONTINUOUS eye ring expansion (`f1..f8` + overshoot -> `f10` settle, Image 4!)
       - Other shape swaps: Eyebrow Lead (`f0..f3`) -> Blink hides swap (`f3..f4`) -> Mouth follows (`f5..f9`)
       - EVERY transition generates natural volume-preserving HEAD SQUASH & STRETCH + BOUNCE (`f1..f10`, Image 5!)
@@ -609,7 +612,7 @@ def schedule_face_transitions(ch: dict, events: list[tuple[int, str | dict]],
         st_b = resolved[idx][1]
         morph_pair = {st_a["eye_l"], st_b["eye_l"]} == {"pill", "wide"} and st_a["eye_l"] == st_a["eye_r"] and st_b["eye_l"] == st_b["eye_r"]
         trans_log.append({
-            "frame": ft, "from": resolved[idx - 1][2], "to": resolved[idx][2],
+            "swap": swap, "frame": ft, "from": resolved[idx - 1][2], "to": resolved[idx][2],
             "brow_lead_frames": 3, "blink_hidden_swap": (not morph_pair),
             "continuous_eye_morph": morph_pair, "mouth_lag_frames": 5, "head_bounce": True,
             "head_squash_stretch": True,
@@ -646,7 +649,7 @@ def schedule_face_transitions(ch: dict, events: list[tuple[int, str | dict]],
         st_b = resolved[cur_idx][1]
         blink = 1.0 if f in idle_blinks else 0.0
 
-        if cur_idx > 0:
+        if cur_idx > 0 and swap != "snap":
             ft = resolved[cur_idx][0]
             st_a = resolved[cur_idx - 1][1]
             df = f - ft

@@ -138,6 +138,8 @@ class EpisodeTests(unittest.TestCase):
             self.assertTrue(any("dissolve outside" in i for i in verify_timeline(broken)))
         wrong=deepcopy(plan)
         wrong["scenes"][0].update(transition="dissolve",pad=7)
+        self.assertEqual(verify_timeline(wrong), [])   # all dissolves is a measured Ricks pattern
+        for s in wrong["scenes"][:-1]: s.update(transition="cut",pad=0)
         self.assertTrue(any("Dissolves:" in i for i in verify_timeline(wrong)))
 
     def test_vietnamese_caption_in_order_and_on_frame_clock(self):

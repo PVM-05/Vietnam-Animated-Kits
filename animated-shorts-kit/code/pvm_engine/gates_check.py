@@ -69,6 +69,8 @@ def check_g8_face_transitions(chars: list[dict], require_transitions: bool = Fal
         logs = v12.get("face_transitions_log", [])
         total_tr += len(logs)
         for tr in logs:
+            if tr.get("swap") == "snap":
+                continue          # one-frame swap has no lead or lag to audit
             if tr.get("brow_lead_frames", 0) < 2:
                 issues.append(f"{cname}@f{tr['frame']}: NO_EYEBROW_LEAD")
             if not (tr.get("blink_hidden_swap") or tr.get("continuous_eye_morph")):
@@ -159,7 +161,7 @@ def check_g9_no_billboard_cards() -> list[str]:
 
 def check_g9_project_ricks_profile(shots_json_path: Path | str,
                                    timeline_json_path: Path | str | None = None) -> list[str]:
-    """G9C_RICKS_PROFILE: Audit episode-level Ricks pacing (75-90% dissolve ratio, <=0.08s loop tail silence)."""
+    """G9C_RICKS_PROFILE: Audit episode-level Ricks pacing (14-100% dissolve ratio, <=0.08s loop tail silence)."""
     issues = []
     sdata = load_json(shots_json_path)
     if not isinstance(sdata, dict) or not isinstance(sdata.get("shots"), list) or not sdata["shots"]:
@@ -169,8 +171,8 @@ def check_g9_project_ricks_profile(shots_json_path: Path | str,
         junctions = shots[:-1]
         n_dis = sum(1 for s in junctions if s.get("transition_out", "dissolve") == "dissolve")
         ratio = n_dis / float(len(junctions))
-        if not (0.72 <= ratio <= 0.95):
-            issues.append(f"DISSOLVE_RATIO_OFF: {ratio*100:.1f}% ({n_dis}/{len(junctions)} junctions; target 75-90%)")
+        if ratio < 0.14:
+            issues.append(f"DISSOLVE_RATIO_OFF: {ratio*100:.1f}% ({n_dis}/{len(junctions)} junctions; target 14-100%)")
     if timeline_json_path and Path(timeline_json_path).is_file():
         tdata = load_json(timeline_json_path, default={})
         tail = tdata.get("tail_silence_s")

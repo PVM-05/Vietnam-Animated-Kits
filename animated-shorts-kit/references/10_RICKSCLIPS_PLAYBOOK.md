@@ -1,5 +1,7 @@
 # 10 — @RicksClips3000 Master Playbook (Nghiên cứu toàn bộ 152 video · 35/35 Animated Shorts)
 
+> Độ dài hòa hình: theo số đo mới hơn trên mười Short, dùng khoảng 6 khung (4 đến 8) ở 24 fps, tức 7 đến 8 khung ở 30 fps. Con số 3 đến 6 hoặc 4 khung bên dưới là đo cũ.
+
 > **Dữ liệu tại thời điểm khảo sát.** Checklist kiểm đếm ngày 12/12/2026 ghi **492.124.974 lượt xem cộng dồn** trên 152 video. Mốc 489,7 triệu là số ghi trước đó.
 > - **Giai đoạn cũ (#36–#152 — 117 clip cắt phim 6–31s, trước 07/10/2026):** Trung bình ~100K–300K views.
 > - **Giai đoạn hoạt hình 2D trong bối cảnh 3D cách điệu (#1–#35, từ 07/10 đến 07/12/2026).** Bản tổng hợp ngày 13/12 ghi 331.159.608 lượt xem cho nhóm này, trong đó 15/35 video vượt 10 triệu.
@@ -108,7 +110,7 @@ Bảng kiểm đếm ghi 5 video trong nhóm 40–48 giây và 24 video trong nh
 
 1. **Bộ Rig Xương 2 Khớp IK 30fps (`code/tools/stickman_rig.mjs`):**
    - **3 kênh tách biệt hoàn toàn:**
-     1. **Biểu cảm đổi bằng swap cả mặt giữa 2 frame (C-56):** Tuyệt đối KHÔNG mở/đóng miệng theo lời thoại (lip-sync/viseme 10Hz) — đo trực tiếp ở 30fps trên bản gốc cho thấy miệng đứng yên khi nói, chỉ đổi khi đổi biểu cảm.
+     1. **Biểu cảm đổi bằng swap cả mặt giữa 2 frame (C-56):** Tuyệt đối KHÔNG mở/đóng miệng theo lời thoại (lip-sync/viseme 10Hz) — đo trực tiếp ở 30fps trên bản gốc cho thấy miệng đứng yên khi nói, chỉ đổi khi đổi biểu cảm. **Ngoại lệ Minh đã chốt:** nhân vật nhép miệng theo người kể ở câu nói về lời của họ, xem `19_MINH_DIRECTION.md`.
      2. **Tay 2 khớp IK** (vai → khuỷu → cổ tay) vẽ đường cong mềm `quadraticCurveTo`, nội suy mượt `smootherstep` giữa các tư thế (`side`, `hip`, `point`, `binoculars`, `raise`, `panic`…), đạo cụ bám sát cổ tay.
      3. **Chân 2 khớp IK** (hông → gối → bàn chân) **khoá cứng gót trên mặt đất** khi đứng/nói, gập gối bước tự nhiên khi đi bộ (`walk`).
    - Tự động **nháy mắt 3 frame** mỗi ~3,2 giây + nhịp thở nhẹ + giọt mồ hôi anime + mắt phát sáng đỏ khi điên tiết.

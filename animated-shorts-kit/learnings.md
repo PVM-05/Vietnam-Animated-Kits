@@ -44,3 +44,4 @@
 |---|---|---|---|---|---|---|---|---|---|
 | `06_bach_thai_buoi` | Short | Lịch sử | 2026-12-08 | *(chờ đo)* | *(chờ đo)* | *(chờ đo)* | *(chờ đo)* | Bến sông 3D riêng + tư liệu lịch sử | Chuyển sang lõi V13.1 + 9 cổng `G1..G9` |
 | `v13_rumble_strip_demo` | Demo Short (`13.73s`) | Cơ chế / Đời sống | 2026-12-17 | *(nội bộ)* | *(nội bộ)* | *(nội bộ)* | *(nội bộ)* | 27/27 PASS, 3D scratch `2.35s/f` FHD, rãnh lõm + tia lửa + nốt nhạc 3D | Đã vá 5 lỗi rig lên V13.1 (360° UV, 1 giày mịn, walk `-Y`, quỳ 90°) |
+| `chuyen-bay` | Short dọc (`86s`), ModernGL | Lịch sử | *(chờ Minh duyệt đăng)* | *(chờ đo)* | *(chờ đo)* | *(chờ đo)* | *(chờ đo)* | Nghịch lý có thật làm mạch truyện, cảnh cờ theo tư liệu, bộ đội không trùng nhau | Lập `sources.md` trước kịch bản, viết số thành chữ khi thu giọng, soát con dấu và chữ trong cảnh |

@@ -1,5 +1,7 @@
 # Quy chuẩn Chất lượng Bối cảnh 3D PVM
 
+> Tên module và thông số Blender dành cho nhánh A. Yêu cầu về chi tiết, ba lớp chiều sâu, tiếp xúc và bối cảnh phản ứng áp dụng cho mọi nhánh.
+
 - **Thiết kế trước khi code:** Lập `sets/<ten>.md` (nơi/thời đại/thời tiết, góc máy sáng tạo, vật chính tương tác 3D, bố cục 3 lớp `FG/MG/BG`, các hiệu ứng bối cảnh phản ứng với câu chuyện).
 - **CẤM KHỐI HỘP TRƠN THÔ — CHUẨN THẾ GIỚI 3D ĐA CHI TIẾT TỪ SCRATCH + `.glb`/`.gltf` SẠCH:**
   - **TUYỆT ĐỐI CẤM** đặt khối vuông/trụ/cầu trơn không texture không chi tiết hay mặt đất phẳng một màu.

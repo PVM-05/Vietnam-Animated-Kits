@@ -45,11 +45,9 @@ def verify_timeline(plan):
     joins = scenes[:-1]
     if 5<=len(joins)<=10*plan.get("max_cuts",2):
         dissolved = sum(s["transition"] == "dissolve" for s in joins)
-        lo, hi = math.ceil(.78 * len(joins)), math.floor(.90 * len(joins))
-        if lo > hi:
-            lo = hi = round(.84 * len(joins))
+        lo, hi = math.ceil(.14 * len(joins)), len(joins)   # Ten measured Ricks shorts: 14-100%
         if not lo <= dissolved <= hi:
-            issues.append(f"Dissolves: {dissolved}/{len(joins)}; expected {lo}–{hi} joins (78–90%, rounded for short recipes)")
+            issues.append(f"Dissolves: {dissolved}/{len(joins)}; expected {lo}–{hi} joins (at least 14%)")
     previous = 0
     for c in plan["caps"]:
         first, last = round(c["start"] * fps), round(c["end"] * fps)

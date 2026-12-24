@@ -1,6 +1,6 @@
-# PVM Studio Engine V15 · Dựng tập 3D tiếng Việt
+# PVM Studio Engine V25 · Dựng tập 3D tiếng Việt
 
-> Theo [V15](V15.md), chỉ thực hiện phần âm thanh, phụ đề và phát hành khi được yêu cầu.
+> Mặc định theo [V25](V25.md). Phần dưới viết từ thời V15, các tùy chọn vẫn chạy. Chỉ thực hiện phần âm thanh, phụ đề và phát hành khi được yêu cầu.
 
 [Duyệt hình, camera và môi trường 3D](VISUAL.md) bằng `--stage visual`.
 
